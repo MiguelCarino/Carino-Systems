@@ -392,14 +392,14 @@
       "subject": "setup.carino.systems"
     },
     "software.carino.systems": {
-      "issuer_cn": "YR1",
+      "issuer_cn": "YR2",
       "issuer_org": "Let's Encrypt",
-      "not_after": "2026-12-29T06:10:50Z",
-      "not_before": "2026-09-30T06:10:51Z",
+      "not_after": "2027-02-27T11:15:46Z",
+      "not_before": "2026-11-29T11:15:47Z",
       "san": [
         "software.carino.systems"
       ],
-      "sha256": "67:38:27:99:D9:00:AA:E0:81:42:DE:FF:91:86:A8:B4:D3:65:92:6E:3C:1D:CA:8F:D7:0E:A2:3F:DA:D7:56:90",
+      "sha256": "6C:F4:5D:81:BB:89:F1:F1:51:9B:24:04:03:79:97:8F:86:8B:33:1B:ED:5F:C5:7D:43:AC:F6:60:5B:72:7B:18",
       "subject": "software.carino.systems"
     },
     "stocks.carino.systems": {
