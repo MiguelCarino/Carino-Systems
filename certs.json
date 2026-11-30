@@ -449,12 +449,12 @@
     "time.carino.systems": {
       "issuer_cn": "YR1",
       "issuer_org": "Let's Encrypt",
-      "not_after": "2026-12-30T04:41:48Z",
-      "not_before": "2026-10-01T04:41:49Z",
+      "not_after": "2027-02-28T04:07:45Z",
+      "not_before": "2026-11-30T04:07:46Z",
       "san": [
         "time.carino.systems"
       ],
-      "sha256": "E4:CA:68:57:81:6C:98:3E:EE:9C:64:AF:3C:D5:F5:C9:7A:B6:9C:06:54:65:6D:C1:24:D9:C4:A8:2D:7C:0A:A8",
+      "sha256": "E0:DD:32:59:D0:03:6A:E7:B9:9B:9F:7E:94:31:4D:92:86:C9:D0:CE:84:B2:1F:23:F8:6A:B0:5A:3D:3A:71:F1",
       "subject": "time.carino.systems"
     },
     "topo.carino.systems": {
