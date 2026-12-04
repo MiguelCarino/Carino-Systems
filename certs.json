@@ -95,14 +95,14 @@
       "subject": "currency.carino.systems"
     },
     "cve.carino.systems": {
-      "issuer_cn": "YR1",
+      "issuer_cn": "YR2",
       "issuer_org": "Let's Encrypt",
-      "not_after": "2027-01-01T13:57:51Z",
-      "not_before": "2026-10-03T13:57:52Z",
+      "not_after": "2027-03-03T17:11:17Z",
+      "not_before": "2026-12-03T17:11:18Z",
       "san": [
         "cve.carino.systems"
       ],
-      "sha256": "27:23:3F:83:57:4A:54:C8:76:BA:94:49:B4:D5:7F:37:39:28:66:26:92:2A:99:E8:54:73:DE:25:F4:0E:B7:89",
+      "sha256": "6E:DA:10:27:09:9E:F4:50:4B:7C:44:23:36:99:23:83:72:DF:C7:86:62:6A:FB:5C:C5:70:11:7E:5C:8C:7E:E0",
       "subject": "cve.carino.systems"
     },
     "cybercity.carino.systems": {
