@@ -44,6 +44,11 @@ SHARED = {
     'carino-anim.js': 'Branding/carino-anim.js',
     'carino-ui.css': 'Branding/carino-ui.css',
     'carino-ui.js': 'Branding/carino-ui.js',
+    'carino-theme.css': 'Branding/carino-theme.css',
+    'carino-theme.js': 'Branding/carino-theme.js',
+    'carino-pdf.js': 'Branding/carino-pdf.js',
+    'carino-html2canvas.js': 'Branding/carino-html2canvas.js',
+    'carino-fx.js': 'Currency/carino-fx.js',
 }
 TRACKERS = re.compile(r'googletagmanager\.com|google-analytics\.com|gtag\(\s*[\'"]config|plausible\.io/js'
                       r'|umami\.is|goatcounter\.com/count|clarity\.ms/tag|static\.cloudflareinsights\.com'
@@ -239,15 +244,17 @@ def uses(s, *classes):
     return [c for c in classes if not re.search(r'(?<![\w-])' + re.escape(c) + r'(?![\w-])', text)]
 
 
+# No 'site-foot': pages have no footer since 2026-10-29 (Branding's carino-ui.css, "no footer");
+# what a footer said lives in [data-carino-about], which the navbar's About window shows.
 TYPE_BLOCKS = {
-    'hub':       [('landing-hero',), ('site-foot',)],
+    'hub':       [('landing-hero',)],
     'tool':      [('short-hero',), ('privacy-line',), ('ws', 'col')],
     'suite':     [('short-hero',), ('slice-menu',), ('privacy-line',), ('CarinoUI.slices',)],
     'live':      [('live-chip',), ('fresh',), ('data-foot',)],
-    'reference': [('landing-hero',), ('fchips',), ('src-line',), ('site-foot',)],
-    'learn':     [('landing-hero', 'short-hero'), ('privacy-line',), ('site-foot',)],
+    'reference': [('landing-hero',), ('fchips',), ('src-line',)],
+    'learn':     [('landing-hero', 'short-hero'), ('privacy-line',)],
     'play':      [('play-stage',), ('prefers-reduced-motion',)],
-    'product':   [('landing-hero',), ('sys-line',), ('term-copy',), ('privacy-line',), ('site-foot',)],
+    'product':   [('landing-hero',), ('sys-line',), ('term-copy',), ('privacy-line',)],
 }
 
 
