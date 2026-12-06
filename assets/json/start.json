@@ -106,7 +106,7 @@
         },
         {
           "ref": "Atrium",
-          "plain": "Give Fedora a finished desktop",
+          "plain": "Give Linux a finished desktop",
           "line": "A bar, dock, launcher, notifications and themes, set up in one step."
         },
         {
@@ -213,7 +213,7 @@
         {
           "ref": "Carino Images",
           "plain": "Custom installation images",
-          "line": "Ready-made Fedora images and ISOs for a workshop, a clinic or a server."
+          "line": "Ready-made images and ISOs for a workshop, a clinic or a server."
         },
         {
           "ref": "Carino Offline",

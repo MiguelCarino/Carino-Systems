@@ -80,7 +80,7 @@
       "icon": "🖥️",
       "mark": "assets/marks/atrium.svg",
       "url": "https://atrium.carino.systems/",
-      "desc": "A complete, polished desktop for Fedora: bar, panels, notifications, launcher, dock or taskbar, themes and a built-in LLM chat, set up in one step.",
+      "desc": "A complete, polished Linux desktop: bar, panels, notifications, launcher, dock or taskbar, themes and a built-in LLM chat, set up in one step.",
       "cta": "Open ↗",
       "tags": [
         "systems"
@@ -92,7 +92,7 @@
       "icon": "🧈",
       "mark": "assets/marks/buttereye.svg",
       "url": "https://butter.carino.systems/",
-      "desc": "Smoother video in mpv: new in-between frames, live while it plays or as a saved copy. Free software for Fedora Linux, Windows and macOS.",
+      "desc": "Smoother video in mpv: new in-between frames, live while it plays or as a saved copy. Free software for Linux, Windows and macOS.",
       "cta": "Open ↗",
       "tags": [
         "media"
@@ -182,7 +182,7 @@
       "icon": "💿",
       "mark": "assets/marks/images.svg",
       "url": "https://images.carino.systems/",
-      "desc": "Purpose-built Fedora bootc images and installer ISOs — gaming, imagenology, server — from one declarative config.",
+      "desc": "Purpose-built bootc images and installer ISOs — gaming, imagenology, server — from one declarative config.",
       "cta": "Browse ↗",
       "tags": [
         "systems"
