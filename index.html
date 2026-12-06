@@ -1045,7 +1045,9 @@
 
     /* the hero: Branding's landing hero (carino-ui.css .landing-hero), centred, with
        how it works under it as one row of three steps and the three promises */
-    .s-hero .landing-hero { padding-top: 0; }
+    /* no glow box of its own: inside the slide's padding it would end in hard edges */
+    .s-hero .landing-hero, :root[data-carino-theme="color"] .s-hero .landing-hero { padding-top: 0; background: none; }
+    .s-hero .lh-actions { margin-top: clamp(10px, 2vh, 24px); }
     .s-hero .lh-actions .btn { cursor: pointer; }
     .s-hero .hero-why { width: min(1240px, 100%); margin: clamp(18px, 3vh, 40px) auto 0; }
     @media (min-width: 901px) {
