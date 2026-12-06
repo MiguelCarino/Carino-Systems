@@ -19,6 +19,11 @@
                    Without one the version is 0.0.YYYYMMDD, the date the
                    page was last modified (its Last-Modified header).
      data-changelog  a link to the changelog, shown under the version
+     data-source   "none" for a closed-source product (Carino Support): the
+                   About window leaves out the source on GitHub, the GitHub
+                   issues line and the licence summary; the Licence tab
+                   keeps only the third-party part (the fonts, the page's
+                   data-carino-licence). Without it, nothing changes.
      data-immersive  see "Immersive mode" below
 
    The bar, left to right:
@@ -132,6 +137,7 @@
   // The GitHub links point at THIS project's repository, not the profile.
   var REPO = attr('data-repo') || TAG;
   var GH_URL = 'https://github.com/MiguelCarino' + (REPO ? '/' + REPO : '');
+  var NO_SOURCE = attr('data-source') === 'none';
   var MARK = attr('data-mark');
   // The repo's licence as its SPDX id (data-license="AGPL-3.0"); the About
   // window links it to the licence's own home, not to a copy.
@@ -794,14 +800,14 @@
       about: '<h2 id="cnHelpTitle"></h2><p id="cnHelpLine"></p><div class="cn-bigmark" aria-hidden="true"></div>',
       howto: '<h3 data-cn-t="How to use"></h3>',
       contact: '<h3 data-cn-t="Contact"></h3><div class="cn-ways">' + way(LINKEDIN_URL, LI, 'LinkedIn', 'Write to me on LinkedIn.') + '</div>'
-        + '<p class="cn-issues"><span data-cn-t="Found a problem or have an idea?"></span> '
-        + '<a href="' + ISSUES + '" target="_blank" rel="noopener">' + svg('<path d="' + GH + '"></path>') + '<span data-cn-t="Open an issue on GitHub"></span></a></p>',
+        + (NO_SOURCE ? '' : '<p class="cn-issues"><span data-cn-t="Found a problem or have an idea?"></span> '
+        + '<a href="' + ISSUES + '" target="_blank" rel="noopener">' + svg('<path d="' + GH + '"></path>') + '<span data-cn-t="Open an issue on GitHub"></span></a></p>'),
       licence: '<h3 data-cn-t="Licence"></h3>'
-        + (LICENCE_SUMMARY ? '<p class="cn-lic-sum" data-cn-t="' + LICENCE_SUMMARY + '"></p>'
+        + (LICENCE_SUMMARY && !NO_SOURCE ? '<p class="cn-lic-sum" data-cn-t="' + LICENCE_SUMMARY + '"></p>'
           + '<p class="cn-lic-note" data-cn-t="This is a summary. The full licence is what applies."></p>' : '')
-        + '<div class="cn-ways">'
+        + (NO_SOURCE ? '' : '<div class="cn-ways">'
         + (LICENCE ? way(LICENCE_HOME, DOC, LICENCE, '', 'cnLicence') : '')
-        + way(GH_URL, '<path d="' + GH + '"></path>', 'Source code', 'The source code and its history on GitHub.') + '</div>'
+        + way(GH_URL, '<path d="' + GH + '"></path>', 'Source code', 'The source code and its history on GitHub.') + '</div>')
         + '<div class="cn-third-part"' + (LIBS.length ? '' : ' hidden') + '><h3 class="cn-third-h" data-cn-t="Third-party"></h3>'
         + (LIBS.length ? '<p class="cn-third"><b data-cn-t="Bundled libraries"></b></p><ul class="cn-libs">'
           + LIBS.map(function (l) { return '<li>' + esc(l[0]) + (l[1] ? '<small>' + esc(l[1]) + '</small>' : '') + '</li>'; }).join('') + '</ul>'
