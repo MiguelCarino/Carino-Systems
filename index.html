@@ -1219,85 +1219,14 @@
     :root[data-carino-theme="color"] .pager span { background: var(--bg-card); }
     :root[data-carino-theme="color"] .prod.soon:hover { border-color: var(--border); box-shadow: none; }
 
-    /* ── the products as a line-up: tall panels, each over its own screenshot ──
-       The industry line-up's panel (.pan) with a picture behind it. On a
-       desktop the hovered or focused panel's words show in the caption bar
-       under the row; on a phone the bands carry their own. */
-
-    /* the one-liner: on the picture, where the plate was, while pointed at */
-    .pan-hint { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px clamp(14px, 9cqw, 22px) clamp(18px, 6%, 34px);
-      background: linear-gradient(180deg, transparent, rgba(5,5,5,.9) 38%);
-      color: var(--text); font-family: var(--font-display); font-weight: 800; letter-spacing: -0.01em;
-      font-size: clamp(1.05rem, min(10cqw, 3.4cqh), 1.6rem); line-height: 1.2; text-wrap: balance;
-      opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity .3s ease, transform .45s var(--ease-out); pointer-events: none; }
-    .pan-hint::before { content: ""; display: block; width: 36px; height: 3px; margin-bottom: 12px; background: var(--accent); border-radius: 2px; }
-    .prod-pan:hover::after, .prod-pan:focus-visible::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--accent); pointer-events: none; }
-    .prod-pan .pan-plate { transition: opacity .25s ease; }
-    .prod-pan:hover .pan-hint, .prod-pan:focus-visible .pan-hint { opacity: 1; transform: none; }
-    .prod-pan:hover .pan-plate, .prod-pan:focus-visible .pan-plate { opacity: 0; }
-    :root[data-carino-theme="color"] .pan-hint { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg-card) 92%, transparent) 45%); }
-    /* No hover to wait for (a touch screen): the one-liner is always on. */
-    @media (hover: none) and (min-width: 721px) {
-      .pan-hint { opacity: 1; transform: none; }
-      .prod-pan .pan-plate { display: none; }
-    }
-    /* A phone's band: the one-liner under the name and the kind, in place of the longer text. */
-    @media (max-width: 720px) {
-      .pan-hint { opacity: 1; transform: none; left: 64px; right: 14px; top: 66px; bottom: auto; padding: 0; background: none;
-        font-size: 1rem; font-weight: 700; line-height: 1.3; text-wrap: pretty; }
-      .pan-hint::before { display: none; }
-      .prod-pan .prod-info .prod-line { display: none; }
-      .prod-pan .prod-info .kind { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .prod-pan:hover .pan-plate, .prod-pan:focus-visible .pan-plate { opacity: 1; }
-      .prod-pan:hover::after { box-shadow: none; }
-    }
-    .s-products .next, .s-services .next { display: none; }
-    .s-services .prod-sel { flex: 1 1 auto; }
+    /* ── the products slide: the head on one line, the bands under it ── */
+    .s-products .next { display: none; }
     .prod-in { display: flex; flex-direction: column; overflow: hidden; padding-bottom: clamp(16px, 3vh, 30px); }
     .prod-in .s-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 22px; max-width: none; }
     .prod-in .s-head .eyebrow { flex: 1 1 100%; }
     .prod-in .s-head h2 { margin: 0; font-size: clamp(1.6rem, 1rem + 1.8vw, 2.8rem); }
     .prod-in .s-head p:last-child { margin: 0; flex: 1 1 320px; max-width: 60ch; }
-    .prod-sel { margin-top: clamp(14px, 2.6vh, 28px); scroll-snap-type: none; }
-    .prod-pan { display: block; text-decoration: none; }
-    .pan-shot { position: absolute; inset: 0; background: #0b0b0b center / cover no-repeat; opacity: .42; filter: saturate(.85);
-      transition: opacity .45s ease, transform .9s var(--ease-out), filter .45s ease; }
-    .pan-shot::after { content: ""; position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(5,5,5,.15) 0%, rgba(5,5,5,.35) 45%, rgba(5,5,5,.92) 100%); }
-    .pan-shot.none { background:
-      repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 7%, transparent) 0 2px, transparent 2px 14px), #0b0b0b; opacity: .8; }
-    .prod-pan:hover .pan-shot, .prod-pan:focus-visible .pan-shot { opacity: .9; transform: scale(1.04); filter: none; }
-    .prod-pan.soon:hover .pan-shot { transform: none; }
-    .pan-mark { position: absolute; left: 12px; top: 12px; width: clamp(34px, 22cqw, 48px); height: clamp(34px, 22cqw, 48px); }
-    .prod-pan.soon .pan-mark, .prod-pan.soon .pan-title { opacity: .55; }
-    .pan-soon { position: absolute; left: 50%; top: 50%; translate: -50% -50%; writing-mode: vertical-rl; white-space: nowrap;
-      padding: 10px 5px; border: 1px dashed var(--accent-dim); border-radius: 999px; background: rgba(5,5,5,.6);
-      font-family: var(--font-mono); font-size: var(--fs-sm); letter-spacing: .08em; text-transform: uppercase; color: var(--text-sec); }
-    .prod-pan .pan-sub { white-space: nowrap; }
-    .prod-pan .prod-info { display: none; }
-    .s-products.enter .prod-pan, .s-services.enter .prod-pan { animation: pan-in .9s var(--ease-out) both; animation-delay: calc(var(--i) * 60ms + 220ms); }
-    .slide.pre .prod-pan { opacity: 0; }
-    @media (max-width: 720px) {
       .prod-in { overflow-y: auto; }
-      .prod-sel { flex: 1 0 auto; overflow: visible; }
-      .prod-pan { flex: 0 0 auto; min-height: 132px; container-type: normal; }
-      .prod-pan .pan-title { position: absolute; left: 64px; right: 14px; top: 12px; bottom: auto; height: auto; display: block;
-        font-size: 1.3rem; }
-      .prod-pan .prod-info { display: block; position: absolute; left: 64px; right: 14px; top: 46px; }
-      .prod-pan .prod-info .kind { display: block; text-align: left; font-size: .68rem; }
-      .prod-pan .prod-line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
-        margin-top: 4px; color: var(--text-sec); font-size: var(--fs-sm); line-height: 1.45; }
-      .prod-pan .prod-go { display: none; }
-      .pan-mark { left: 8px; top: auto; bottom: 10px; width: 40px; height: 40px; z-index: 1; }
-      .prod-pan .pan-n { bottom: auto; height: 56px; }
-      .pan-soon { display: none; }
-      .pan-shot { opacity: .3; }
-      .pan-shot::after { background: linear-gradient(90deg, rgba(5,5,5,.75) 0%, rgba(5,5,5,.55) 60%, rgba(5,5,5,.3) 100%); }
-      .s-products.enter .prod-pan, .s-services.enter .prod-pan { animation-name: pan-in-m; }
-    }
-    :root[data-carino-theme="color"] .pan-shot { background-color: var(--bg-card); }
-    :root[data-carino-theme="color"] .pan-shot::after { background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg-card) 40%, transparent) 45%, var(--bg-card) 100%); }
-    :root[data-carino-theme="color"] .pan-soon { background: var(--bg-card); }
 
     /* ── the products, by industry ──
        Every industry is a band: its name and line on the left, its products
@@ -1359,7 +1288,7 @@
     :root[data-carino-theme="color"] .pcard:hover, :root[data-carino-theme="color"] .pcard:focus-visible { box-shadow: 0 10px 30px rgba(0,0,0,.12); }
     @media (prefers-reduced-motion: reduce) { .pcard, .pcard:hover { transition: none; transform: none; } }
     /* where an address pointed: an outline that fades */
-    .pcard.spot::after, .ib.spot::after, .prod-pan.spot::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--accent);
+    .pcard.spot::after, .ib.spot::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--accent);
       border-radius: inherit; pointer-events: none; animation: spot 2.4s ease both; }
     .ib { position: relative; scroll-margin-top: 12px; }
     .pcard { scroll-margin: 12px; }
@@ -1465,13 +1394,13 @@
   <p><span data-i18n>Runs in your browser. Sys. Status checks your connection only when you open it: it asks ipify and ipapi.co for your public address, Cloudflare and Google for a DNS lookup, and GitHub for a speed sample.</span></p>
 </div>
 
-<!-- The deck: the page is four full-screen slides that slide rather than
-     scroll — who we are and what we do (hero + services), the products, and
-     the free tools (the industry line-up). One wheel turn, swipe, PageDown or
+<!-- The deck: the page is three full-screen slides that slide rather than
+     scroll — who we are (the hero), the products by industry, and the free
+     tools. One wheel turn, swipe, PageDown or
      pager dot moves one slide; a slide whose own content is taller than the
      screen scrolls inside first. Off-screen slides are inert. Addresses:
-     bare = hero, #products, #services, #tools; every industry and #t/ address opens the
-     tools slide. -->
+     bare = hero, #products, #tools; #products/<industry> and a product's #t/ address
+     open the products, every other #t/ address and old #services the tools. -->
 <main class="deck" id="deck">
 <div class="deck-track" id="deckTrack">
 
@@ -1582,48 +1511,10 @@
         </section>
       </div>
     </div>
-    <button type="button" class="next" data-go="2"><span data-i18n>Services</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button type="button" class="next" data-go="2"><span data-i18n>More tools</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   </section>
 
-  <!-- Personal services: your computers and your own AI. -->
-  <section class="slide s-services" id="s-services" data-slide="2" aria-labelledby="svcTitle">
-    <div class="slide-in prod-in">
-      <header class="s-head">
-        <p class="eyebrow rise" style="--d:0"><span data-i18n>Services</span></p>
-        <h2 class="rise" id="svcTitle" style="--d:1" data-i18n>Personal services</h2>
-        <p class="rise" style="--d:1" data-i18n>Your computers and your own AI.</p>
-      </header>
-      <div class="sel prod-sel" id="svcSel" role="list">
-        <a class="pan prod-pan" data-ind="personal" style="--i:0" role="listitem" href="https://setup.carino.systems/" target="_blank" rel="noopener">
-          <span class="pan-shot" style="background-image:url(assets/shots/setup.webp)" aria-hidden="true"></span>
-          <span class="t-mark pan-mark" aria-hidden="true"><img class="gold" src="assets/marks/setup.svg" alt="" width="48" height="48" decoding="async"><img class="color" src="assets/marks/setup-color.svg" alt="" width="48" height="48" decoding="async"></span>
-          <span class="pan-title">Setup</span>
-          <span class="pan-plate" aria-hidden="true"><span class="pan-n">01</span><span class="pan-sub" data-i18n>Setup · Linux, Windows, macOS</span></span>
-          <span class="pan-hint" aria-hidden="true" data-i18n>One command to set up any computer.</span>
-          <span class="prod-info" data-name="Carino Setup"><span class="kind" data-i18n>Setup · Linux, Windows, macOS</span><span class="prod-line" data-i18n>One command that sets up Linux, Windows or macOS: drivers, codecs and 15 purpose profiles, with a dry run first.</span><span class="prod-go"><span data-i18n>Open</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></span>
-        </a>
-        <a class="pan prod-pan" data-ind="personal" style="--i:1" role="listitem" href="https://atrium.carino.systems/" target="_blank" rel="noopener">
-          <span class="pan-shot" style="background-image:url(assets/shots/atrium.webp)" aria-hidden="true"></span>
-          <span class="t-mark pan-mark" aria-hidden="true"><img class="gold" src="assets/marks/atrium.svg" alt="" width="48" height="48" decoding="async"><img class="color" src="assets/marks/atrium-color.svg" alt="" width="48" height="48" decoding="async"></span>
-          <span class="pan-title">Atrium</span>
-          <span class="pan-plate" aria-hidden="true"><span class="pan-n">02</span><span class="pan-sub" data-i18n>Desktop · Linux</span></span>
-          <span class="pan-hint" aria-hidden="true" data-i18n>A complete desktop for Fedora.</span>
-          <span class="prod-info" data-name="Atrium"><span class="kind" data-i18n>Desktop · Linux</span><span class="prod-line" data-i18n>A complete, polished desktop for Fedora: bar, panels, notifications, launcher, dock or taskbar, themes and a built-in LLM chat, set up in one step.</span><span class="prod-go"><span data-i18n>Open</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></span>
-        </a>
-        <a class="pan prod-pan" data-ind="personal" style="--i:2" role="listitem" href="https://cerberus.carino.systems/" target="_blank" rel="noopener">
-          <span class="pan-shot none" aria-hidden="true"></span>
-          <span class="t-mark pan-mark" aria-hidden="true"><img class="gold" src="assets/marks/cerberus.svg" alt="" width="48" height="48" decoding="async"><img class="color" src="assets/marks/cerberus-color.svg" alt="" width="48" height="48" decoding="async"></span>
-          <span class="pan-title">Cerberus</span>
-          <span class="pan-plate" aria-hidden="true"><span class="pan-n">03</span><span class="pan-sub" data-i18n>Self-hosted AI</span></span>
-          <span class="pan-hint" aria-hidden="true" data-i18n>Language models on your own hardware.</span>
-          <span class="prod-info" data-name="Cerberus"><span class="kind" data-i18n>Self-hosted AI</span><span class="prod-line" data-i18n>Run language models on your own hardware: one place to manage the models, one API for your apps and a web interface that works on a phone. Prompts never leave your network.</span><span class="prod-go"><span data-i18n>Open</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></span>
-        </a>
-      </div>
-    </div>
-    <button type="button" class="next" data-go="3"><span data-i18n>More tools</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-  </section>
-
-  <section class="slide s-tools" id="s-tools" data-slide="3" aria-label="More tools">
+  <section class="slide s-tools" id="s-tools" data-slide="2" aria-label="More tools">
 <div class="ps">
 
   <!-- The label and the search. -->
@@ -1682,8 +1573,7 @@
 <nav class="pager" id="pager" aria-label="Sections">
   <button type="button" data-go="0"><span>Carino Systems</span></button>
   <button type="button" data-go="1"><span data-i18n>Products</span></button>
-  <button type="button" data-go="2"><span data-i18n>Services</span></button>
-  <button type="button" data-go="3"><span data-i18n>More tools</span></button>
+  <button type="button" data-go="2"><span data-i18n>More tools</span></button>
 </nav>
 <!-- The help pane. Markup, so i18n.js translates it in place. -->
 <div class="zoom" id="zoom" hidden>
@@ -1830,8 +1720,8 @@ function faceHtml(tool, w) {
 /* ── the sections ── */
 let SECTIONS = [], WORDS = new Map(), INDUSTRIES = [];
 // The products: on their own slide, not in the More tools grid.
-const CORE = new Set(['Topo', 'Carino Retina', 'Carino DICOM', 'Carino DICOM Editor', 'Carino Images', 'Carino Setup',
-  'Atrium', 'Cerberus', 'Quote', 'Desk', 'Carino Offline', 'ButterEye']);
+const CORE = new Set(['Topo', 'Carino Retina', 'Carino DICOM', 'Carino DICOM Editor', 'Carino Images',
+  'Quote', 'Desk', 'Carino Offline', 'ButterEye']);
 
 function sections() {
   const entries = new Map(DATA.groups.flatMap((g) => g.tools).map((e) => [e.ref, e]));
@@ -2296,7 +2186,7 @@ function backOut() {
 
 function route() {
   let h = decodeURIComponent(location.hash.slice(1));
-  if (h === 'products/personal') h = 'services';   // the personal products have their own slide now
+  if (h === 'products/personal' || h === 'services') h = 'tools';   // Setup, Atrium and Cerberus are in the tools now
   // The reasons it is safe live on the hero now; old #safe links land there.
   if (h === 'safe') { closePane(); goSlide(0, { hash: false, instant: !booted }); showGrid(); history.replaceState(null, '', location.pathname + location.search); return; }
   if (h === 'hand') { if (!view) showGrid(); openPane(h); return; }
@@ -2309,10 +2199,8 @@ function route() {
     // A product's address opens the products slide; any other tool is lit in the grid.
     if (CORE.has(tool.name)) {
       const n = CSS.escape(tool.name);
-      const info = document.querySelector(`.pcard[data-name="${n}"], .prod-pan .prod-info[data-name="${n}"]`);
-      const p = info && info.closest('.pcard, .prod-pan');
-      const svc = !!(p && p.closest('#svcSel'));
-      goSlide(svc ? 2 : 1, { hash: false, instant: !booted });
+      const p = document.querySelector(`.pcard[data-name="${n}"]`);
+      goSlide(1, { hash: false, instant: !booted });
       if (p) spot(p);
       showGrid(); return;
     }
@@ -2556,13 +2444,13 @@ function intro() {
 
 
 /* ── the deck ──
-   Four slides: the hero, the core products (Infrastructure, Health), the
-   personal and customer services, and the free tools (the line-up and its industries, everything above). One wheel turn, one
+   Three slides: the hero, the products by industry, and the free tools
+   (everything else, Setup, Atrium and Cerberus included). One wheel turn, one
    swipe, PageUp/PageDown (and ↑↓ Space Home End outside the tools slide) or a
    pager dot moves exactly one slide. A slide whose own content is taller than
    the screen scrolls inside first; a gesture that scrolled it does not also
    turn the slide. The address follows with replaceState, never a new entry. */
-const SLIDE_IDS = ['', 'products', 'services', 'tools'];
+const SLIDE_IDS = ['', 'products', 'tools'];
 const TOOLS_AT = SLIDE_IDS.indexOf('tools');
 let at = 0, booted = false;
 const slides = () => document.querySelectorAll('#deckTrack > .slide');
@@ -2641,9 +2529,9 @@ function scrollerIn(el, dir) {
 }
 
 function deckKey(e) {
-  if ((at === 1 || at === 2) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !deckBusy()) {
-    // ←→ walk the cards: every product, band by band, or the services.
-    const pans = [...(at === 1 ? $('ibs').querySelectorAll('.pcard') : $('svcSel').querySelectorAll('.prod-pan'))];
+  if (at === 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !deckBusy()) {
+    // ←→ walk the cards: every product, band by band.
+    const pans = [...$('ibs').querySelectorAll('.pcard')];
     const i = pans.indexOf(document.activeElement);
     const n = i < 0 ? 0 : (i + (e.key === 'ArrowRight' ? 1 : -1) + pans.length) % pans.length;
     e.preventDefault(); pans[n].focus({ preventScroll: true });
@@ -2720,7 +2608,7 @@ function wireDeck() {
 // so nothing flashes in front of anything else.
 {
   let h0 = decodeURIComponent(location.hash.slice(1));
-  if (h0 === 'products/personal') h0 = 'services';
+  if (h0 === 'products/personal' || h0 === 'services') h0 = 'tools';
   const s0 = h0.startsWith('products/') ? 1 : SLIDE_IDS.indexOf(h0);
   const tool = !!h0 && s0 < 0 && h0 !== 'safe' && h0 !== 'hand';
   document.querySelector('.ps').classList.add('v-menu');

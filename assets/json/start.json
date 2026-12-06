@@ -105,6 +105,16 @@
           "line": "Copy one command and it installs the drivers and software your computer needs."
         },
         {
+          "ref": "Atrium",
+          "plain": "Give Fedora a finished desktop",
+          "line": "A bar, dock, launcher, notifications and themes, set up in one step."
+        },
+        {
+          "ref": "Cerberus",
+          "plain": "Run AI on your own computer",
+          "line": "Language models on your own hardware. Your prompts never leave your network."
+        },
+        {
           "ref": "Hardware",
           "plain": "What is this device?",
           "line": "Look up a network address, a service tag, a warranty or a driver page."

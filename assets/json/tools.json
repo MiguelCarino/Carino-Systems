@@ -76,6 +76,18 @@
       "keywords": "shogi hanafuda koikoi japanese chess cards game"
     },
     {
+      "name": "Atrium",
+      "icon": "🖥️",
+      "mark": "assets/marks/atrium.svg",
+      "url": "https://atrium.carino.systems/",
+      "desc": "A complete, polished desktop for Fedora: bar, panels, notifications, launcher, dock or taskbar, themes and a built-in LLM chat, set up in one step.",
+      "cta": "Open ↗",
+      "tags": [
+        "systems"
+      ],
+      "keywords": "desktop fedora linux hyprland bar panel dock taskbar launcher notifications theme"
+    },
+    {
       "name": "ButterEye",
       "icon": "🧈",
       "mark": "assets/marks/buttereye.svg",
@@ -240,6 +252,18 @@
         "systems"
       ],
       "keywords": "network test diagnostics speed latency jitter nat webrtc dns doh ipv6 reachability connection"
+    },
+    {
+      "name": "Cerberus",
+      "icon": "🐕",
+      "mark": "assets/marks/cerberus.svg",
+      "url": "https://cerberus.carino.systems/",
+      "desc": "Run language models on your own hardware: one place to manage the models, one API for your apps and a web interface that works on a phone. Prompts never leave your network.",
+      "cta": "Open ↗",
+      "tags": [
+        "systems"
+      ],
+      "keywords": "ai llm language model chat self-hosted local private llama.cpp gguf api"
     },
     {
       "name": "Compass",
