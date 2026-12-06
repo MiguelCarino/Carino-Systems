@@ -539,16 +539,24 @@
     }
     /* ── the intro ──
        After the hero of ryu-ga-gotoku.com/gaiden: the figure — here the gold
-       C — condenses out of a blur; the title slides in from the left, coming
-       into focus as it lands; the line under it and the copy follow; the
-       header drops in from above; the ring of the Enter button draws itself.
+       C — condenses out of a blur; the title and then the copy grow out of
+       the C into their places; the header drops in from above; the ring of
+       the Enter button draws itself. On the way out the words fold back into
+       the C, and the C shrinks onto the hero's own mark while the backdrop
+       fades, so the intro becomes the hero (intro(), Web Animations API; the
+       older slide-in and blurred exit stay as the fallback).
        Once a session, skipped by any key or click, never with reduced motion,
        and never in front of a link to somewhere inside the page. */
-    .intro {
-      position: fixed; inset: 0; z-index: 150; overflow: hidden; cursor: pointer;
-      background: radial-gradient(900px 600px at 30% 40%, rgba(234,179,8,.10), transparent 70%), var(--bg);
-    }
+    .intro { position: fixed; inset: 0; z-index: 150; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .intro[hidden] { display: none; }
+    /* the backdrop is a layer of its own: it fades while the C flies to the hero */
+    .intro-bg { position: absolute; inset: 0; z-index: -1;
+      background: radial-gradient(900px 600px at 30% 40%, rgba(234,179,8,.10), transparent 70%), var(--bg); }
+    /* With the Web Animations API the script runs the words: they grow out of the C
+       and, on the way out, fold back into it, and the C becomes the hero's (intro()). */
+    .intro.from-c .intro-title, .intro.from-c .intro-sub, .intro.from-c .intro-copy { animation: none; }
+    .intro.leaving { pointer-events: none; }
+    .intro.leaving :is(.intro-lines, .intro-go, .intro-skip) { animation: none; opacity: 0; transition: opacity .3s; }
     .intro-fig {
       position: absolute; left: 6vw; top: 50%; width: min(62vh, 46vw); height: auto; translate: 0 -52%;
       filter: drop-shadow(0 0 60px rgba(234,179,8,.25));
@@ -615,8 +623,8 @@
        fade read the same at this size. */
     @media (max-width: 720px) {
       .intro { display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-        padding: 0 7vw calc(14dvh + env(safe-area-inset-bottom, 0px));
-        background: radial-gradient(520px 420px at 20% 28%, rgba(234,179,8,.12), transparent 70%), var(--bg); }
+        padding: 0 7vw calc(14dvh + env(safe-area-inset-bottom, 0px)); }
+      .intro-bg { background: radial-gradient(520px 420px at 20% 28%, rgba(234,179,8,.12), transparent 70%), var(--bg); }
       .intro-fig { position: static; translate: none; width: min(40vw, 26dvh); filter: drop-shadow(0 0 28px rgba(234,179,8,.22)); }
       .intro-title { position: static; translate: none; max-width: none; margin-top: 3.2dvh; text-shadow: none;
         font-size: clamp(2.1rem, .9rem + 7.4vw, 3.2rem); }
@@ -862,7 +870,7 @@
     :root[data-carino-theme="color"] .pan-n { background: var(--sec, var(--accent)); color: var(--ct-on-accent); }
     :root[data-carino-theme="color"] .pan-sub { background: var(--text); color: var(--bg-card); }
     :root[data-carino-theme="color"] .sel { border-color: var(--border); }
-    :root[data-carino-theme="color"] .intro { background: var(--stage-grad, var(--bg)), var(--bg); }
+    :root[data-carino-theme="color"] .intro-bg { background: var(--stage-grad, var(--bg)), var(--bg); }
     :root[data-carino-theme="color"] .intro-title { text-shadow: none; }
 
     /* ── choosing an industry: its own way in ──
@@ -1001,7 +1009,8 @@
     :root[data-carino-theme="color"] .pill.go { color: var(--ct-on-accent); }
     :root[data-carino-theme="color"] .zoom { background: var(--ct-scrim, rgba(10,20,40,.4)); }
     /* "Is it safe?" icons are decoration, not links: one identity hue */
-    :root[data-carino-theme="color"] .hero-why .why-card svg { color: var(--ct-purple); }
+    :root[data-carino-theme="color"] .phase-promise svg { color: var(--ct-purple); }
+    :root[data-carino-theme="color"] .phase-promise { border-color: var(--border); }
     :root[data-carino-theme="color"] .phase { background: var(--bg-card); border-color: var(--border); }
     :root[data-carino-theme="color"] .phase-n, :root[data-carino-theme="color"] .phase-art { color: var(--ct-purple); }
     :root[data-carino-theme="color"] .phase:not(:last-child)::after { background: var(--border); }
@@ -1070,10 +1079,6 @@
     .hero-how li:hover::before { transform: none; }
     .how-ico { flex: none; width: 26px; height: 26px; margin-top: 2px; color: var(--accent); }
     .hero-why { margin-top: clamp(4px, 1.4vh, 24px); }
-    .hero-why .why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1vw, 14px); }
-    .hero-why .why-card { padding: clamp(12px, 1.6vh, 18px) 16px; }
-    .hero-why .why-card h3 { font-size: var(--fs-body); margin: 6px 0 3px; }
-    .hero-why .why-card p { font-size: var(--fs-sm); }
     /* the three phases: free in the browser -> self-hosted -> made for you */
     .phase-eyebrow { margin: 0 0 10px; }
     .phases { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
@@ -1086,12 +1091,14 @@
     .phase-n { flex: none; min-width: 2ch; font-family: var(--font-display); font-weight: 800; font-size: clamp(26px, 2.6vw, 36px); line-height: 1; color: var(--accent); }
     .phase h3 { margin: 0 0 3px; font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; overflow-wrap: break-word; }
     .phase p { color: var(--text-sec); font-size: var(--fs-sm); line-height: 1.5; }
-    .hero-why .why-mini { margin-top: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .hero-why .why-mini .why-card { padding: 12px 14px; }
-    .hero-why .why-mini .why-card svg { width: 18px; height: 18px; }
-    .hero-why .why-mini .why-card h3 { font-size: var(--fs-sec); }
+    /* each step's promise, as the card's footer row (they were three cards of their own) */
+    .phase { flex-wrap: wrap; }
+    .phase-promise { flex: 1 1 100%; display: flex; align-items: flex-start; gap: 10px; margin: 2px 0 0; padding-top: 12px;
+      border-top: 1px solid var(--accent-dim); color: var(--text-sec); font-size: var(--fs-sm); line-height: 1.5; }
+    .phase-promise svg { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--accent); }
+    .phase-promise b { color: var(--text); font-weight: 700; }
     /* beside each phase: a small looping picture of it */
-    .phase > div { flex: 1 1 auto; min-width: 0; }
+    .phase > div { flex: 1 1 0; min-width: 0; }   /* shrinks beside the number and the art, never wraps under them */
     .phase-art { flex: none; width: 44px; height: 44px; margin-left: auto; align-self: center; color: var(--accent); opacity: .9; }
     .phase-art svg { width: 100%; height: 100%; overflow: visible; }
     .pa1 .ln { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pa-type 3.6s var(--ease-out, ease-out) infinite; }
@@ -1184,8 +1191,6 @@
     @media (max-width: 720px) {
       .slide-in { padding-top: 22px; padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
       .hero-how { grid-template-columns: minmax(0, 1fr); }
-      .hero-why .why-grid { grid-template-columns: minmax(0, 1fr); }
-      .hero-why .why-mini { grid-template-columns: minmax(0, 1fr); }
       .mark-float { display: none; }
       .phase-art { width: 36px; height: 36px; }
       .hero-how li { flex-direction: row; padding: 14px 0 0; }
@@ -1415,6 +1420,7 @@
 <!-- The intro: once a session, in front of the line-up. Markup, so i18n.js
      translates it in place; the script below decides whether it plays. -->
 <div class="intro" id="intro" hidden aria-hidden="true">
+  <div class="intro-bg"></div>
   <img class="intro-fig" src="logo.svg" alt="" width="600" height="600" decoding="async">
   <h2 class="intro-title"><span data-i18n>Open solutions for everyone.</span>
     <span class="intro-sub"><span data-i18n>Free for anyone.</span></span></h2>
@@ -1533,35 +1539,21 @@
               <span class="phase-n" aria-hidden="true">01</span>
               <div><h3 data-i18n>Free in your browser.</h3><p data-i18n>Open source and client-side: it runs on your own device, with no account and no trial.</p></div>
               <span class="phase-art pa1" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="40" height="32" rx="4"/><path d="M4 16h40"/><circle cx="9" cy="12" r=".6"/><circle cx="13" cy="12" r=".6"/><circle cx="17" cy="12" r=".6"/><path class="ln l1" pathLength="1" d="M10 23h22"/><path class="ln l2" pathLength="1" d="M10 29h28"/><path class="ln l3" pathLength="1" d="M10 35h16"/></svg></span>
+              <p class="phase-promise"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span><b data-i18n>Your files never leave your computer.</b> <span data-i18n>The page opens them on your own device.</span></span></p>
             </li>
             <li class="phase rise" style="--d:3">
               <span class="phase-n" aria-hidden="true">02</span>
               <div><h3 data-i18n>Host it yourself.</h3><p data-i18n>Optional installers put it on your own server. The code is open, so you can see exactly what runs.</p></div>
               <span class="phase-art pa2" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><g class="dl"><path d="M24 6v22"/><path d="M15 19l9 9 9-9"/></g><path class="tray" d="M8 32v6a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-6"/></svg></span>
+              <p class="phase-promise"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg><span><b data-i18n>Any device, even offline.</b> <span data-i18n>Phone, tablet or computer. Nothing to install.</span></span></p>
             </li>
             <li class="phase rise" style="--d:4">
               <span class="phase-n" aria-hidden="true">03</span>
               <div><h3 data-i18n>Made for your work.</h3><p data-i18n>Need something more? Contact us and we adapt it, or build it, for the way you work.</p></div>
               <span class="phase-art pa3" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14h36M6 24h36M6 34h36" opacity=".45"/><circle class="k k1" cx="16" cy="14" r="4" fill="currentColor"/><circle class="k k2" cx="32" cy="24" r="4" fill="currentColor"/><circle class="k k3" cx="22" cy="34" r="4" fill="currentColor"/></svg></span>
+              <p class="phase-promise"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M4.93 4.93l4.24 4.24"/><path d="M14.83 14.83l4.24 4.24"/><path d="M14.83 9.17l4.24-4.24"/><path d="M4.93 19.07l4.24-4.24"/></svg><span><b data-i18n>Support, if you want it.</b> <span data-i18n>The tools never need us. Help is there when you do.</span></span></p>
             </li>
           </ol>
-          <div class="why-grid why-mini">
-            <div class="why-card rise" style="--d:5">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <h3 data-i18n>Your files never leave your computer.</h3>
-              <p data-i18n>The page opens them on your own device.</p>
-            </div>
-            <div class="why-card rise" style="--d:6">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-              <h3 data-i18n>Any device, even offline.</h3>
-              <p data-i18n>Phone, tablet or computer. Nothing to install.</p>
-            </div>
-            <div class="why-card rise" style="--d:7">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M4.93 4.93l4.24 4.24"/><path d="M14.83 14.83l4.24 4.24"/><path d="M14.83 9.17l4.24-4.24"/><path d="M4.93 19.07l4.24-4.24"/></svg>
-              <h3 data-i18n>Support, if you want it.</h3>
-              <p data-i18n>The tools never need us. Help is there when you do.</p>
-            </div>
-          </div>
       </div>
     </div>
     <button type="button" class="next" data-go="1"><span data-i18n>Products</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -2558,21 +2550,74 @@ function intro() {
   introOn = true;
   el.hidden = false;
   document.body.classList.add('intro-on');
+  const fig = el.querySelector('.intro-fig'), bg = el.querySelector('.intro-bg');
+  const words = [...el.querySelectorAll('.intro-title, .intro-copy')];
+  // Without the Web Animations API the CSS entrance and the blurred exit stay.
+  const morph = !!(fig && fig.animate && bg);
+  // Phones and touch screens: transform and opacity only, as the CSS lite path.
+  const lite = matchMedia('(max-width: 720px), (pointer: coarse)').matches;
+  const easeOut = 'cubic-bezier(.2,.7,.2,1)';
+  // A box moved onto the C's centre and shrunk: where the words come from and go back to.
+  const intoC = (node, k) => {
+    const f = fig.getBoundingClientRect(), r = node.getBoundingClientRect();
+    return `translate(${(f.left + f.width / 2 - (r.left + r.width / 2)).toFixed(1)}px, ` +
+           `${(f.top + f.height / 2 - (r.top + r.height / 2)).toFixed(1)}px) scale(${k})`;
+  };
+  if (morph) {
+    el.classList.add('from-c');
+    words.forEach((w, i) => w.animate(
+      [{ transform: intoC(w, 0.2), opacity: 0, filter: lite ? 'none' : 'blur(14px)' },
+       { transform: 'none', opacity: 1, filter: 'none' }],
+      { duration: 950, delay: 650 + i * 380, easing: easeOut, fill: 'backwards' }));
+  }
   let done = false, timer = 0;
   const key = (e) => { if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab') return; e.preventDefault(); e.stopPropagation(); end(); };
+  const close = () => { el.hidden = true; el.classList.remove('out', 'from-c', 'leaving'); document.body.classList.remove('intro-on'); };
   const end = () => {
     if (done) return;
     done = true; introOn = false;
     try { sessionStorage.setItem('carino-intro', '1'); } catch (e) {}
     clearTimeout(timer);
     document.removeEventListener('keydown', key, true);
-    el.classList.add('out');
-    enterSlide(at, true);
-    setTimeout(() => { el.hidden = true; document.body.classList.remove('intro-on'); }, 560);
+    // The hero's own C stays hidden while the intro's flies onto it, and does not rise.
+    const mark = document.querySelector('#s-hero .lh-mark');
+    const spot = mark && mark.querySelector('img');
+    if (morph && spot) { mark.classList.remove('rise'); mark.style.visibility = 'hidden'; }
+    const t = morph && spot ? spot.getBoundingClientRect() : null;
+    if (!t || !t.width) {
+      if (mark) mark.style.visibility = '';
+      enterSlide(at, true);
+      el.classList.add('out');
+      setTimeout(close, 560);
+      return;
+    }
+    el.classList.add('leaving');
+    // 1. The words fold back into the C.
+    words.forEach((w) => {
+      w.getAnimations().forEach((a) => a.cancel());
+      w.animate([{ transform: 'none', opacity: 1 }, { transform: intoC(w, 0.2), opacity: 0 }],
+        { duration: 420, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+    });
+    // 2. The C shrinks onto the hero's, while the backdrop fades and the hero rises around it.
+    fig.getAnimations().forEach((a) => a.finish());
+    const f = fig.getBoundingClientRect();
+    const dx = t.left + t.width / 2 - (f.left + f.width / 2), dy = t.top + t.height / 2 - (f.top + f.height / 2);
+    const fly = fig.animate(
+      [{ transform: 'none', filter: getComputedStyle(fig).filter },
+       { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${(t.width / f.width).toFixed(4)})`, filter: 'none' }],
+      { duration: 780, delay: 300, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
+    bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 620, delay: 420, easing: 'ease', fill: 'forwards' });
+    // The hero's words rise once the C is nearly down, so it never crosses them.
+    setTimeout(() => enterSlide(at, false), 760);
+    fly.onfinish = () => {
+      mark.style.visibility = '';
+      close();
+      [fig, bg, ...words].forEach((n) => n.getAnimations().forEach((a) => a.cancel()));
+    };
   };
   el.addEventListener('click', end);
   document.addEventListener('keydown', key, true);
-  timer = setTimeout(end, 5200);
+  timer = setTimeout(end, 5600);
 }
 
 
