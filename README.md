@@ -231,14 +231,17 @@ container and the sticky header silently stops sticking.
 Every site in the fleet is a GitHub Pages custom domain, and GitHub gets its
 certificates from Let's Encrypt. [`baseline/certwatch.py`](baseline/certwatch.py)
 checks that this stays true, once a day, from
-[`.github/workflows/certwatch.yml`](.github/workflows/certwatch.yml):
+[`.forgejo/workflows/certwatch.yml`](.forgejo/workflows/certwatch.yml) on Carino's Forgejo:
 
 - **What each site serves.** A verified TLS handshake to every `domain` in
   [`baseline/sites.json`](baseline/sites.json): issuer, names, validity and the
   SHA-256 fingerprint go into [`certs.json`](certs.json) at the root, served at
   `https://carino.systems/certs.json`. The file has no "checked at" time, so it
   only changes when a certificate does — the workflow commits one renewal at a
-  time, and its history is the renewal history.
+  time, and its history is the renewal history. It merges that commit through a
+  pull request and pushes `main` to GitHub only when GitHub's `main` is the commit
+  just before it; when other work is waiting for an owner's Publish, the renewal
+  goes out with that Publish instead.
 - **What any CA has issued.** Certificate Transparency, through crt.sh: every
   unexpired certificate logged for `carino.systems` or a subdomain. This is the
   one that sees a certificate issued but not served. crt.sh is often slow or
@@ -251,7 +254,7 @@ A renewal by Let's Encrypt that names the site is just a commit. Anything else
 is an alert: another issuer, a certificate that does not name its site, a
 handshake that fails or does not verify, fewer than 14 days left (GitHub renews
 at about 30), or an unexpired non–Let's Encrypt certificate in the CT logs.
-Alerts open an issue titled **Certificate alert**, or comment on the one
+Alerts open a Forgejo issue titled **Certificate alert**, or comment on the one
 already open when they differ from its last post. Run it by hand with `python3 baseline/certwatch.py` (prints, writes
 nothing), `--write` to update `certs.json`, `--alerts FILE` for the issue text.
 

@@ -1,0 +1,90 @@
+# Runs the fleet gates every day, the way they run on the owner's machine:
+# baseline/check.py (the 20-point baseline) and check.py --types (each site
+# has its page type's blocks, the shared UI, Branding's tokens and a main
+# navbar action). Read-only; it changes nothing in any repository. Moved here
+# from .github/workflows/fleet-check.yml on 2026-12-06, when Forgejo became this
+# repo's main copy.
+#
+# check.py looks for every site's repository beside this one, so the job
+# clones each one listed in baseline/sites.json into the workspace root,
+# shallow (the checks read files and `git ls-files`, never history). The clones
+# come from GitHub: the sites are served from there, so that is what is live.
+# A site whose repository has another name says so with "repo" in sites.json.
+#
+# Any failure opens a Forgejo issue titled "Fleet check failed", or comments on
+# the open one when the failures differ from its last post
+# (baseline/alert_issue.py), and fails the run.
+
+name: fleet-check
+
+on:
+  schedule:
+    # Off the hour, as on GitHub.
+    - cron: '41 7 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['baseline/**', '.forgejo/workflows/fleet-check.yml']
+
+concurrency:
+  group: fleet-check
+  cancel-in-progress: true
+
+jobs:
+  fleet-check:
+    runs-on: docker
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Carino-Systems
+
+      - name: Clone every site's repository beside this one
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          sites = json.load(open('Carino-Systems/baseline/sites.json', encoding='utf-8'))
+          seen = {'Carino-Systems'}
+          for s in sites:
+              d = s['dir'].split('/')[0]
+              if d in seen:
+                  continue
+              seen.add(d)
+              repo = s.get('repo', d)
+              r = subprocess.run(['git', 'clone', '--depth', '1', '--quiet',
+                                  f'https://github.com/MiguelCarino/{repo}.git', d])
+              if r.returncode:
+                  print(f'::warning::could not clone MiguelCarino/{repo}')
+          PY
+
+      - name: Run the baseline and the page-type gate
+        id: check
+        working-directory: Carino-Systems
+        run: |
+          tmp="${RUNNER_TEMP:-/tmp}"
+          set +e
+          python3 baseline/check.py > "$tmp/baseline.md"; b=$?
+          python3 baseline/check.py --types > "$tmp/types.md"; t=$?
+          set -e
+          cat "$tmp/baseline.md" "$tmp/types.md"
+          body="$tmp/alerts.md"
+          : > "$body"
+          # The failure lines only ("- **domain** check: note"), each gate under its own heading.
+          for part in baseline types; do
+            lines=$(grep -E '^- \*\*' "$tmp/$part.md" || true)
+            [ -n "$lines" ] && printf '### %s\n\n%s\n\n' "$( [ $part = types ] && echo 'Page-type gate' || echo 'Baseline')" "$lines" >> "$body"
+          done
+          echo "failed=$(( b != 0 || t != 0 ? 1 : 0 ))" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the alert issue
+        if: always() && steps.check.outcome == 'success'
+        working-directory: Carino-Systems
+        env:
+          TOKEN: ${{ github.token }}
+          FORGEJO_API: ${{ github.server_url }}/api/v1/repos/${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}
+        run: python3 baseline/alert_issue.py "Fleet check failed" "${RUNNER_TEMP:-/tmp}/alerts.md"
+
+      - name: Fail the run when a check failed
+        if: steps.check.outputs.failed == '1'
+        run: exit 1

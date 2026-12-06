@@ -938,7 +938,7 @@ async function checkReach(force = false) {
 }
 
 // MODULE: CERTIFICATE
-// /certs.json is written by baseline/certwatch.py, which a daily GitHub Action
+// /certs.json is written by baseline/certwatch.py, which a daily Forgejo workflow
 // runs against every site: what each one serves, checked from outside. A page
 // cannot read the certificate its own connection used, so these rows say what
 // the browser SHOULD see; when the padlock disagrees, something on this device
