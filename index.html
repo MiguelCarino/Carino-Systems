@@ -1043,15 +1043,17 @@
       letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
     .eyebrow::after { content: ""; flex: 0 1 120px; height: 1px; background: linear-gradient(90deg, var(--accent-dim), transparent); }
 
-    /* the hero: top-anchored, text left, how it works right */
-    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(28px, 4vw, 72px); align-items: start; }
-    .hero-h { margin-top: clamp(14px, 2.4vh, 26px); font-family: var(--font-display); font-weight: 900; letter-spacing: -0.035em; line-height: 1.02;
-      font-size: clamp(2.2rem, 1rem + 3.6vw, calc(4.6rem + var(--tall) * .02)); text-wrap: balance; }
-    .hero-h span { display: block; }
-    .hero-h .gold { color: var(--accent); }
-    .hero-lede { margin-top: clamp(16px, 2.6vh, 28px); max-width: 60ch; color: var(--text-sec); font-size: clamp(1rem, .9rem + .35vw, 1.2rem); line-height: 1.6; }
-    .hero-act { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(22px, 3.6vh, 38px); }
-    .hero-act .btn { cursor: pointer; }
+    /* the hero: Branding's landing hero (carino-ui.css .landing-hero), centred, with
+       how it works under it as one row of three steps and the three promises */
+    /* no glow box of its own: inside the slide's padding it would end in hard edges */
+    .s-hero .landing-hero, :root[data-carino-theme="color"] .s-hero .landing-hero { padding-top: 0; background: none; }
+    .s-hero .lh-actions { margin-top: clamp(10px, 2vh, 24px); }
+    .s-hero .lh-actions .btn { cursor: pointer; }
+    .s-hero .hero-why { width: min(1240px, 100%); margin: clamp(18px, 3vh, 40px) auto 0; }
+    @media (min-width: 901px) {
+      .s-hero .phases { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .s-hero .phase:not(:last-child)::after { display: none; }
+    }
     .hero-trust { list-style: none; margin: clamp(22px, 3.6vh, 40px) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 12px;
       color: var(--text-muted); font-size: var(--fs-sec); }
     .hero-trust li, .hero-trust a { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 16px 0 13px; border-radius: 999px;
@@ -1173,7 +1175,6 @@
       text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
 
     @media (max-width: 1100px) {
-      .hero { grid-template-columns: minmax(0, 1fr); }
       .hero-how { flex-direction: row; border-left: 0; border-top: 2px solid #1d1d1d; margin-top: 8px; }
       .hero-how { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
       .hero-how li { gap: 12px; padding: 16px 0 0; }
@@ -1188,7 +1189,7 @@
       .mark-float { display: none; }
       .phase-art { width: 36px; height: 36px; }
       .hero-how li { flex-direction: row; padding: 14px 0 0; }
-      .hero-act .btn { flex: 1 1 auto; justify-content: center; }
+      .s-hero .lh-actions .btn { flex: 1 1 auto; justify-content: center; }
       .pager { right: max(2px, env(safe-area-inset-right, 0px)); }
       .pager span { display: none; }
       .pager button::after { width: 6px; height: 6px; margin-right: 6px; }
@@ -1199,7 +1200,7 @@
       .slide-in { padding-right: max(var(--pad-r), 52px); }
       .slide > .ps { padding-right: max(var(--pad-r), 52px); }
     }
-    .s-head p, .hero-lede { text-wrap: pretty; }
+    .s-head p, .lh-lede { text-wrap: pretty; }
     @media (max-height: 800px), (max-width: 720px) { .next { display: none; } }
     @media (max-height: 800px) and (min-width: 1101px) {
       .hero-svc .eyebrow { margin-top: 16px; }
@@ -1514,16 +1515,18 @@
   <section class="slide s-hero" id="s-hero" data-slide="0" aria-labelledby="heroTitle">
     <div class="mark-float" id="markFloat" aria-hidden="true"></div>
     <div class="slide-in">
-      <div class="hero">
-        <div class="hero-main">
-          <h1 class="hero-h rise" id="heroTitle" style="--d:1"><span data-i18n>Open solutions for everyone.</span> <span class="gold" data-i18n>Free for anyone.</span></h1>
-          <p class="hero-lede rise" style="--d:2" data-i18n>We build open-source tools and environments for most industries, support them and adapt them to the way you work. They run in your browser or on your own machines, so your data stays with you.</p>
-          <div class="hero-act rise" style="--d:3">
+      <header class="landing-hero">
+        <div class="lh-wrap">
+          <div class="lh-mark rise" style="--d:0" aria-hidden="true"><img class="mark" src="logo.svg" alt="" width="100" height="100"></div>
+          <h1 class="rise" id="heroTitle" style="--d:1"><span data-i18n>Open solutions for everyone.</span><br><span class="gold" data-i18n>Free for anyone.</span></h1>
+          <p class="lh-lede rise" style="--d:2" data-i18n>We build open-source tools and environments for most industries, support them and adapt them to the way you work. They run in your browser or on your own machines, so your data stays with you.</p>
+          <div class="lh-actions rise" style="--d:3">
             <button type="button" class="btn" data-go="1"><span data-i18n>See the products</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
             <a class="btn ghost" href="#hand"><span data-i18n>Talk to us</span></a>
           </div>
         </div>
-        <div class="hero-why">
+      </header>
+      <div class="hero-why">
           <p class="eyebrow phase-eyebrow rise" style="--d:1"><span data-i18n>How it works</span></p>
           <ol class="phases">
             <li class="phase rise" style="--d:2">
@@ -1559,7 +1562,6 @@
               <p data-i18n>The tools never need us. Help is there when you do.</p>
             </div>
           </div>
-        </div>
       </div>
     </div>
     <button type="button" class="next" data-go="1"><span data-i18n>Products</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -2931,7 +2933,7 @@ document.addEventListener('keydown', (e) => {
     if (document.hidden || innerWidth <= 720 || layer.querySelectorAll('img').length >= 6) return;
     const hb = hero.getBoundingClientRect();
     if (hb.bottom < 80 || hb.top > innerHeight - 80) return;          // hero not on screen
-    const busy = [...hero.querySelectorAll('.hero-main > *, .hero-why > *, .next')]
+    const busy = [...hero.querySelectorAll('.lh-wrap > *, .hero-why > *, .next')]
       .map(el => el.getBoundingClientRect()).filter(r => r.width && r.height);
     const s = Math.round(rnd(34, 58));
     let spot = null;
