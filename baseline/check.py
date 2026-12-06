@@ -10,8 +10,8 @@
 
 A check passes only when this script verified it; nothing is taken on trust.
 Exit status is 1 when any check fails, so it can gate a commit.
-.github/workflows/fleet-check.yml runs it (and --types) every day on fresh
-clones of every site's repository, and opens a "Fleet check failed" issue.
+.forgejo/workflows/fleet-check.yml runs it (and --types) every day on fresh
+clones of every site's repository, and opens a "Fleet check failed" issue on Forgejo.
 
 Each check below states its method in its docstring. The item numbers are the
 20-point checklist in docs/BASELINE-SCOPE.md. Items that are decisions rather

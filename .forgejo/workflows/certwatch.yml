@@ -1,0 +1,128 @@
+# Checks the TLS certificate of every Carino site once a day, with
+# baseline/certwatch.py (standard library only). Moved here from
+# .github/workflows/certwatch.yml on 2026-12-06, when Forgejo became this repo's
+# main copy.
+#
+# certs.json at the repository root holds the certificates last seen and no
+# timestamp, so this commits only when one of them changes: one commit per
+# renewal, not one per day. Anything wrong (a CA other than Let's Encrypt, a
+# certificate that does not name its site, a failed handshake, under 14 days
+# left, an unexpected CA in the Certificate Transparency logs) opens a Forgejo
+# issue titled "Certificate alert", or comments on the one already open when the
+# alerts differ from its last post (baseline/alert_issue.py).
+#
+# How a renewal reaches carino.systems (served by GitHub Pages from GitHub's main):
+#   1. main is protected (only Owners push), so the commit goes to its own branch,
+#      bot/certs-<run>, and a pull request merges it, fast-forward only.
+#   2. The one exception to "only owners publish to GitHub", decided 2026-12-06:
+#      if GitHub's main is exactly the commit this one sits on (nothing merged here
+#      is waiting for an owner's Publish), main is pushed to GitHub, which rebuilds
+#      Pages, and the Sys. Status panel gets the new certs.json. If anything else is
+#      waiting, nothing leaves Forgejo: the next Publish carries the renewal along.
+#      Never forces.
+# The job token's pushes start no workflow, so the commit never re-triggers this one.
+
+name: certwatch
+
+on:
+  schedule:
+    # Off the hour, as on GitHub.
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: certwatch
+  cancel-in-progress: false
+
+jobs:
+  certwatch:
+    runs-on: docker
+    # 42 handshakes take under a minute; crt.sh can take two each way.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check certificates
+        id: check
+        run: python3 baseline/certwatch.py --write --alerts "${RUNNER_TEMP:-/tmp}/alerts.md"
+
+      - name: Commit certs.json if a certificate changed, and publish it when nothing else waits
+        env:
+          TOKEN: ${{ github.token }}
+          FORGEJO_API: ${{ github.server_url }}/api/v1/repos/${{ github.repository }}
+          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+          OWNER: ${{ vars.PUBLISH_OWNER }}
+          REPO: ${{ github.event.repository.name }}
+          RUN: ${{ github.run_number }}
+        run: |
+          set -eu
+          if git diff --quiet -- certs.json && git ls-files --error-unmatch certs.json >/dev/null 2>&1; then
+            echo "No certificate changed."
+            exit 0
+          fi
+          # Name the domains whose fingerprint (or error) differs from the committed file.
+          changed=$(python3 - <<'PY'
+          import json, subprocess
+          new = json.load(open('certs.json'))['domains']
+          try:
+              old = json.loads(subprocess.run(['git', 'show', 'HEAD:certs.json'], capture_output=True,
+                                              text=True, check=True).stdout)['domains']
+          except (subprocess.CalledProcessError, ValueError, KeyError):
+              old = {}
+          keys = lambda e: (e.get('sha256'), e.get('error'))
+          diff = sorted(d for d in set(new) | set(old) if keys(new.get(d, {})) != keys(old.get(d, {})))
+          print(', '.join(diff[:6]) + (f' and {len(diff) - 6} more' if len(diff) > 6 else '') or 'certs.json')
+          PY
+          )
+          base=$(git rev-parse HEAD)
+          branch="bot/certs-$RUN"
+          git config user.name 'certwatch'
+          git config user.email 'certwatch@noreply.git.carino.systems'
+          git add certs.json
+          git commit -q -m "Certificates: $changed renewed/changed"
+          commit=$(git rev-parse HEAD)
+          git push -q origin "HEAD:refs/heads/$branch"
+
+          # 1. Into main through a pull request, fast-forward only.
+          BRANCH="$branch" TITLE="Certificates: $changed renewed/changed" python3 - <<'PY'
+          import json, os, sys, urllib.error, urllib.request
+          api, tok = os.environ['FORGEJO_API'], os.environ['TOKEN']
+          def call(method, path, data):
+              req = urllib.request.Request(api + path, method=method, data=json.dumps(data).encode(),
+                                           headers={'Authorization': f'token {tok}', 'Content-Type': 'application/json'})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      raw = r.read()
+                      return json.loads(raw) if raw else {}
+              except urllib.error.HTTPError as e:
+                  sys.exit(f'{method} {path}: {e.code} {e.read().decode(errors="replace")[:300]}')
+          pr = call('POST', '/pulls', {'title': os.environ['TITLE'], 'head': os.environ['BRANCH'], 'base': 'main',
+                                       'body': 'Opened and merged by the certwatch workflow.'})
+          call('POST', f"/pulls/{pr['number']}/merge", {'Do': 'fast-forward-only', 'delete_branch_after_merge': True})
+          print(f"Merged #{pr['number']} into main.")
+          PY
+
+          # 2. To GitHub, only when GitHub's main is the commit this one sits on.
+          [ -n "$PUBLISH_TOKEN" ] && [ -n "$OWNER" ] || { echo "PUBLISH_TOKEN / PUBLISH_OWNER not set: not published."; exit 0; }
+          auth=$(printf 'x-access-token:%s' "$PUBLISH_TOKEN" | base64 -w0)
+          gh() { git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" "$@"; }
+          url="https://github.com/$OWNER/$REPO.git"
+          on_github=$(gh ls-remote "$url" refs/heads/main | cut -f1)
+          if [ "$on_github" != "$base" ]; then
+            echo "Not published: GitHub's main ($on_github) isn't $base, so other work waits for an owner's Publish."
+            echo "The next Publish carries this renewal along."
+            exit 0
+          fi
+          gh push "$url" "$commit:refs/heads/main"
+          echo "Published $commit to $url: Pages rebuilds with the new certs.json."
+
+      - name: Open or update the alert issue
+        # Also after a failed commit: the run that commits is the one whose alert matters.
+        if: always() && steps.check.outcome == 'success'
+        env:
+          TOKEN: ${{ github.token }}
+          FORGEJO_API: ${{ github.server_url }}/api/v1/repos/${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}
+        run: python3 baseline/alert_issue.py "Certificate alert" "${RUNNER_TEMP:-/tmp}/alerts.md"
