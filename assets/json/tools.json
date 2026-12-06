@@ -85,7 +85,7 @@
       "tags": [
         "systems"
       ],
-      "keywords": "desktop fedora linux hyprland bar panel dock taskbar launcher notifications theme"
+      "keywords": "desktop linux hyprland bar panel dock taskbar launcher notifications theme"
     },
     {
       "name": "ButterEye",
@@ -187,7 +187,7 @@
       "tags": [
         "systems"
       ],
-      "keywords": "fedora bootc iso installer atomic ostree image os build"
+      "keywords": "bootc iso installer atomic ostree image os build"
     },
     {
       "name": "Carino Learn",
@@ -327,7 +327,7 @@
         "systems",
         "learn"
       ],
-      "keywords": "linux distribution quiz ubuntu fedora debian arch recommend"
+      "keywords": "linux distribution quiz ubuntu debian arch recommend"
     },
     {
       "name": "Fiscal",
