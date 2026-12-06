@@ -661,247 +661,21 @@
       .intro-skip .on-touch { display: inline; }
     }
 
-    /* ── choose an industry ──
-       After the character line-up on the same site: one tall panel each, its
-       name huge and vertical down the right, its icon standing in for the
-       figure, and a plate low on the left with its number and how many tools
-       it holds. Choosing one sends the others away and opens its menu. */
-    .ps.v-select .ind, .ps.v-menu .sel-wrap { display: none; }
-    .ps.v-select { max-width: min(2400px, 100%); }
     .ps { grid-template-columns: minmax(0, 1fr); }
-    .sel-wrap { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: clamp(6px, 1.2vh, 12px); padding-bottom: clamp(10px, 2vh, 20px); }
-    .sel-head { display: flex; align-items: baseline; gap: 14px; }
-    .sel-head h2 { font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); flex: none; }
-    .sel-head p { color: var(--text-muted); font-size: var(--fs-sm); }
-    .sel-head::after { content: ""; flex: 1 1 40px; height: 1px; align-self: center; background: linear-gradient(90deg, var(--accent-dim), transparent); }
-    .sel {
-      flex: 1 1 auto; min-height: 0; display: flex; gap: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
-      scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
-      border-top: 2px solid #1d1d1d; border-bottom: 2px solid #1d1d1d;
-    }
-    .sel::-webkit-scrollbar { display: none; }
-    .pan {
-      -webkit-appearance: none; appearance: none; position: relative; flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden;
-      container-type: size;
-      scroll-snap-align: start; cursor: pointer; padding: 0; border: 0; border-right: 2px solid #1d1d1d; text-align: left;
-      background: linear-gradient(180deg, #101010 0%, #090909 100%); color: var(--text); font: inherit;
-      transition: background .3s ease, opacity .4s var(--ease-out), transform .5s var(--ease-out);
-    }
-    .pan:last-child { border-right: 0; }
-    .pan-cnt { display: none; }
-    /* the figure: the section's icon, tall, fading toward the floor */
-    .pan-fig {
-      position: absolute; left: 50%; bottom: 6%; width: 118%; aspect-ratio: 1; translate: -58% 0; color: var(--sec, var(--accent));
-      opacity: .22; transition: opacity .4s ease, transform .6s var(--ease-out);
-      -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%); mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
-    }
-    .pan-fig svg { width: 100%; height: 100%; stroke-width: 1.1; }
-    /* the name: vertical, huge, down the right-hand edge */
-    .pan-title {
-      position: absolute; top: 3%; right: 6%; height: 66%; writing-mode: vertical-rl;
-      font-family: var(--font-display); font-weight: 900; line-height: .98; letter-spacing: -0.01em;
-      font-size: clamp(.9rem, min(30cqw, 6.4cqh), 4.6rem); color: var(--text); overflow-wrap: break-word;
-      text-shadow: 0 4px 22px rgba(0,0,0,.7);
-    }
-    /* the plate: a block low on the left, with a narrow strip beside it */
-    .pan-plate { position: absolute; left: 0; bottom: 5%; display: flex; align-items: flex-end; gap: 0; }
-    .pan-n {
-      writing-mode: vertical-rl; padding: 12px 9px; background: var(--accent); color: #050505;
-      font-family: var(--font-display); font-weight: 900; font-size: clamp(.8rem, 15cqw, 1.9rem); line-height: 1; letter-spacing: .04em;
-    }
-    .pan-sub {
-      writing-mode: vertical-rl; margin-left: 4px; padding: 8px 4px; background: var(--text); color: #050505;
-      font-family: var(--font-mono); font-size: clamp(.58rem, 7cqw, .9rem); font-weight: 700; letter-spacing: .08em; line-height: 1;
-    }
-    .pan:hover, .pan:focus-visible { background: linear-gradient(180deg, #19160f 0%, #0b0a08 100%); outline: none; }
-    .pan:hover .pan-fig, .pan:focus-visible .pan-fig { opacity: .5; transform: translateY(-2%) scale(1.04); }
-    /* the light: a gold pulse on the outline, with the fleet's glow (the
-       same 5px drop-shadow as carino-anim.css). The lit copy shares the
-       figure's box and moves with it; only its opacity is its own. */
-    .pan .pan-fig.pan-lit { opacity: 0; transition: opacity .35s ease; }
-    .pan-lit svg { stroke-width: 1.7; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--sec, var(--accent)) 75%, transparent)); }
-    .pan.lit .pan-fig:not(.pan-lit) { opacity: .5; }
-    .pan.lit .pan-fig.pan-lit { opacity: 1; }
-    /* with reduced motion the pulse does not travel: the outline brightens */
-    @media (prefers-reduced-motion: reduce) { .pan.lit .pan-fig.pan-lit { opacity: .45; } }
-    .pan:focus-visible::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--accent); }
-    .pan.start .pan-fig { opacity: .32; }
-    /* Each industry's own backdrop, faint and in its colour, behind the
-       figure. It shows only while the panel is pointed at or focused —
-       the line-up at rest stays the plain black of the poster. */
-    .pan::before {
-      --p: color-mix(in srgb, var(--sec, var(--accent)) 16%, transparent);
-      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
-      transition: opacity .35s ease;
-      -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.55) 55%, transparent 100%);
-              mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.55) 55%, transparent 100%);
-    }
-    .pan:hover::before, .pan:focus-visible::before, .pan.picked::before { opacity: 1; }
-    /* rays: soft-edged spokes from below */
-    .pan[data-sec="start"]::before, .warp[data-sec="start"] .warp-pat { background: repeating-conic-gradient(from 0deg at 50% 96%, var(--p) 0deg, transparent 1.6deg, transparent 4.4deg, var(--p) 6deg); }
-    /* ruled paper, with a margin line */
-    .pan[data-sec="files"]::before, .warp[data-sec="files"] .warp-pat {
-      background:
-        linear-gradient(90deg, transparent 13px, var(--p) 13.5px, var(--p) 14.5px, transparent 15px) 0 0 / 100% 100% no-repeat,
-        repeating-linear-gradient(180deg, transparent 0, transparent 21px, var(--p) 21.5px, var(--p) 22px, transparent 22.5px, transparent 24px);
-    }
-    /* film-strip perforations down both edges, rounded */
-    .pan[data-sec="media"]::before, .warp[data-sec="media"] .warp-pat {
-      background:
-        radial-gradient(closest-side, var(--p) 70%, transparent 100%) left 6px top 4px / 10px 18px repeat-y,
-        radial-gradient(closest-side, var(--p) 70%, transparent 100%) right 6px top 4px / 10px 18px repeat-y;
-    }
-    /* graph paper: a fine grid inside a bolder one */
-    .pan[data-sec="business"]::before, .warp[data-sec="business"] .warp-pat {
-      background:
-        linear-gradient(90deg, var(--p) 1px, transparent 1px) 0 0 / 60px 60px,
-        linear-gradient(180deg, var(--p) 1px, transparent 1px) 0 0 / 60px 60px,
-        linear-gradient(90deg, color-mix(in srgb, var(--sec, var(--accent)) 7%, transparent) 1px, transparent 1px) 0 0 / 15px 15px,
-        linear-gradient(180deg, color-mix(in srgb, var(--sec, var(--accent)) 7%, transparent) 1px, transparent 1px) 0 0 / 15px 15px;
-    }
-    /* dot matrix */
-    .pan[data-sec="systems"]::before, .warp[data-sec="systems"] .warp-pat { background: radial-gradient(circle, var(--p) 0, var(--p) 1.2px, transparent 2.2px) 0 0 / 14px 14px; }
-    /* mesh */
-    .pan[data-sec="network"]::before, .warp[data-sec="network"] .warp-pat {
-      background:
-        repeating-linear-gradient(45deg, transparent 0, transparent 16.4px, var(--p) 17.2px, var(--p) 17.8px, transparent 18.6px, transparent 20px),
-        repeating-linear-gradient(-45deg, transparent 0, transparent 16.4px, var(--p) 17.2px, var(--p) 17.8px, transparent 18.6px, transparent 20px);
-    }
-    /* hatching */
-    .pan[data-sec="security"]::before, .warp[data-sec="security"] .warp-pat { background: repeating-linear-gradient(135deg, transparent 0, transparent 5.6px, var(--p) 6.6px, var(--p) 7.4px, transparent 8.4px, transparent 10px); }
-    /* blueprint: crosshair marks on a square grid */
-    .pan[data-sec="learn"]::before, .warp[data-sec="learn"] .warp-pat {
-      background:
-        radial-gradient(circle, var(--p) 0, var(--p) 1.4px, transparent 2.4px) 0 0 / 40px 40px,
-        linear-gradient(90deg, transparent 19.5px, color-mix(in srgb, var(--sec, var(--accent)) 9%, transparent) 20px, transparent 20.5px) 0 0 / 40px 40px,
-        linear-gradient(180deg, transparent 19.5px, color-mix(in srgb, var(--sec, var(--accent)) 9%, transparent) 20px, transparent 20.5px) 0 0 / 40px 40px;
-    }
-    /* polka dots */
-    .pan[data-sec="fun"]::before, .warp[data-sec="fun"] .warp-pat {
-      background:
-        radial-gradient(circle, var(--p) 0, var(--p) 3.4px, transparent 4.6px) 0 0 / 26px 26px,
-        radial-gradient(circle, var(--p) 0, var(--p) 3.4px, transparent 4.6px) 13px 13px / 26px 26px;
-    }
-    /* a pulse, spreading from the figure */
-    .pan[data-sec="medical"]::before, .warp[data-sec="medical"] .warp-pat { background: repeating-radial-gradient(circle at 50% 74%, transparent 0, transparent 14.2px, var(--p) 15px, var(--p) 15.6px, transparent 16.4px, transparent 18px); }
-    /* the line-up arriving: each panel condenses out of a blur, left to right */
-    .sel.enter .pan { animation: pan-in .9s var(--ease-out) both; animation-delay: calc(var(--i) * 45ms); }
+    /* the products' cards arriving (the products slide uses these) */
     @keyframes pan-in { 0% { opacity: 0; transform: translate3d(0, 48px, 0); } 100% { opacity: 1; transform: none; } }
-    .sel.enter .pan-title { animation: pan-title 1s var(--ease-out) both; animation-delay: calc(var(--i) * 45ms + 140ms); }
-    @keyframes pan-title { 0% { opacity: 0; transform: translate3d(0, -28px, 0); } 100% { opacity: 1; transform: none; } }
-    .sel.enter .pan-plate { animation: pan-plate .8s var(--ease-out) both; animation-delay: calc(var(--i) * 45ms + 260ms); }
-    /* After the intro the line-up waits for it to dissolve, rather than
-       rising underneath a full-screen fade — the two at once cost frames. */
-    .sel.enter.late .pan { animation-delay: calc(var(--i) * 45ms + 380ms); }
-    .sel.enter.late .pan-title { animation-delay: calc(var(--i) * 45ms + 520ms); }
-    .sel.enter.late .pan-plate { animation-delay: calc(var(--i) * 45ms + 640ms); }
-    @keyframes pan-plate { 0% { opacity: 0; transform: translate3d(-14px, 0, 0); } 100% { opacity: 1; transform: none; } }
-    /* choosing one: it widens, the rest step back */
-    .sel.picking .pan { opacity: .12; transform: translate3d(0, 24px, 0); }
-    .sel.picking .pan.picked { opacity: 1; transform: translate3d(0, -10px, 0); }
-    .sel.picking .pan.picked .pan-fig { opacity: .6; }
-    @media (max-width: 720px) {
-      .hello h2 { font-size: 1.05rem; }
-      .sel-head p { display: none; }
-      /* A phone: the line-up stands on its side. Ten bands down the screen,
-         each the full width — the plate a block on the left, the name across,
-         the count on the right, the figure leaning in from the edge. They
-         share the height when it is there and scroll when it is not. */
-      .sel { flex-direction: column; overflow-x: hidden; overflow-y: auto; scroll-snap-type: none; overscroll-behavior-y: contain; }
-      .pan { flex: 1 0 60px; width: auto; border-right: 0; border-bottom: 2px solid #1d1d1d; }
-      .pan:last-child { border-bottom: 0; }
-      .pan-fig {
-        left: auto; right: -4%; bottom: auto; top: 50%; width: auto; height: 170%; translate: 0 -50%; opacity: .2;
-        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 70%); mask-image: linear-gradient(90deg, transparent 0%, #000 70%);
-      }
-      .pan:hover .pan-fig, .pan:focus-visible .pan-fig { transform: translateX(-3%) scale(1.04); }
-      .pan-title {
-        writing-mode: horizontal-tb; top: 0; bottom: 0; left: 64px; right: 58px; height: auto;
-        display: flex; align-items: center; font-size: clamp(1.05rem, min(34cqh, 6.4cqw), 1.75rem); line-height: 1.05;
-      }
-      /* the plate fills the band, so its number block is anchored to it */
-      .pan-plate { position: absolute; inset: 0; pointer-events: none; }
-      .sel.enter .pan-plate { animation: none; }
-      .pan-n {
-        position: absolute; left: 0; top: 0; bottom: 0; width: 50px; writing-mode: horizontal-tb;
-        display: flex; align-items: center; justify-content: center; padding: 0; font-size: 1.15rem;
-      }
-      /* the count as a bare number, the same in every language */
-      .pan-sub { display: none; }
-      .pan-cnt {
-        display: flex; position: absolute; right: 14px; top: 50%; translate: 0 -50%;
-        align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 999px;
-        border: 1px solid color-mix(in srgb, var(--sec, var(--accent)) 55%, transparent); color: var(--sec, var(--accent));
-        background: rgba(0,0,0,.45); font-family: var(--font-mono); font-size: .8rem; font-weight: 700;
-      }
-      .pan::before {
-        -webkit-mask-image: linear-gradient(90deg, transparent 10%, #000 100%); mask-image: linear-gradient(90deg, transparent 10%, #000 100%);
-      }
-      /* the line-up arriving: the bands slide in from the left, top to bottom */
-      .sel.enter .pan { animation-name: pan-in-m; animation-duration: .8s; animation-delay: calc(var(--i) * 40ms); }
-      .sel.enter .pan-title { animation-name: pan-title-m; animation-delay: calc(var(--i) * 40ms + 120ms); }
-      .sel.enter.late .pan { animation-delay: calc(var(--i) * 40ms + 380ms); }
-      .sel.enter.late .pan-title { animation-delay: calc(var(--i) * 40ms + 500ms); }
-      .sel.picking .pan { transform: translate3d(18px, 0, 0); }
-      .sel.picking .pan.picked { transform: translate3d(-6px, 0, 0); }
-    }
     @keyframes pan-in-m { 0% { opacity: 0; transform: translate3d(-32px, 0, 0); } 100% { opacity: 1; transform: none; } }
-    @keyframes pan-title-m { 0% { opacity: 0; transform: translate3d(-18px, 0, 0); } 100% { opacity: 1; transform: none; } }
-    /* No hover on a touch screen: each band shows its backdrop faintly at
-       rest, and fully while it is pressed. */
-    @media (hover: none) {
-      .pan::before { opacity: .5; }
-      .pan:active::before { opacity: 1; }
-      .pan:active { background: linear-gradient(180deg, #19160f 0%, #0b0a08 100%); }
-    }
-    /* The header is its own layer in the cross-fade, so it holds still while
-       the page under it changes. */
+    @media (max-width: 720px) { .hello h2 { font-size: 1.05rem; } }
+    /* The header is its own layer in the theme switch's cross-fade, so it
+       holds still while the page under it changes. */
     .top-header { view-transition-name: fleet-header; }
     ::view-transition-old(root) { animation: vt-out .24s var(--ease-in-out) both; }
     ::view-transition-new(root) { animation: vt-in .5s var(--ease-out) both; }
     @keyframes vt-out { to { opacity: 0; transform: scale(.99); } }
     @keyframes vt-in { from { opacity: 0; transform: scale(1.01); } }
     @media (prefers-reduced-motion: reduce) { .intro { display: none !important; } }
-    :root[data-carino-theme="color"] .pan { background: var(--bg-card); border-right-color: var(--border); border-bottom-color: var(--border); }
-    @media (hover: none) { :root[data-carino-theme="color"] .pan:active { background: color-mix(in srgb, var(--sec, var(--accent)) 8%, var(--bg-card)); } }
-    :root[data-carino-theme="color"] .pan:hover, :root[data-carino-theme="color"] .pan:focus-visible { background: color-mix(in srgb, var(--sec, var(--accent)) 8%, var(--bg-card)); }
-    :root[data-carino-theme="color"] .pan-title { text-shadow: none; }
-    :root[data-carino-theme="color"] .pan-cnt { background: var(--bg-card); }
-    :root[data-carino-theme="color"] .pan-n { background: var(--sec, var(--accent)); color: var(--ct-on-accent); }
-    :root[data-carino-theme="color"] .pan-sub { background: var(--text); color: var(--bg-card); }
-    :root[data-carino-theme="color"] .sel { border-color: var(--border); }
     :root[data-carino-theme="color"] .intro-bg { background: var(--stage-grad, var(--bg)), var(--bg); }
     :root[data-carino-theme="color"] .intro-title { text-shadow: none; }
-
-    /* ── choosing an industry: its own way in ──
-       The chosen panel breaks out to fill the screen in its colour and its
-       pattern, with its number and name, then lifts away to show the grid
-       already rising under it. Each industry leaves its panel in its own
-       shape — drawn by the script, which knows where the panel was. */
-    .warp { position: fixed; inset: 60px 0 0 0; z-index: 85; overflow: hidden; pointer-events: none; background: #0a0a0a; contain: strict; }
-    /* Gecko repaints under an animated clip-path every frame; the moving
-       parts on layers of their own are painted once and only composited. */
-    .warp-pat, .warp-fig, .warp-txt { will-change: transform, opacity; }
-    .warp[hidden] { display: none; }
-    .warp-bg { position: absolute; inset: 0;
-      background: radial-gradient(90% 80% at var(--fx, 50%) var(--fy, 70%), color-mix(in srgb, var(--sec, var(--accent)) 26%, transparent), transparent 70%); }
-    .warp-pat { --p: color-mix(in srgb, var(--sec, var(--accent)) 24%, transparent); position: absolute; inset: -10%; }
-    .warp-fig { position: absolute; right: 4vw; bottom: -6vh; width: min(70vh, 60vw); aspect-ratio: 1; color: var(--sec, var(--accent)); opacity: .28; }
-    .warp-fig svg { width: 100%; height: 100%; stroke-width: 1; }
-    .warp-txt { position: absolute; left: var(--pad-l); right: var(--pad-r); top: 50%; translate: 0 -50%; display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); }
-    .warp-n { flex: none; padding: .18em .28em; background: var(--sec, var(--accent)); color: #050505;
-      font-family: var(--font-display); font-weight: 900; font-size: clamp(2rem, 1rem + 4vw, 5.5rem); line-height: 1; }
-    .warp-t { min-width: 0; font-family: var(--font-display); font-weight: 900; letter-spacing: -0.035em; line-height: .95;
-      font-size: clamp(2.2rem, 1rem + 5.5vw, 7.5rem); color: var(--text); overflow-wrap: break-word; text-wrap: balance; }
-    :root[data-carino-theme="color"] .warp { background: var(--bg-card); }
-    .sel.enter .pan.home, .sel.enter .pan.home .pan-title, .sel.enter .pan.home .pan-plate { animation: none; }
-    .pan.landed::before { opacity: 1; }
-    .pan.landed .pan-fig:not(.pan-lit) { opacity: .5; }
-    :root[data-carino-theme="color"] .warp-n { color: var(--ct-on-accent); }
-    @media (max-width: 720px) {
-      .warp-txt { flex-direction: column; align-items: flex-start; }
-      .warp-fig { right: -10vw; bottom: 4vh; width: 80vw; }
-    }
 
     /* ── the two ways out: a person, or the full index ── */
     .band {
@@ -970,7 +744,7 @@
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
       }
-      .btn:hover, .icon-btn:hover, .card, .pan, .pill { transform: none !important; }
+      .btn:hover, .icon-btn:hover, .card, .pill { transform: none !important; }
     }
 
     /* ── the Colourful theme ──
@@ -1294,9 +1068,41 @@
     .pcard { scroll-margin: 12px; }
     @keyframes spot { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 
-    /* ── More tools: one grid of everything that is not a product ──
-       The head only speaks while a search is typed. */
-    .ind-head[hidden], #toAll, #steps { display: none !important; }
+    /* ── More tools: shelves ──
+       One shelf per group in start.json, in its order, each tool a row: its
+       mark, the plain name, then the real name and the one line. The shelves
+       flow down columns, as many as fit. A search shows the cards instead. */
+    .grid.shelf { display: block; }
+    .shelf-in { columns: 4 240px; column-gap: clamp(18px, 2.4vw, 40px); }
+    .sh { break-inside: avoid; margin: 0 0 clamp(10px, 1.8vh, 22px); }
+    .sh-head { display: flex; align-items: center; gap: 10px; padding: 0 0 7px; border-bottom: 1px solid var(--border); margin-bottom: 3px; }
+    .sh-n { flex: none; padding: 3px 7px; background: var(--accent); color: #050505; font-family: var(--font-display); font-weight: 900;
+      font-size: var(--fs-micro); line-height: 1; letter-spacing: .04em; }
+    .sh h3 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: var(--fs-lg); letter-spacing: -0.01em; line-height: 1.2; }
+    .sh ul { list-style: none; margin: 0; padding: 0; }
+    .row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 16px; align-items: center; gap: 12px;
+      padding: clamp(3px, .45vh, 7px) 8px; margin: 0 -8px; border-radius: 10px; text-decoration: none; color: inherit; transition: background .15s; }
+    .row .t-mark { width: 32px; height: 32px; }
+    .row .t-ico { font-size: 1.15rem; width: 32px; height: 32px; border-radius: 9px; background: var(--accent-faint); border: 1px solid var(--accent-dim); }
+    .row-t { display: flex; flex-direction: column; min-width: 0; }
+    .row-t b { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-base); line-height: 1.25; color: var(--text); }
+    .row-t > span { font-size: var(--fs-sm); color: var(--text-sec); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-t i { font-style: normal; font-family: var(--font-mono); color: var(--text-muted); }
+    .row-go { width: 16px; height: 16px; color: var(--text-muted); opacity: 0; transition: opacity .15s, transform .15s; }
+    .row:hover, .row:focus-visible { background: var(--accent-faint); outline: none; }
+    .row:focus-visible { box-shadow: inset 0 0 0 1px var(--accent); }
+    .row:hover .row-t b, .row:focus-visible .row-t b { color: var(--accent); }
+    .row:hover .row-go, .row:focus-visible .row-go { opacity: 1; color: var(--accent); transform: translate(2px, -2px); }
+    .row.hit { background: var(--accent-faint); box-shadow: inset 0 0 0 2px var(--accent); }
+    .grid.shelf.enter .sh { animation: card-in .6s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 50ms + 40ms); }
+    :root[data-carino-theme="color"] .sh-n { color: var(--ct-on-accent); }
+    @media (max-width: 640px) {
+      .row-t > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    }
+    @media (prefers-reduced-motion: reduce) { .row, .row-go { transition: none; } }
+
+    /* the head only speaks while a search is typed */
+    .ind-head[hidden] { display: none !important; }
   </style>
   <!-- Colourful theme + the switch; nothing applies until data-carino-theme="color". -->
   <link rel="stylesheet" href="carino-theme.css">
@@ -1533,25 +1339,13 @@
     </div>
   </div>
 
-  <!-- Choose an industry: one tall panel each, drawn by the script below. -->
-  <div class="sel-wrap">
-    <div class="sel-head"><h2 data-i18n>Choose an industry</h2><p data-i18n>Each one has its own menu of tools.</p></div>
-    <div class="sel" id="sel" role="list"></div>
-  </div>
-
-  <!-- An industry: its name, and its tools as a grid of cards. Until the
-       script runs — or for a reader without it — plain links. Non-health
-       tools only while §P.22 of the business plan holds. -->
+  <!-- The tools on shelves, or the matches of a search as cards. Until the
+       script runs — or for a reader without it — plain links. -->
   <section class="ind" id="ind" aria-labelledby="indTitle">
     <div class="ind-head" id="indHead">
-      <button type="button" class="all" id="toAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span data-i18n>All industries</span></button>
       <span class="ind-n" id="indN" aria-hidden="true"></span>
       <span class="ind-ico" id="indIco" aria-hidden="true"></span>
       <div class="ind-txt"><h2 id="indTitle"></h2><p id="indBlurb"></p></div>
-      <div class="steps" id="steps">
-        <button type="button" class="step" id="prevSec" aria-label="Previous industry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <button type="button" class="step" id="nextSec" aria-label="Next industry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
-      </div>
     </div>
     <div class="grid" id="grid">
       <ul class="starts-list">
@@ -1597,13 +1391,6 @@
       </div>
     </div>
   </div>
-</div>
-
-<!-- The cover an industry opens with: drawn over the chosen panel by the
-     script, in that industry's colour and pattern. -->
-<div class="warp" id="warp" hidden aria-hidden="true">
-  <div class="warp-bg"></div><div class="warp-pat"></div><span class="warp-fig"></span>
-  <div class="warp-txt"><span class="warp-n"></span><span class="warp-t"></span></div>
 </div>
 
 <script>
@@ -1810,6 +1597,24 @@ function card(it, i) {
     `<span class="card-body"><h3>${esc(it.plain)}</h3><p>${esc(it.line)}</p>${real}</span></a>`;
 }
 
+/* The shelves: every group in start.json, in its order, with the products
+   left out (they have their own slide), numbered as the products' bands. */
+function shelves() {
+  let k = 0;
+  return '<div class="shelf-in">' + DATA.groups.map((g) => {
+    const its = g.tools.map(item).filter((it) => it && !CORE.has(it.tool.name) && !HUB_HIDDEN.has(it.tool.name));
+    if (!its.length) return '';
+    const n = k++;
+    return `<section class="sh" style="--i:${n}" aria-labelledby="sh-${esc(g.id)}"><div class="sh-head">` +
+      `<span class="sh-n" aria-hidden="true">${String(n + 1).padStart(2, '0')}</span><h3 id="sh-${esc(g.id)}">${esc(T(g.title))}</h3></div><ul>` +
+      its.map((it) => `<li><a class="row${lit && lit === it.tool ? ' hit' : ''}" href="${esc(it.tool.url)}"${newTab(it.tool.url)} data-slug="${esc(SLUGS.get(it.tool))}">` +
+        `${faceHtml(it.tool, 32)}<span class="row-t"><b>${esc(it.plain)}</b>` +
+        `<span>${realName(it) ? `<i>${esc(realName(it))}</i> · ` : ''}${esc(it.line)}</span></span>` +
+        `${svg('<path d="M7 17L17 7M8 7h9v9"/>', 'row-go')}</a></li>`).join('') +
+      '</ul></section>';
+  }).join('') + '</div>';
+}
+
 function drawInd(animate) {
   const items = list();
   const i = SECTIONS.findIndex((x) => x.id === cur);
@@ -1829,13 +1634,14 @@ function drawInd(animate) {
     $('indBlurb').textContent = x.blurb;
   }
   head.hidden = !query;
-  $('grid').innerHTML = items.length ? items.map(card).join('')
+  $('grid').classList.toggle('shelf', !query);
+  $('grid').innerHTML = !query ? shelves() : items.length ? items.map(card).join('')
     : `<div class="none"><p>${esc(T('Nothing here matches that yet.'))}</p>` +
       `<p>${esc(T('Try a shorter or plainer word, such as “pdf”, “photo” or “password”.'))}</p>` +
       `<a href="#hand">${esc(T('Ask for a hand'))} →</a></div>`;
   $('grid').scrollTop = 0;
   if (animate && !stillPlease.matches) { const g = $('grid'); g.classList.remove('enter'); void g.offsetWidth; g.classList.add('enter'); }
-  const hit = $('grid').querySelector('.card.hit');
+  const hit = $('grid').querySelector('.card.hit, .row.hit');
   if (hit) hit.scrollIntoView({ block: 'nearest' });
 }
 
@@ -1847,317 +1653,10 @@ function openSection(id, animate) {
   drawInd(animate || moved);
 }
 
-function stepSection(d) {
-  const i = SECTIONS.findIndex((x) => x.id === cur);
-  lit = null;
-  openSection(SECTIONS[(i + d + SECTIONS.length) % SECTIONS.length].id, true);
-  history.replaceState(history.state, '', '#' + cur);
-}
-
-/* ── choosing an industry: its own way in ──
-   The cover (#warp) starts exactly over the chosen panel and opens to the
-   whole screen in that industry's shape; its pattern moves the way the
-   industry does. Once it covers the screen the grid is drawn under it,
-   and the cover lifts away while the cards rise. Web Animations, so each
-   step can wait for the last to finish. */
-const IN = 'cubic-bezier(.76, 0, .24, 1)';
-const POP = 'cubic-bezier(.34, 1.4, .64, 1)';
-
-/* One entry per industry. Every shape is a rounded inset(), so each one
-   can turn into any other — above all into the card itself, which is
-   where every opening starts and every way back ends. `clip` gets the
-   card's box (relative to the cover), its figure's centre and the cover's
-   size, and returns the shapes in between; `pat` is what the pattern does
-   on the way in (the way back plays it backwards). */
-const box = (b, rad) => `inset(${b.top}px ${b.right}px ${b.bottom}px ${b.left}px round ${rad || 0}px)`;
-const FULL = 'inset(0px 0px 0px 0px round 0px)';
-// A disc of radius d around (x, y), written as an inset so it morphs.
-const disc = (d, x, y, W, H) => box({ top: y - d, right: W - x - d, bottom: H - y - d, left: x - d }, d);
-const WAYS = {
-  // the card swells into a disc around the star, which bursts; the rays swing round
-  start:    { clip: (c, f, R, W, H) => [disc(Math.min(c.w, c.h) * 0.6, f.x, f.y, W, H), disc(R, f.x, f.y, W, H)],
-              pat: [{ transform: 'rotate(-24deg) scale(1.3)' }, { transform: 'none' }] },
-  // the card becomes a strip across the top, which unrolls downward
-  files:    { clip: (c, f, R, W, H) => [box({ top: 0, right: 0, bottom: H * 0.86, left: 0 })],
-              pat: [{ transform: 'translateY(-14%)' }, { transform: 'none' }] },
-  // the card becomes a line through the middle, then the picture: a screen switching on
-  media:    { clip: (c, f, R, W, H) => [box({ top: H / 2 - 1, right: 0, bottom: H / 2 - 1, left: 0 })],
-              pat: [{ transform: 'translateY(-30%)' }, { transform: 'none' }] },
-  // the card rises to a full-height bar, then the chart spreads
-  business: { clip: (c) => [box({ ...c, top: 0, bottom: 0 })],
-              pat: [{ transform: 'translateX(-8%)' }, { transform: 'none' }] },
-  // a boot scan: the card fills the screen in steps
-  systems:  { ease: 'steps(9, end)', clip: () => [],
-              pat: [{ opacity: 0 }, { opacity: 1 }] },
-  // the card becomes a disc on the globe, and the network spreads from it
-  network:  { clip: (c, f, R, W, H) => [disc(Math.min(c.w, c.h) * 0.45, f.x, f.y, W, H), disc(R, f.x, f.y, W, H)],
-              pat: [{ transform: 'scale(1.6)' }, { transform: 'none' }] },
-  // a vault door: the card narrows to a slit, then swings open to both sides
-  security: { clip: (c, f, R, W, H) => {
-                const mid = c.left + c.w / 2;
-                return [box({ top: 0, right: W - mid - 2, bottom: 0, left: mid - 2 })];
-              },
-              pat: [{ transform: 'translateX(6%)' }, { transform: 'none' }] },
-  // the blueprint, coming into focus from close up
-  learn:    { clip: () => [],
-              pat: [{ transform: 'scale(3)', opacity: 0 }, { transform: 'none', opacity: 1 }] },
-  // it pops: a disc that overshoots before it settles
-  fun:      { ease: POP, clip: (c, f, R, W, H) => [disc(Math.min(c.w, c.h) * 0.5, f.x, f.y, W, H), disc(R, f.x, f.y, W, H)],
-              pat: [{ transform: 'scale(.3)' }, { transform: 'scale(1.06)' }, { transform: 'none' }] },
-  // a pulse from the heartbeat: a small ring, then the wave
-  medical:  { clip: (c, f, R, W, H) => [disc(Math.min(c.w, c.h) * 0.4, f.x, f.y, W, H), disc(R * 0.35, f.x, f.y, W, H), disc(R, f.x, f.y, W, H)],
-              pat: [{ transform: 'scale(.4)' }, { transform: 'none' }] },
-};
-
-// The cover dressed for one industry, and its path from the card to the
-// whole screen (the way back walks it the other way).
-function cover(panel, x) {
-  const w = $('warp');
-  const sec = SECTIONS.findIndex((s) => s.id === x.id);
-  w.dataset.sec = x.id;
-  w.querySelector('.warp-fig').innerHTML = svg(x.icon);
-  w.querySelector('.warp-n').textContent = String(sec + 1).padStart(2, '0');
-  w.querySelector('.warp-t').textContent = x.title;
-  w.hidden = false;
-  const b = w.getBoundingClientRect(), W = b.width, H = b.height;
-  const p = panel.getBoundingClientRect(), fig = panel.querySelector('.pan-fig').getBoundingClientRect();
-  const c = { top: p.top - b.top, left: p.left - b.left, right: b.right - p.right, bottom: b.bottom - p.bottom, w: p.width, h: p.height };
-  const f = { x: fig.left + fig.width / 2 - b.left, y: Math.min(H - 10, fig.top + fig.height / 2 - b.top) };
-  const R = Math.hypot(Math.max(f.x, W - f.x), Math.max(f.y, H - f.y)) + 2;
-  w.style.setProperty('--fx', (f.x / W * 100) + '%');
-  w.style.setProperty('--fy', (f.y / H * 100) + '%');
-  const way = WAYS[x.id] || { clip: () => [], pat: [{ opacity: 0 }, { opacity: 1 }] };
-  const path = [box(c), ...way.clip(c, f, R, W, H), FULL].map((s) => ({ clipPath: s }));
-  return { w, way, path, ease: way.ease || IN };
-}
-
-/* The number flies between the card's plate and the cover. Where the
-   plate is set vertically (the desktop line-up) it turns as it goes. */
-function plateFlight(w, panel) {
-  const n = w.querySelector('.warp-n'), plate = panel.querySelector('.pan-n');
-  if (!plate) return null;
-  for (const a of n.getAnimations()) a.cancel();
-  const a = n.getBoundingClientRect(), b = plate.getBoundingClientRect();
-  const upright = getComputedStyle(plate).writingMode.startsWith('horizontal');
-  const s = upright ? Math.min(b.width / a.width, b.height / a.height) : Math.min(b.height / a.width, b.width / a.height);
-  const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
-  return `translate3d(${dx}px, ${dy}px, 0) rotate(${upright ? 0 : 90}deg) scale(${s})`;
-}
-
-function warp(panel, x) {
-  if (!$('warp') || !$('warp').animate) return Promise.resolve();
-  const { w, way, path, ease } = cover(panel, x);
-  const T = 680, from = plateFlight(w, panel);
-  const out = 'cubic-bezier(.16, 1, .3, 1)';
-  const runs = [
-    w.animate(path, { duration: T, easing: ease, fill: 'forwards' }),
-    w.querySelector('.warp-pat').animate(way.pat, { duration: T + 120, easing: out, fill: 'forwards' }),
-    w.querySelector('.warp-fig').animate([{ transform: 'translate3d(0, 8%, 0) scale(.86)', opacity: 0 }, { transform: 'none', opacity: .28 }],
-      { duration: T + 200, delay: 120, easing: out, fill: 'both' }),
-    // out of the plate, into place
-    w.querySelector('.warp-n').animate(from ? [{ transform: from }, { transform: 'none' }] : [{ opacity: 0 }, { opacity: 1 }],
-      { duration: T, easing: IN, fill: 'both' }),
-    w.querySelector('.warp-t').animate([{ transform: 'translate3d(-8vw, 0, 0)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-      { duration: 640, delay: 300, easing: out, fill: 'both' }),
-  ];
-  return Promise.all(runs.map((a) => a.finished)).catch(() => {});
-}
-
-/* The way back: the cover settles over the grid, the line-up is drawn
-   under it, and the cover walks its path backwards until it is the card
-   again — its outline, its number back on the plate — and then dissolves
-   into the real one, the rest of the line-up rising around it. */
-function warpBack(x, fn) {
-  const w = $('warp');
-  w.dataset.sec = x.id;
-  w.querySelector('.warp-fig').innerHTML = svg(x.icon);
-  w.querySelector('.warp-n').textContent = String(SECTIONS.findIndex((s) => s.id === x.id) + 1).padStart(2, '0');
-  w.querySelector('.warp-t').textContent = x.title;
-  w.style.clipPath = FULL;
-  w.hidden = false;
-  const fade = w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
-  w.querySelector('.warp-txt').animate([{ transform: 'translate3d(0, 20px, 0)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-    { duration: 320, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'forwards' });
-  return fade.finished.catch(() => {}).then(() => {
-    morphing = true;
-    try { fn(); } finally { morphing = false; }
-    const s = $('sel'), panel = s.querySelector(`[data-pick="${x.id}"]`);
-    if (!panel) { w.hidden = true; return; }
-    // The card it lands on holds still, so the landing is exact, and the
-    // rest of the line-up is simply there as the cover uncovers it: the
-    // cover is the motion. (Ten panels rising, or the row fading, under an
-    // animated clip cost Gecko 6–11 frames compositing the masked figures.)
-    panel.classList.add('home');
-    s.classList.remove('enter', 'late');
-    const { way, path, ease } = cover(panel, x);
-    const T = 640, to = plateFlight(w, panel);
-    const runs = [
-      w.animate(path.slice().reverse(), { duration: T, easing: ease, fill: 'forwards' }),
-      w.querySelector('.warp-pat').animate(way.pat.slice().reverse(), { duration: T, easing: 'cubic-bezier(.7, 0, .84, 0)', fill: 'forwards' }),
-      w.querySelector('.warp-t').animate([{ transform: 'none', opacity: 1 }, { transform: 'translate3d(-6vw, 0, 0)', opacity: 0 }],
-        { duration: 340, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }),
-      w.querySelector('.warp-fig').animate([{ opacity: .28 }, { opacity: 0 }], { duration: T * 0.8, easing: 'ease-in', fill: 'forwards' }),
-      // back onto the plate
-      w.querySelector('.warp-n').animate(to ? [{ transform: 'none' }, { transform: to }] : [{ opacity: 1 }, { opacity: 0 }],
-        { duration: T, easing: IN, fill: 'forwards' }),
-    ];
-    return Promise.all(runs.map((a) => a.finished)).catch(() => {}).then(() => {
-      // Now the cover is the card: it dissolves into the real one, lit.
-      panel.classList.remove('home');
-      panel.classList.add('landed');
-      const melt = w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' });
-      return melt.finished.catch(() => {}).then(() => {
-        w.hidden = true; w.style.clipPath = '';
-        for (const a of w.getAnimations({ subtree: true })) a.cancel();
-        for (const a of w.getAnimations()) a.cancel();
-        setTimeout(() => panel.classList.remove('landed'), 600);
-      });
-    });
-  });
-}
-
-// Back to the line-up from an industry: its way back where there is one.
-function unpick(fn) {
-  const x = SECTIONS.find((y) => y.id === cur);
-  if (stillPlease.matches || !x || query || !$('warp').animate || view !== 'menu' || at !== TOOLS_AT) { morph(fn); return; }
-  warpBack(x, fn);
-}
-
-function unwarp() {
-  const w = $('warp');
-  if (!w || w.hidden || !w.animate) { if (w) w.hidden = true; return; }
-  w.querySelector('.warp-txt').animate([{ transform: 'none', opacity: 1 }, { transform: 'translate3d(0, -24px, 0)', opacity: 0 }],
-    { duration: 320, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
-  const out = w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 460, delay: 90, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'forwards' });
-  out.finished.catch(() => {}).then(() => {
-    w.hidden = true;
-    for (const a of w.getAnimations({ subtree: true })) a.cancel();
-  });
-}
-
-/* ── a light along the outline ──
-   The fleet's own idle motion (carino-anim.css in Branding, the EKG of the
-   Carino PACS splash): the shape always there, dim; a short gold pulse with
-   a glow travelling it at an even speed, leaving it as it found it, looping
-   with no beginning and no end. Every part of the figure carries its own
-   pulse on its own schedule, as the Systems traces do, so it never looks
-   synchronised. Each dash is cut from that part's measured length
-   (getTotalLength, in all three engines; pathLength on <circle> and <rect>
-   is not reliable in WebKit). It runs only while the panel is pointed at or
-   focused, and is cancelled after. */
-const PULSE = 1900;                     // the EKG's own period
-function beamOn(pan) {
-  if (!pan || pan.classList.contains('lit')) return;
-  clearTimeout(pan._beamOff);
-  if (!pan._beam && !stillPlease.matches) {
-    const runs = [];
-    [...pan.querySelectorAll('.pan-lit svg > *')].forEach((el, i) => {
-      let L = 0;
-      try { L = el.getTotalLength(); } catch (e) {}
-      if (!(L > 0.5)) { el.style.visibility = 'hidden'; return; }
-      // EKG proportions: a pulse about a tenth of the trace, then a gap the
-      // length of the whole trace, so one pulse is on it at a time.
-      const dash = Math.max(2.2, L * 0.11);
-      el.style.strokeDasharray = dash + ' ' + L;
-      runs.push(el.animate([{ strokeDashoffset: L + dash }, { strokeDashoffset: 0 }],
-        { duration: PULSE, delay: -((i * 0.37) % 1) * PULSE, iterations: Infinity, easing: 'linear' }));
-    });
-    pan._beam = runs;
-  }
-  pan.classList.add('lit');
-}
-// Hiding the line-up (opening an industry) fires no pointerout, so the
-// panel that was chosen would come back still lit; and a line-up drawn
-// under a pointer that has not moved (back from "All industries", or a
-// fresh load) is not being pointed at yet. So whenever the view changes
-// every light goes out, and none comes on again until the pointer moves.
-let beamArmed = false;
-function beamsOut() {
-  beamArmed = false;
-  for (const pan of document.querySelectorAll('.pan.lit')) {
-    if (pan !== document.activeElement) beamOff(pan);
-  }
-}
-function beamOff(pan) {
-  if (!pan || !pan.classList.contains('lit')) return;
-  pan.classList.remove('lit');
-  clearTimeout(pan._beamOff);
-  // the light fades out (CSS) before its run is cancelled
-  pan._beamOff = setTimeout(() => {
-    for (const a of pan._beam || []) a.cancel();
-    pan._beam = null;
-  }, 360);
-}
-
-/* ── the line-up ──
-   The first screen: every industry as a tall panel. Choosing one pushes an
-   entry, so Back (the page's "All industries" or the browser's) returns
-   here; inside an industry the address is only ever replaced. */
-let view = '', introOn = false, searchFromSelect = false;
+// The view: '' until the tools slide is first drawn, then 'menu'.
+let view = '', introOn = false;
 const home = () => location.pathname + location.search + (at ? '#' + slideHash(at) : '');
-
-function drawSelect(animate) {
-  const s = $('sel');
-  if (!s) return;
-  s.innerHTML = SECTIONS.map((x, i) =>
-    `<button type="button" class="pan${x.id === 'start' ? ' start' : ''}" role="listitem" data-pick="${esc(x.id)}" data-sec="${esc(x.id)}"` +
-    ` style="--i:${i}" aria-label="${esc(x.title + ' — ' + x.blurb)}">` +
-    `<span class="pan-fig" aria-hidden="true">${svg(x.icon)}</span>` +
-    `<span class="pan-fig pan-lit" aria-hidden="true">${svg(x.icon)}</span>` +
-    `<span class="pan-title" aria-hidden="true">${esc(x.title)}</span>` +
-    `<span class="pan-plate" aria-hidden="true"><span class="pan-n">${String(i + 1).padStart(2, '0')}</span>` +
-    `<span class="pan-sub">${esc(T('{n} tools').replace('{n}', x.items.length))}</span></span>` +
-    `<span class="pan-cnt" aria-hidden="true">${x.items.length}</span></button>`).join('');
-  if (animate) enterSelect();
-}
-function enterSelect(late) {
-  const s = $('sel');
-  if (!s || stillPlease.matches) return;
-  s.classList.remove('enter', 'late'); void s.offsetWidth; s.classList.add('enter');
-  s.classList.toggle('late', !!late);
-}
-
-function setView(v) {
-  if (view === v) return;
-  const ps = document.querySelector('.ps');
-  view = v;
-  // leaving the line-up: every light out; coming back: only what is truly hovered
-  beamsOut();
-  ps.classList.toggle('v-select', v === 'select');
-  ps.classList.toggle('v-menu', v === 'menu');
-  if (v === 'select') {
-    $('sel').classList.remove('picking');
-    if (morphing) $('sel').classList.remove('enter', 'late'); else if (!introOn) enterSelect();
-  }
-}
-
-// A change of view goes through the browser's cross-fade where there is one,
-// and simply happens where there is not.
-let morphing = false;
-function morph(fn) {
-  if (stillPlease.matches || !document.startViewTransition) { fn(); return; }
-  // Inside the cross-fade the line-up does not also rise: the fade is the
-  // whole move, and the two together cost frames.
-  document.startViewTransition(() => { morphing = true; try { fn(); } finally { morphing = false; } });
-}
-
-function pick(id) {
-  const s = $('sel'), p = s.querySelector(`[data-pick="${id}"]`), x = SECTIONS.find((y) => y.id === id);
-  const go = () => { history.pushState({ menu: true }, '', '#' + id); route(); };
-  if (stillPlease.matches || !p || !x || !$('warp').animate) { morph(go); return; }
-  p.classList.add('picked'); s.classList.add('picking');
-  // The industry's own way in covers the screen; the grid is drawn under
-  // the cover, which then lifts away while the cards rise.
-  warp(p, x).then(() => { go(); requestAnimationFrame(unwarp); });
-}
-
-function toSelect() {
-  query = ''; searchFromSelect = false; lit = null;
-  if (findBox().value) findBox().value = '';
-  if (history.state && history.state.menu) { history.back(); return; }
-  history.replaceState(null, '', home());
-  unpick(route);
-}
+function setView(v) { view = v; }
 
 /* ── the two panes ── */
 let paneFrom = null;
@@ -2222,28 +1721,6 @@ function showGrid() {
 
 let wired = false;
 function wire() {
-  const sel = $('sel');
-  const beamable = (e) => e.pointerType !== 'touch' && view === 'select' && !$('sel').classList.contains('picking');
-  sel.addEventListener('pointerover', (e) => { if (beamArmed && beamable(e)) beamOn(e.target.closest('.pan')); });
-  // the first real move arms the light, and lights what it is over
-  sel.addEventListener('pointermove', (e) => {
-    if (beamArmed || !beamable(e)) return;
-    beamArmed = true;
-    beamOn(e.target.closest('.pan'));
-  });
-  sel.addEventListener('pointerout', (e) => {
-    const pan = e.target.closest('.pan');
-    if (pan && !pan.contains(e.relatedTarget)) beamOff(pan);
-  });
-  sel.addEventListener('focusin', (e) => { if (e.target.matches('.pan:focus-visible')) beamOn(e.target); });
-  sel.addEventListener('focusout', (e) => beamOff(e.target.closest('.pan')));
-  $('sel').addEventListener('click', (e) => {
-    const p = e.target.closest('[data-pick]');
-    if (p && !$('sel').classList.contains('picking')) pick(p.dataset.pick);
-  });
-  $('toAll').addEventListener('click', toSelect);
-  $('prevSec').addEventListener('click', () => stepSection(-1));
-  $('nextSec').addEventListener('click', () => stepSection(1));
   // #safe and #hand are pushed, so Back closes them.
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -2263,16 +1740,12 @@ function wire() {
     if (q === query) return;
     const was = query;
     query = q; lit = null;
-    // Searching from the line-up opens the grid with the matches; clearing
-    // it goes back to the line-up.
-    if (q && view === 'select') { searchFromSelect = true; setView('menu'); }
-    if (!q && was && searchFromSelect) { searchFromSelect = false; setView('select'); return; }
     if (!q && was) { openSection(cur, true); return; }
     drawInd(!was);
   });
   // Enter opens the best match; ↓ walks into the grid; Escape clears.
   box.addEventListener('keydown', (e) => {
-    const first = $('grid').querySelector('.card');
+    const first = $('grid').querySelector('.card, .row');
     if (e.key === 'Enter' && query && first) { e.preventDefault(); first.click(); }
     else if (e.key === 'ArrowDown' && first) { e.preventDefault(); first.focus(); }
     else if (e.key === 'Escape' && box.value) { e.preventDefault(); box.value = ''; box.dispatchEvent(new Event('input')); }
@@ -2301,16 +1774,24 @@ function wire() {
     if (e.key === '/') { e.preventDefault(); if (at !== TOOLS_AT) goSlide(TOOLS_AT); box.focus({ preventScroll: true }); box.select(); return; }
     if (e.key.length === 1 && /\p{L}/u.test(e.key)) { if (at !== TOOLS_AT) goSlide(TOOLS_AT); box.focus({ preventScroll: true }); return; }
     if (!/^Arrow/.test(e.key) || at !== TOOLS_AT) return;
-    // The line-up: ←→ walk the panels; Enter (the button's own) chooses.
-    if (view === 'select') {
-      if (!/^Arrow(Right|Left)$/.test(e.key)) return;
-      const pans = [...$('sel').querySelectorAll('.pan')];
-      const i = pans.indexOf(document.activeElement);
-      const n = i < 0 ? 0 : (i + (e.key === 'ArrowRight' ? 1 : -1) + pans.length) % pans.length;
-      e.preventDefault(); pans[n].focus(); pans[n].scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    // The shelves: ↑↓ walk the rows, ←→ jump to the first row of the
+    // shelf before or after.
+    if (!query) {
+      const rows = [...$('grid').querySelectorAll('.row')];
+      if (!rows.length) return;
+      const pos = rows.indexOf(document.activeElement);
+      e.preventDefault();
+      if (pos < 0) { rows[0].focus(); return; }
+      if (e.key === 'ArrowDown' && pos + 1 < rows.length) rows[pos + 1].focus();
+      else if (e.key === 'ArrowUp') (pos > 0 ? rows[pos - 1] : box).focus();
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const shs = [...$('grid').querySelectorAll('.sh')];
+        const k = shs.indexOf(rows[pos].closest('.sh')) + (e.key === 'ArrowRight' ? 1 : -1);
+        if (shs[k]) shs[k].querySelector('.row').focus();
+      }
       return;
     }
-    // The grid: the arrows move across and down it, a column at a time.
+    // The cards of a search: the arrows move across and down, a column at a time.
     const cards = [...$('grid').querySelectorAll('.card')];
     if (!cards.length) return;
     const pos = cards.indexOf(document.activeElement);
@@ -2336,10 +1817,7 @@ function render() {
   if (!wired) { wire(); wired = true; }
   findBox().placeholder = T('What would you like to do?');
   findBox().setAttribute('aria-label', T('What would you like to do?'));
-  $('prevSec').setAttribute('aria-label', T('Previous industry'));
-  $('nextSec').setAttribute('aria-label', T('Next industry'));
   for (const a of document.querySelectorAll('.q')) a.title = T(a.getAttribute('href') === '#safe' ? 'Is this safe to use?' : 'Would you like a hand?');
-  drawSelect(false);
   // A language switch redraws everything; a search in progress survives it.
   if (query) drawInd(false); else route();
   booted = true;
@@ -2514,7 +1992,7 @@ function showInd(id) {
 }
 
 // Busy: a pane or the status drawer open.
-const deckBusy = () => !$('zoom').hidden || ($('warp') && !$('warp').hidden) || $('sel').classList.contains('picking')
+const deckBusy = () => !$('zoom').hidden
   || ($('diagBox') && $('diagBox').classList.contains('open')) || introOn;
 
 // Can something inside the slide, under `el`, still scroll that way?
@@ -2611,7 +2089,6 @@ function wireDeck() {
   if (h0 === 'products/personal' || h0 === 'services') h0 = 'tools';
   const s0 = h0.startsWith('products/') ? 1 : SLIDE_IDS.indexOf(h0);
   const tool = !!h0 && s0 < 0 && h0 !== 'safe' && h0 !== 'hand';
-  document.querySelector('.ps').classList.add('v-menu');
   const first = s0 > 0 ? s0 : tool ? TOOLS_AT : 0;
   slides().forEach((s) => s.classList.add('pre'));
   at = -1;

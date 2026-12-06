@@ -324,13 +324,7 @@ const I18N = {
         "Enter": "Entrar",
         "Press any key or click to continue": "Pulsa cualquier tecla o haz clic para continuar",
         "Tap anywhere to continue": "Toca en cualquier lugar para continuar",
-        "Choose an industry": "Elige una industria",
-        "Each one has its own menu of tools.": "Cada una tiene su propio menú de herramientas.",
-        "All industries": "Todas las industrias",
-        "{n} tools": "{n} herramientas",
         // ---- the industry grid ----
-        "Previous industry": "Industria anterior",
-        "Next industry": "Industria siguiente",
         // ---- the help pane ----
         "Write to me about a setup or a project.": "Escríbeme sobre una instalación o un proyecto.",
 
@@ -716,13 +710,7 @@ const I18N = {
         "Enter": "Entrar",
         "Press any key or click to continue": "Pressione qualquer tecla ou clique para continuar",
         "Tap anywhere to continue": "Toque em qualquer lugar para continuar",
-        "Choose an industry": "Escolha uma área",
-        "Each one has its own menu of tools.": "Cada uma tem seu próprio menu de ferramentas.",
-        "All industries": "Todas as áreas",
-        "{n} tools": "{n} ferramentas",
         // ---- the industry grid ----
-        "Previous industry": "Área anterior",
-        "Next industry": "Próxima área",
         // ---- the help pane ----
         "Write to me about a setup or a project.": "Escreva-me sobre uma instalação ou um projeto.",
 
@@ -1108,13 +1096,7 @@ const I18N = {
         "Enter": "入る",
         "Press any key or click to continue": "何かキーを押すかクリックして続ける",
         "Tap anywhere to continue": "どこかをタップして続ける",
-        "Choose an industry": "分野を選ぶ",
-        "Each one has its own menu of tools.": "それぞれに専用のツールメニューがあります。",
-        "All industries": "すべての分野",
-        "{n} tools": "{n} ツール",
         // ---- the industry grid ----
-        "Previous industry": "前の分野",
-        "Next industry": "次の分野",
         // ---- the help pane ----
         "Write to me about a setup or a project.": "導入やプロジェクトのご相談はこちら。",
 
@@ -1500,13 +1482,7 @@ const I18N = {
         "Enter": "Войти",
         "Press any key or click to continue": "Нажмите любую клавишу или щёлкните, чтобы продолжить",
         "Tap anywhere to continue": "Коснитесь экрана, чтобы продолжить",
-        "Choose an industry": "Выберите отрасль",
-        "Each one has its own menu of tools.": "У каждой своё меню инструментов.",
-        "All industries": "Все отрасли",
-        "{n} tools": "Инструментов: {n}",
         // ---- the industry grid ----
-        "Previous industry": "Предыдущая отрасль",
-        "Next industry": "Следующая отрасль",
         // ---- the help pane ----
         "Write to me about a setup or a project.": "Напишите мне о настройке или проекте.",
 
