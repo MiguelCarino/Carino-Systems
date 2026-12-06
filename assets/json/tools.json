@@ -76,6 +76,18 @@
       "keywords": "shogi hanafuda koikoi japanese chess cards game"
     },
     {
+      "name": "ButterEye",
+      "icon": "🧈",
+      "mark": "assets/marks/buttereye.svg",
+      "url": "https://butter.carino.systems/",
+      "desc": "Smoother video in mpv: new in-between frames, live while it plays or as a saved copy. Free software for Fedora Linux, Windows and macOS.",
+      "cta": "Open ↗",
+      "tags": [
+        "media"
+      ],
+      "keywords": "buttereye mpv video smooth smoother playback frame interpolation in-between frames motion fps 60fps rife"
+    },
+    {
       "name": "Carino Branding",
       "icon": "🎨",
       "mark": "assets/marks/branding.svg",

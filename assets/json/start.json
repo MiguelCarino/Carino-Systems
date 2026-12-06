@@ -78,6 +78,11 @@
           "line": "Shift or stretch a subtitle track until it matches the video."
         },
         {
+          "ref": "ButterEye",
+          "plain": "Make videos play smoother",
+          "line": "Adds in-between frames to the videos you watch in mpv, live or as a saved copy. A free download for Linux, Windows and macOS."
+        },
+        {
           "ref": "Carino Fonts",
           "plain": "Draw your own lettering",
           "line": "Design a typeface letter by letter and export it as a font."
