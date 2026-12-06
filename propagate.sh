@@ -70,8 +70,16 @@ ANIM="Branding Carino-Systems"
 # bridge. Both were hand-copied until now, which is why they are discovered
 # rather than listed: any site that already has the file gets the current one.
 # The bridge especially — it carries tax identifiers between origins, and its
-# seven copies had already begun to drift. Two of those are Carino-PACS's, one
-# and two folders under pacs/web, which is how deep the bridge glob has to go.
+# seven copies had already begun to drift.
+
+# Every copy of a shared file, at any depth under the sibling repos (.git and
+# node_modules skipped), one path per line, sorted. Fixed-depth globs missed
+# copies further down (Carino-DICOM/pacs/web, Cerberus/web/dist/assets,
+# beelink/services/licence/static/carino), and those fell behind unnoticed.
+copies() {
+  find . -mindepth 2 \( -name .git -o -name node_modules \) -prune -o -type f -name "$1" -print |
+    sed 's|^\./||' | LC_ALL=C sort
+}
 
 echo "Propagating shared navbar assets (local copies, no CDN)…"
 # -ef guards skip copying a canonical file onto itself (CVE is the navbar source
@@ -81,7 +89,7 @@ for d in $GROUPA $SUBSITES; do
   [ "$d/carino-navbar.js" -ef "$NAV_SRC" ] || cp "$NAV_SRC" "$d/carino-navbar.js"
   [ "$d/carino-clock.js" -ef "$CLOCK_SRC" ] || cp "$CLOCK_SRC" "$d/carino-clock.js"
   # the language file travels with the navbar (it draws no button beside the
-  # new one); the glob below does not reach four folders deep (the PACS's editor)
+  # new one); the copies() loop below updates it again, which is harmless
   if [ -e "$d/carino-lang.js" ] && ! [ "$d/carino-lang.js" -ef "$LANG_SRC" ]; then cp "$LANG_SRC" "$d/carino-lang.js"; fi
   echo "  $d  (navbar + clock)"
 done
@@ -95,55 +103,53 @@ for d in $DIAG; do
   [ "$d/carino-diag.js" -ef "$DIAG_SRC" ] || cp "$DIAG_SRC" "$d/carino-diag.js"
   echo "  $d  (diag)"
 done
-for f in */carino-lang.js */*/carino-lang.js */*/*/carino-lang.js; do
-  [ -e "$f" ] || continue
+while IFS= read -r f; do
   [ "$f" -ef "$LANG_SRC" ] || cp "$LANG_SRC" "$f"
   echo "  ${f%/carino-lang.js}  (lang)"
-done
+done < <(copies carino-lang.js)
 # Shared exchange rates (latest ECB/Frankfurter, open.er-api.com for the gaps), one snapshot shared
 # across *.carino.systems by cookie. Discovered: a site opts in by carrying the file.
-for f in */carino-fx.js; do
-  [ -e "$f" ] || continue
+while IFS= read -r f; do
   [ "$f" -ef "$FX_SRC" ] || cp "$FX_SRC" "$f"
   echo "  ${f%/carino-fx.js}  (fx)"
-done
-for f in */carino-bridge.js */*/carino-bridge.js */*/*/carino-bridge.js */*/*/*/carino-bridge.js; do
-  [ -e "$f" ] || continue
+done < <(copies carino-fx.js)
+while IFS= read -r f; do
   [ "$f" -ef "$BRIDGE_SRC" ] || cp "$BRIDGE_SRC" "$f"
   echo "  ${f%/carino-bridge.js}  (bridge)"
-done
+done < <(copies carino-bridge.js)
 # The shared UI (tokens + production components, and their behaviour). A site
 # opts in by carrying the file and linking it before its own stylesheet, so,
 # like lang and bridge, it is discovered: any site that has it gets the current
 # one. Adopting it is a per-site migration (its local :root and look-alike
 # classes have to go at the same time), never a blind copy into every repo.
-for f in */carino-ui.css */*/carino-ui.css; do
-  [ -e "$f" ] || continue
-  d="${f%/carino-ui.css}"
+# Each file is updated where it already is: some static pages carry the
+# stylesheet alone (Builds, Standards, carino-support, the PACS's manual copy),
+# and adding a carino-ui.js they never load would only be noise.
+while IFS= read -r f; do
   [ "$f" -ef "$UI_CSS_SRC" ] || cp "$UI_CSS_SRC" "$f"
-  [ "$d/carino-ui.js" -ef "$UI_JS_SRC" ] || cp "$UI_JS_SRC" "$d/carino-ui.js"
-  echo "  $d  (ui)"
-done
+  echo "  ${f%/carino-ui.css}  (ui)"
+done < <(copies carino-ui.css)
+while IFS= read -r f; do
+  [ "$f" -ef "$UI_JS_SRC" ] || cp "$UI_JS_SRC" "$f"
+done < <(copies carino-ui.js)
 # The Colourful theme and its switch. Discovered like the shared UI: a site
 # that carries carino-theme.css has adopted it (the no-flash snippet in its
 # <head>, the script tag naming its marks) and gets the current pair.
-for f in */carino-theme.css */*/carino-theme.css; do
-  [ -e "$f" ] || continue
+while IFS= read -r f; do
   d="${f%/carino-theme.css}"
   [ "$f" -ef "$THEME_CSS_SRC" ] || cp "$THEME_CSS_SRC" "$f"
   [ "$d/carino-theme.js" -ef "$THEME_JS_SRC" ] || cp "$THEME_JS_SRC" "$d/carino-theme.js"
   echo "  $d  (theme)"
-done
+done < <(copies carino-theme.css)
 # Every report's file as PDF or HTML (the preview's PDF | HTML switch). Discovered:
 # a site that carries carino-pdf.js gets the current one and the html2canvas
 # beside it, which it loads on the first PDF only.
-for f in */carino-pdf.js */*/carino-pdf.js */*/*/carino-pdf.js */*/*/*/carino-pdf.js; do
-  [ -e "$f" ] || continue
+while IFS= read -r f; do
   d="$(dirname "$f")"
   [ "$f" -ef "$PDF_SRC" ] || cp "$PDF_SRC" "$f"
   [ "$d/carino-html2canvas.js" -ef "$H2C_SRC" ] || cp "$H2C_SRC" "$d/carino-html2canvas.js"
   echo "  $d  (pdf)"
-done
+done < <(copies carino-pdf.js)
 for d in $ANIM; do
   [ -d "$d" ] || { echo "  skip $d (missing)"; continue; }
   [ "$d/carino-anim.css" -ef "$ANIM_CSS_SRC" ] || cp "$ANIM_CSS_SRC" "$d/carino-anim.css"
