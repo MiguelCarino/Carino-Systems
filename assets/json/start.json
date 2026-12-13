@@ -59,6 +59,11 @@
           "ref": "Carino DICOM",
           "plain": "Keep studies moving",
           "line": "Receives studies from your imaging machine and passes them on."
+        },
+        {
+          "ref": "Carino Musubi",
+          "plain": "One record for every woman",
+          "line": "A patient register anyone can be found in, with or without ID, phone or reading. A prototype for EIRA, for made-up data only."
         }
       ]
     },

@@ -152,6 +152,18 @@
       "keywords": "dicom tags anonymize de-identify deidentify phi dcm editor"
     },
     {
+      "name": "Carino Musubi",
+      "icon": "🎀",
+      "mark": "assets/marks/musubi.svg",
+      "url": "https://eira.carino.systems/",
+      "desc": "Prototype for EIRA Movimiento Rosa A.C.'s challenge 1: one digital record and patient register that anyone can be registered in, with or without ID, phone or reading. Offline-first, syncs peer to peer with end-to-end encrypted changes. Made-up data only.",
+      "cta": "Launch ↗",
+      "tags": [
+        "medical"
+      ],
+      "keywords": "musubi eira movimiento rosa expediente registro pacientes patient register record ehr emr clinic breast cancer mama ultrasound ultrasonido offline sync peer-to-peer store-and-forward encrypted e2ee aes-gcm pbkdf2 hmac accessibility pictogram voice tts stt espeak whisper llama.cpp dicom worklist prototype"
+    },
+    {
       "name": "Carino Files",
       "icon": "📁",
       "mark": "assets/marks/files.svg",

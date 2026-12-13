@@ -487,6 +487,18 @@
     .way small { display: block; margin-top: 2px; color: var(--text-sec); font-size: var(--fs-sec); line-height: 1.4; }
     .way:hover, .way:focus-visible { border-color: var(--accent); background: var(--accent-faint); transform: translateY(-2px); outline: none; }
     .z-back { display: flex; justify-content: center; padding: clamp(16px, 2.6vh, 24px) 20px clamp(18px, 3vh, 28px); }
+    /* ── a product's own pane (Musubi): the page about it, read in place ── */
+    .z-doc { padding: clamp(14px, 2.4vh, 24px) clamp(20px, 4vw, 48px) 0; }
+    .z-doc h3 { margin: 24px 0 8px; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.01em; font-size: var(--fs-h3); line-height: 1.25; color: var(--text); }
+    .z-doc p { margin: 0 0 10px; max-width: 68ch; color: var(--text-sec); font-size: var(--fs-body); line-height: 1.6; text-wrap: pretty; }
+    .z-warn { padding: 14px 18px; border: 1px solid var(--accent-dim); border-radius: 12px; background: var(--accent-faint); }
+    .z-warn b { display: block; color: var(--accent); font-family: var(--font-display); font-weight: 800; font-size: var(--fs-lg); }
+    .z-warn span { display: block; margin-top: 4px; color: var(--text); font-size: var(--fs-sec); line-height: 1.5; }
+    .z-run { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .z-run li { padding: 14px 18px; border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,.025); }
+    .z-run b { display: block; font-family: var(--font-display); font-weight: 800; font-size: var(--fs-lg); color: var(--text); }
+    .z-run span { display: block; margin-top: 4px; color: var(--text-sec); font-size: var(--fs-sec); line-height: 1.55; }
+    @media (max-width: 640px) { .z-acts { grid-template-columns: 1fr; } }
     .why-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
     .why-card { border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; background: rgba(255,255,255,.02); }
     .why-card svg { width: 22px; height: 22px; color: var(--accent); }
@@ -974,6 +986,8 @@
       font-size: clamp(1.25rem, .9rem + 1vw, 2rem); color: var(--text); }
     .ib-line { grid-column: 1 / -1; margin: 0; color: var(--text-sec); font-size: var(--fs-sm); line-height: 1.45; max-width: 32ch; text-wrap: pretty; }
     .ib-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 16px); min-height: 0; }
+    /* a band with a fourth product (Health) keeps one row */
+    @media (min-width: 901px) { .ib-cards:has(> .pcard:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .pcard { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; overflow: hidden;
       text-decoration: none; color: inherit; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
       transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
@@ -1194,6 +1208,7 @@
           <li><a class="hx-p" href="#t/retina"><span class="t-mark" aria-hidden="true"><img class="gold" src="assets/marks/retina.svg" alt="" width="48" height="48" decoding="async"><img class="color" src="assets/marks/retina-color.svg" alt="" width="48" height="48" decoding="async"></span><span>Retina</span></a></li>
           <li><a class="hx-p" href="#t/dicom"><span class="t-mark" aria-hidden="true"><img class="gold" src="assets/marks/dicom.svg" alt="" width="48" height="48" decoding="async"><img class="color" src="assets/marks/dicom-color.svg" alt="" width="48" height="48" decoding="async"></span><span>DICOM</span></a></li>
           <li><a class="hx-p" href="#t/dcm"><span class="t-mark" aria-hidden="true"><img class="gold" src="assets/marks/dcm.svg" alt="" width="48" height="48" decoding="async"><img class="color" src="assets/marks/dcm-color.svg" alt="" width="48" height="48" decoding="async"></span><span>DICOM Editor</span></a></li>
+          <li><a class="hx-p" href="#t/musubi"><span class="t-mark" aria-hidden="true"><img class="gold" src="assets/marks/musubi.svg" alt="" width="48" height="48" decoding="async"><img class="color" src="assets/marks/musubi-color.svg" alt="" width="48" height="48" decoding="async"></span><span>Musubi</span></a></li>
         </ul></div>
         <div class="hx-ind"><a class="hx-lbl" href="#products/multimedia" data-i18n>Multimedia</a><ul>
           <li><a class="hx-p" href="#t/butter"><span class="t-mark" aria-hidden="true"><img class="gold" src="assets/marks/buttereye.svg" alt="" width="48" height="48" decoding="async"><img class="color" src="assets/marks/buttereye-color.svg" alt="" width="48" height="48" decoding="async"></span><span>ButterEye</span></a></li>
@@ -1252,6 +1267,11 @@
             <a class="pcard" role="listitem" href="https://dcm.carino.systems/" target="_blank" rel="noopener" data-name="Carino DICOM Editor" style="--i:2">
               <span class="pc-shot" style="background-image:url(assets/shots/dcm.webp);background-position:50% 30%" aria-hidden="true"></span>
               <span class="pc-body"><span class="pc-top"><span class="t-mark pc-mark" aria-hidden="true"><img class="gold" src="assets/marks/dcm.svg" alt="" width="38" height="38" decoding="async"><img class="color" src="assets/marks/dcm-color.svg" alt="" width="38" height="38" decoding="async"></span><span class="pc-tt"><span class="pc-name">DICOM Editor</span><span class="kind" data-i18n>Medical imaging · Web app</span></span></span><span class="pc-hint" data-i18n>View, fix and de-identify DICOM files.</span><span class="prod-go"><span data-i18n>Open</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></span>
+            </a>
+            <!-- Musubi opens its own pane (#musubi) rather than the app: it is a
+                 prototype for made-up data only, and that is read before it is opened. -->
+            <a class="pcard" role="listitem" href="#musubi" data-name="Carino Musubi" style="--i:3">
+              <span class="pc-body"><span class="pc-top"><span class="t-mark pc-mark" aria-hidden="true"><img class="gold" src="assets/marks/musubi.svg" alt="" width="38" height="38" decoding="async"><img class="color" src="assets/marks/musubi-color.svg" alt="" width="38" height="38" decoding="async"></span><span class="pc-tt"><span class="pc-name">Musubi</span><span class="kind" data-i18n>Patient register · Prototype</span></span></span><span class="pc-hint" data-i18n>One record for every woman, whatever she brings.</span><span class="prod-go"><span data-i18n>Read more</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
             </a>
           </div>
         </section>
@@ -1352,6 +1372,48 @@
         <button type="button" class="pill" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span data-i18n>Back</span></button>
       </div>
     </div>
+    <!-- Carino Musubi: the page about it. A prototype for made-up data only,
+         so the card opens this rather than the app, and the warning comes first. -->
+    <div class="zoom-body" id="z-musubi" hidden>
+      <div class="z-art"><img class="where-mark" src="assets/marks/musubi.svg" alt="" width="96" height="96" style="width:96px"></div>
+      <div class="z-txt">
+        <h2>Carino Musubi</h2>
+        <p class="z-line" data-i18n>One record for each woman, and a register anyone can be found in.</p>
+      </div>
+      <div class="z-doc">
+        <div class="z-warn" role="note"><b data-i18n>A prototype, for made-up data only.</b><span data-i18n>It is not EIRA Movimiento Rosa A.C.'s official system. Never enter a real person's details. The app itself is in Spanish.</span></div>
+
+        <h3 data-i18n>What it is</h3>
+        <p data-i18n>A prototype for challenge 1 set by EIRA Movimiento Rosa A.C.: “one digital record and patient register”.</p>
+        <p data-i18n>Musubi (結び) is Japanese for “to tie, to join”. It joins each woman's visits into one record, and deletes none of them.</p>
+
+        <h3 data-i18n>Anyone can be registered</h3>
+        <p data-i18n>Any woman can be registered and recognised, whatever she brings: no ID, no phone, unable to read, low vision or deaf, or a name everyone spells differently.</p>
+        <p data-i18n>Every question is asked every way at once: large text, a picture and a voice. Every answer can come back any way: typed, tapped or spoken.</p>
+        <p data-i18n>Who she is can be shown by whatever she has, and none of it is required: the card she carries, what she knows (her name, roughly the year she was born, her town), the visits she has already made, a document if she has one, or someone who knows her.</p>
+
+        <h3 data-i18n>Three ways to run it</h3>
+        <ul class="z-run">
+          <li><b data-i18n>The desktop app, with its own server</b><span data-i18n>Everything, and it works with no network. It reads aloud and takes dictation on that computer's own processor, and the audio never leaves it. It shares changes with the other computers on the same network and with the web copy. When writing a report it can ask a language model running on that computer (llama.cpp) for suggestions, and nothing goes in until the person accepts it. It can send ultrasound study orders to the clinic's image server (DICOM). A Linux test build; it needs python3.</span></li>
+          <li><b data-i18n>The desktop app on its own</b><span data-i18n>When the computer has no python3, the app runs by itself. No sharing of changes, no voice, no study orders and no model help.</span></li>
+          <li><b data-i18n>On the web, at eira.carino.systems</b><span data-i18n>Opens in any current browser and keeps its data in that browser. With the shared passphrase it swaps changes with Carino's server. No dictation, no voice from the server, no study orders and no model help.</span></li>
+        </ul>
+
+        <h3 data-i18n>Keeping computers in step, even offline</h3>
+        <p data-i18n>There is no main computer. Each one keeps the whole list of changes, and nothing is ever deleted.</p>
+        <p data-i18n>When two computers meet on a network, each says what it already has, and each sends the other what it is missing. Doing it twice changes nothing. A laptop that was out in the field catches up with the first computer it meets, or with Carino's server, and they pass the changes on.</p>
+        <p data-i18n>Carino's server is just one more computer in the group, with no special powers. Every change is locked in the browser, with a key made from the shared passphrase, before it leaves (PBKDF2 and AES-GCM). The servers only store and pass on locked changes, and cannot read them. Every call between them carries a fresh proof (an HMAC over the time, a one-time number and the message), and they try again every minute. The passphrase is typed once per session and kept only in memory.</p>
+        <p data-i18n>The desktop app can come with the web address built in, so every copy finds Carino's server from its first start. Every computer must run the same version of Musubi.</p>
+        <p data-i18n>One honest limit: whoever controls a web server could send out an altered app. A computer running its own copy is not exposed to that.</p>
+
+        <h3 data-i18n>Where it stands</h3>
+        <p data-i18n>A prototype. It has not yet been tried with a screen reader or with real users. The desktop app is a Linux test build, with no Windows or macOS version yet. The web copy on Carino's server is new.</p>
+      </div>
+      <div class="z-acts">
+        <a class="pill go" href="https://eira.carino.systems/" target="_blank" rel="noopener"><span data-i18n>Open the web version</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+        <button type="button" class="pill" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span data-i18n>Back</span></button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1438,7 +1500,8 @@ const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-
    one, so #t/vitae opens Vitae's preview and can be shared. */
 let SLUGS = new Map(), BYSLUG = new Map();
 // Media and Metadata merged into Files (2026-10-31).
-const SLUG_ALIAS = { media: 'files', metadata: 'files' };
+// Musubi lives at eira.carino.systems; #t/musubi is its name on this page.
+const SLUG_ALIAS = { media: 'files', metadata: 'files', musubi: 'eira' };
 function slugAll() {
   SLUGS = new Map(); BYSLUG = new Map();
   for (const tool of INDEX.values()) {
@@ -1470,7 +1533,7 @@ function faceHtml(tool, w) {
 let SECTIONS = [], WORDS = new Map(), INDUSTRIES = [];
 // The products: on their own slide, not in the More tools grid.
 const CORE = new Set(['Topo', 'Carino Retina', 'Carino DICOM', 'Carino DICOM Editor', 'Carino Images',
-  'Quote', 'Desk', 'Carino Offline', 'ButterEye']);
+  'Quote', 'Desk', 'Carino Offline', 'ButterEye', 'Carino Musubi']);
 
 function sections() {
   const entries = new Map(DATA.groups.flatMap((g) => g.tools).map((e) => [e.ref, e]));
@@ -1651,6 +1714,8 @@ function route() {
   // The reasons it is safe live on the hero now; old #safe links land there.
   if (h === 'safe') { closePane(); goSlide(0, { hash: false, instant: !booted }); showGrid(); history.replaceState(null, '', location.pathname + location.search); return; }
   if (h === 'hand') { if (!view) showGrid(); openPane(h); return; }
+  // Musubi's pane opens over the products, where its card is.
+  if (h === 'musubi') { goSlide(1, { hash: false, instant: !booted }); showGrid(); openPane(h); return; }
   closePane();
   if (h.startsWith('products/')) { goSlide(1, { hash: false, instant: !booted }); showInd(h.slice(9)); showGrid(); return; }
   const si = SLIDE_IDS.indexOf(h);
@@ -1683,10 +1748,10 @@ function showGrid() {
 
 let wired = false;
 function wire() {
-  // #safe and #hand are pushed, so Back closes them.
+  // #hand and #musubi are pushed, so Back closes them.
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = e.target.closest('a[href="#hand"]');
+    const a = e.target.closest('a[href="#hand"], a[href="#musubi"]');
     if (a) {
       e.preventDefault();
       if (location.hash !== a.getAttribute('href')) history.pushState({ pane: true }, '', a.getAttribute('href'));
@@ -2050,7 +2115,7 @@ function wireDeck() {
 {
   let h0 = decodeURIComponent(location.hash.slice(1));
   if (h0 === 'products/personal' || h0 === 'services') h0 = 'tools';
-  const s0 = h0.startsWith('products/') ? 1 : SLIDE_IDS.indexOf(h0);
+  const s0 = h0.startsWith('products/') || h0 === 'musubi' ? 1 : SLIDE_IDS.indexOf(h0);
   const tool = !!h0 && s0 < 0 && h0 !== 'safe' && h0 !== 'hand';
   const first = s0 > 0 ? s0 : tool ? TOOLS_AT : 0;
   slides().forEach((s) => s.classList.add('pre'));
