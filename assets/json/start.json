@@ -62,8 +62,8 @@
         },
         {
           "ref": "Carino Musubi",
-          "plain": "One record for every woman",
-          "line": "A patient register anyone can be found in, with or without ID, phone or reading. A prototype for EIRA, for made-up data only."
+          "plain": "One record for every patient",
+          "line": "A patient register that adapts to any workflow, run by staff or by the patients themselves, with your own fields and no custom development."
         }
       ]
     },
