@@ -13,6 +13,7 @@
 #   canonical carino-ui.{css,js} = ../Branding/carino-ui.{css,js}
 #   canonical carino-fx.js     = ../Currency/carino-fx.js
 #   canonical carino-pdf.js    = ../Branding/carino-pdf.js (+ carino-html2canvas.js, html2canvas 1.4.1, MIT)
+#   canonical carino-brochure.js = ../Branding/carino-brochure.js (+ Branding/documents/ template and fonts)
 set -euo pipefail
 cd "$(dirname "$0")/.."          # -> the folder holding all the sibling repos
 
@@ -30,6 +31,7 @@ THEME_CSS_SRC="Branding/carino-theme.css"
 THEME_JS_SRC="Branding/carino-theme.js"
 PDF_SRC="Branding/carino-pdf.js"
 H2C_SRC="Branding/carino-html2canvas.js"
+BROCHURE_SRC="Branding/carino-brochure.js"
 
 # Sites whose navbar IS the shared carino-navbar.js (it injects carino-clock.js).
 GROUPA="Aldis-Lamp Branding CVE Quote Fiscal Hardware Hash Files \
@@ -150,6 +152,20 @@ while IFS= read -r f; do
   [ "$d/carino-html2canvas.js" -ef "$H2C_SRC" ] || cp "$H2C_SRC" "$d/carino-html2canvas.js"
   echo "  $d  (pdf)"
 done < <(copies carino-pdf.js)
+# Brochures (one-page Letter brochures and service offers, as Brochures' build.py writes them).
+# Discovered: a site that carries carino-brochure.js gets the current one and, in documents/, the
+# document template its pages are styled by and the template's fonts (with the Cyrillic subsets
+# Russian brochures add).
+while IFS= read -r f; do
+  d="$(dirname "$f")"
+  [ "$d" -ef Branding ] && continue
+  [ "$f" -ef "$BROCHURE_SRC" ] || cp "$BROCHURE_SRC" "$f"
+  mkdir -p "$d/documents/fonts"
+  cp Branding/documents/plantilla-documento-blanco.html "$d/documents/"
+  cp Branding/documents/fonts/* "$d/documents/fonts/"
+  cp Branding/fonts/*-cyrillic.woff2 "$d/documents/fonts/"
+  echo "  $d  (brochure)"
+done < <(copies carino-brochure.js)
 for d in $ANIM; do
   [ -d "$d" ] || { echo "  skip $d (missing)"; continue; }
   [ "$d/carino-anim.css" -ef "$ANIM_CSS_SRC" ] || cp "$ANIM_CSS_SRC" "$d/carino-anim.css"
