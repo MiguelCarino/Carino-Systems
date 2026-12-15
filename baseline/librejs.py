@@ -5,9 +5,11 @@ LibreJS runs a script only when it can tell the script is free software:
   - an external script (<script src>, a worker, a module, anything a script loads)
     needs a row in the site's jslicense.html, a "JavaScript License Web Labels"
     page (<table id="jslicense-labels1">), which each page links to with
-    rel="jslicense". On Carino's pages that link sits in the About block
-    (<div data-carino-about hidden>, shown by carino-navbar.js); LibreJS finds it
-    there and moves it up before the first script itself.
+    rel="jslicense". On Carino's pages that link sits in the Licence block
+    (<div data-carino-licence hidden>, which carino-navbar.js shows in its About
+    window's Licence tab); LibreJS finds it there and moves it up before the
+    first script itself. A page with no navbar has <link rel="jslicense"> in
+    its <head> instead.
   - an inline <script> needs "// @license magnet:… <licence>" at its start and
     "// @license-end" at its end.
   - an on*= attribute (onclick="…") is JavaScript too, and is not labelled
