@@ -247,6 +247,7 @@
   {
     "domain": "dlss.carino.systems",
     "dir": "renodx-dlss-installer",
+    "license": "AGPL-3.0",
     "name": "DLSS 5 for Linux",
     "type": "product",
     "desc": "DLSS 5 for Linux puts NVIDIA's DLSS 5 neural rendering into Steam games running under Proton, and runs the same model over your pictures and videos. Free software for Fedora and any recent Linux.",

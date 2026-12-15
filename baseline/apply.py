@@ -5,6 +5,7 @@
     python3 apply.py --write      # write the changes
     python3 apply.py --write --adopt robots.txt   # also replace a hand-made robots.txt
     python3 apply.py ping.carino.systems ...      # only these sites
+    python3 apply.py --root ~/work --write        # the repos are in ~/work, not beside this one
 
 Reads sites.json (one entry per site) and the files in templates/, and
 writes four things into each site's folder:
@@ -12,6 +13,9 @@ writes four things into each site's folder:
     robots.txt    allow everything, point at the sitemap
     sitemap.xml   the site's root, plus any extra "pages" listed in sites.json
     404.html      the shared not-found page
+    jslicense.html  JavaScript License Web Labels for GNU LibreJS: every
+                  script the site serves, its licence and its source
+                  (librejs.py says how each licence is found)
     AUDIT.md      the provenance ledger, at the repository root; created
                   once if missing and never touched again
     index.html    only the block between <!-- carino:head --> and
@@ -27,13 +31,15 @@ description itself comes from sites.json, which was seeded from each page's
 own description, or the hub registry's where a page had none.
 
 Standard library only. Paths are relative to the folder holding all the repos
-(two levels up from this file).
+(two levels up from this file, or --root).
 """
 import html
 import json
 import re
 import sys
 from pathlib import Path
+
+import librejs
 
 HERE = Path(__file__).resolve().parent
 REPOS = HERE.parent.parent
@@ -150,6 +156,25 @@ def page_404(site):
     return fill(template('404.html'), name=html.escape(site['name']), hub_link=hub)
 
 
+def jslicense(site, root):
+    """The site's jslicense.html, or None when it serves no script; problems
+    are printed, and a script with no known licence leaves the page unwritten."""
+    files = librejs.git_files(REPOS / site['dir'].split('/')[0], site['dir'].partition('/')[2])
+    if not librejs.scripts(files):
+        return None, []
+    rows, problems = librejs.labels(site, REPOS, root, files)
+    if problems:
+        return None, problems
+    own = librejs.site_licence(REPOS / site['dir'].split('/')[0], site)
+    css = ''.join(f'<link rel="stylesheet" href="{c}">\n' for c in ('fonts/carino-fonts.css', 'carino-ui.css')
+                  if c in files)
+    libs = any(r[2].startswith('http') for r in rows)
+    return fill(template('jslicense.html'), name=html.escape(site['name']), css=css,
+                licence=librejs.LICENCES[own[0]][2] + (' or later' if own[1].endswith('-or-later') else ''),
+                libs=' The libraries it bundles keep their own licences, and link to the release they came from.'
+                if libs else '', rows=librejs.table_rows(rows)), []
+
+
 # Single-line tags the head block takes over the first time it is inserted.
 OWNED = re.compile(r'^[ \t]*<(?:meta\s[^>]*(?:name="description"|property="og:[^"]*")'
                    r'|link\s[^>]*rel="canonical")[^>]*>[ \t]*\n', re.I | re.M)
@@ -181,7 +206,11 @@ def main(argv):
     adopt = set()
     if '--adopt' in argv:
         adopt = set(argv[argv.index('--adopt') + 1].split(','))
-    only = {a for a in argv if '.' in a and not a.startswith('-') and a not in adopt}
+    global REPOS
+    if '--root' in argv:
+        REPOS = Path(argv[argv.index('--root') + 1]).expanduser().resolve()
+    only = {a for a in argv if '.' in a and not a.startswith('-') and a not in adopt and a != str(REPOS)
+            and Path(a).expanduser().resolve() != REPOS}
     sites = json.loads((HERE / 'sites.json').read_text(encoding='utf-8'))
     changed = refused = 0
     for site in sites:
@@ -190,6 +219,12 @@ def main(argv):
         root = REPOS / site['dir']
         outputs = {'robots.txt': fill(template('robots.txt'), domain=site['domain']),
                    'sitemap.xml': sitemap(site), '404.html': page_404(site)}
+        labels, problems = jslicense(site, root)
+        for p in problems:
+            print(f'  ! {site["domain"]}: jslicense.html not written: {p}')
+            refused += 1
+        if labels:
+            outputs['jslicense.html'] = labels
         # The audit ledger lives at the repository root and belongs to the person
         # who fills it in: it is created once, from the template, and never rewritten.
         ledger = REPOS / site['dir'].split('/')[0] / 'AUDIT.md'

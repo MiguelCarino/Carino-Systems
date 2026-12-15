@@ -42,6 +42,10 @@
   </style>
 </head>
 <body>
+<!-- What this page must say: the navbar shows it in its About window. -->
+<div data-carino-about hidden>
+  <p><a href="jslicense.html" rel="jslicense" data-i18n>JavaScript licence information</a></p>
+</div>
 <script src="carino-navbar.js" data-app="Legal" data-repo="Carino-Systems" data-license="AGPL-3.0" data-mark="logo.svg" defer></script>
 <script src="carino-lang.js" defer></script>
 
@@ -162,6 +166,7 @@
 </main>
 
 <script>
+  // @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPL-3.0-or-later
   // Page chrome in the five fleet languages. The legal body is Spanish or
   // English only; a visitor in any language but Spanish starts on English.
   (function () {
@@ -200,6 +205,7 @@
       apply((window.CarinoLang && window.CarinoLang.current) || 'es');
     });
   })();
+  // @license-end
 </script>
 </body>
 </html>
