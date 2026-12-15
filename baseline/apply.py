@@ -160,7 +160,7 @@ def jslicense(site, root):
     """The site's jslicense.html, or None when it serves no script; problems
     are printed, and a script with no known licence leaves the page unwritten."""
     files = librejs.git_files(REPOS / site['dir'].split('/')[0], site['dir'].partition('/')[2])
-    if not librejs.scripts(files):
+    if not librejs.scripts(files, root):
         return None, []
     rows, problems = librejs.labels(site, REPOS, root, files)
     if problems:

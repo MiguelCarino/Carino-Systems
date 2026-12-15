@@ -31,6 +31,7 @@ Standard library only.
 """
 import html
 import json
+import posixpath
 import re
 import subprocess
 from pathlib import Path
@@ -144,8 +145,22 @@ def vendored(site, path, reg):
     return None
 
 
-def scripts(files):
-    return [f for f in files if f.endswith(('.js', '.mjs')) and not NOT_SERVED.search(f)]
+def scripts(files, root=None):
+    """Every .js and .mjs file served, plus any other file a page loads with
+    <script src> (MusicGrid's catalog.json is JavaScript)."""
+    out = [f for f in files if f.endswith(('.js', '.mjs')) and not NOT_SERVED.search(f)]
+    if root is not None:
+        have = set(files)
+        for page in pages(files, None):
+            text = (Path(root) / page).read_text(encoding='utf-8', errors='ignore')
+            for src in re.findall(r'<script\b[^>]*\ssrc="([^"]+)"', text):
+                src = src.split('?')[0].split('#')[0]
+                if re.match(r'[a-z]+:|//', src):
+                    continue
+                f = posixpath.normpath(posixpath.join(posixpath.dirname(page), src)).lstrip('/')
+                if f in have and f not in out and not NOT_SERVED.search(f):
+                    out.append(f)
+    return out
 
 
 def pages(files, mark):
@@ -162,7 +177,7 @@ def labels(site, repos, root, files):
         return [], ['no LICENSE or COPYING at the repository root, and no sites.json "license"']
     shared, reg = shared_sources(repos), registry()
     licences, rows, problems = {}, [], []
-    for f in scripts(files):
+    for f in scripts(files, root):
         name = Path(f).name
         lib = vendored(site, f, reg)
         if lib:
