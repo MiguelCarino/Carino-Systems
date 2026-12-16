@@ -14,6 +14,7 @@
 
 const I18N = {
     es: {
+        'JavaScript: every script this page runs is free software, listed with its licence and source for GNU LibreJS.': 'JavaScript: cada script que ejecuta esta página es software libre, listado con su licencia y su código fuente para GNU LibreJS.',
         // header GitHub icon title
         'Carino-Systems on GitHub': 'Carino-Systems en GitHub',
         // ---- added: footer, Carino Test, Jellyfish ----
@@ -400,6 +401,7 @@ const I18N = {
         "Patient register and single record that adapts to any workflow where staff register patients or patients register themselves; each organisation adds its own fields and forms, with no custom development. Offline-first, syncs peer to peer with end-to-end encrypted changes.": "Registro de pacientes y expediente único que se adapta a cualquier flujo de trabajo en el que el personal registra pacientes o los pacientes se registran solos; cada organización agrega sus propios campos y formularios, sin desarrollo a la medida. Funciona sin conexión y sincroniza de equipo a equipo con cambios cifrados de extremo a extremo.",
     },
     'pt-BR': {
+        'JavaScript: every script this page runs is free software, listed with its licence and source for GNU LibreJS.': 'JavaScript: cada script que esta página executa é software livre, listado com sua licença e seu código-fonte para o GNU LibreJS.',
         // header GitHub icon title
         'Carino-Systems on GitHub': 'Carino-Systems no GitHub',
         // ---- added: footer, Carino Test, Jellyfish ----
@@ -786,6 +788,7 @@ const I18N = {
         "Patient register and single record that adapts to any workflow where staff register patients or patients register themselves; each organisation adds its own fields and forms, with no custom development. Offline-first, syncs peer to peer with end-to-end encrypted changes.": "Cadastro de pacientes e prontuário único que se adapta a qualquer fluxo de trabalho em que a equipe cadastra pacientes ou os pacientes se cadastram sozinhos; cada organização adiciona seus próprios campos e formulários, sem desenvolvimento sob medida. Funciona offline e sincroniza de computador a computador com alterações criptografadas de ponta a ponta.",
     },
     ja: {
+        'JavaScript: every script this page runs is free software, listed with its licence and source for GNU LibreJS.': 'JavaScript：このページが実行するスクリプトはすべて自由ソフトウェアです。GNU LibreJS 向けに、それぞれのライセンスとソースを掲載しています。',
         // header GitHub icon title
         'Carino-Systems on GitHub': 'GitHub の Carino-Systems',
         // ---- added: footer, Carino Test, Jellyfish ----
@@ -1172,6 +1175,7 @@ const I18N = {
         "Patient register and single record that adapts to any workflow where staff register patients or patients register themselves; each organisation adds its own fields and forms, with no custom development. Offline-first, syncs peer to peer with end-to-end encrypted changes.": "スタッフが患者を登録する場合にも、患者自身が登録する場合にも、どんな業務の流れにも合わせられる患者登録と一つの電子カルテ。組織ごとに独自の項目とフォームを追加でき、個別開発は不要。オフライン優先で、エンドツーエンド暗号化した変更をPC同士で同期。",
     },
     ru: {
+        'JavaScript: every script this page runs is free software, listed with its licence and source for GNU LibreJS.': 'JavaScript: все скрипты этой страницы — свободные программы; их лицензии и исходный код перечислены для GNU LibreJS.',
         // header GitHub icon title
         'Carino-Systems on GitHub': 'Carino-Systems на GitHub',
         // ---- added: footer, Carino Test, Jellyfish ----

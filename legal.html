@@ -42,6 +42,10 @@
   </style>
 </head>
 <body>
+<!-- The navbar's About window shows this in its Licence tab. -->
+<div data-carino-licence hidden>
+  <p class="cn-third"><span data-t="js">JavaScript: every script this page runs is free software, listed with its licence and source for GNU LibreJS.</span> <a href="jslicense.html" rel="jslicense">jslicense.html</a></p>
+</div>
 <script src="carino-navbar.js" data-app="Legal" data-repo="Carino-Systems" data-license="AGPL-3.0" data-mark="logo.svg" defer></script>
 <script src="carino-lang.js" defer></script>
 
@@ -162,25 +166,31 @@
 </main>
 
 <script>
+  // @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPL-3.0-or-later
   // Page chrome in the five fleet languages. The legal body is Spanish or
   // English only; a visitor in any language but Spanish starts on English.
   (function () {
     var T = {
       en: { title: 'Legal notice, privacy and cookies', sub: 'For every carino.systems site.',
             aiHead: 'Drafted by AI.', aiBody: 'This text was written by artificial intelligence and has not yet been reviewed by a person or a lawyer.',
-            governs: 'The Spanish text governs; English is a translation.' },
+            governs: 'The Spanish text governs; English is a translation.',
+            js: 'JavaScript: every script this page runs is free software, listed with its licence and source for GNU LibreJS.' },
       es: { title: 'Aviso legal, privacidad y cookies', sub: 'Para todos los sitios de carino.systems.',
             aiHead: 'Redactado por IA.', aiBody: 'Este texto fue escrito por inteligencia artificial y todavía no lo ha revisado una persona ni un abogado.',
-            governs: 'El texto en español es el que rige; el inglés es una traducción.' },
+            governs: 'El texto en español es el que rige; el inglés es una traducción.',
+            js: 'JavaScript: cada script que ejecuta esta página es software libre, listado con su licencia y su código fuente para GNU LibreJS.' },
       'pt-BR': { title: 'Aviso legal, privacidade e cookies', sub: 'Para todos os sites de carino.systems.',
             aiHead: 'Redigido por IA.', aiBody: 'Este texto foi escrito por inteligência artificial e ainda não foi revisado por uma pessoa nem por um advogado.',
-            governs: 'O texto está disponível em espanhol, que é o que vale, e em inglês, como tradução.' },
+            governs: 'O texto está disponível em espanhol, que é o que vale, e em inglês, como tradução.',
+            js: 'JavaScript: cada script que esta página executa é software livre, listado com sua licença e seu código-fonte para o GNU LibreJS.' },
       ja: { title: '法的通知・プライバシー・Cookie', sub: 'carino.systems のすべてのサイトが対象です。',
             aiHead: 'AI による作成。', aiBody: 'この文章は AI が作成したもので、まだ人や弁護士による確認を受けていません。',
-            governs: '本文はスペイン語（正文）と英語（翻訳）で掲載しています。' },
+            governs: '本文はスペイン語（正文）と英語（翻訳）で掲載しています。',
+            js: 'JavaScript：このページが実行するスクリプトはすべて自由ソフトウェアです。GNU LibreJS 向けに、それぞれのライセンスとソースを掲載しています。' },
       ru: { title: 'Правовая информация, конфиденциальность и cookie', sub: 'Для всех сайтов carino.systems.',
             aiHead: 'Составлено ИИ.', aiBody: 'Этот текст написан искусственным интеллектом и ещё не проверен ни человеком, ни юристом.',
-            governs: 'Текст доступен на испанском (имеет силу) и английском (перевод).' }
+            governs: 'Текст доступен на испанском (имеет силу) и английском (перевод).',
+            js: 'JavaScript: все скрипты этой страницы — свободные программы; их лицензии и исходный код перечислены для GNU LibreJS.' }
     };
     var btns = document.querySelectorAll('.switch [data-v]');
     function show(v) {
@@ -200,6 +210,7 @@
       apply((window.CarinoLang && window.CarinoLang.current) || 'es');
     });
   })();
+  // @license-end
 </script>
 </body>
 </html>

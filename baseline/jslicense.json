@@ -1,0 +1,370 @@
+{
+ "_": "Vendored libraries for jslicense.html (librejs.py): each file path is relative to the site, licences are LibreJS identifiers (main one first), source is the release it came from. Every source URL was checked to resolve.",
+ "vendored": [
+  {
+   "files": [
+    "vendor/html2canvas.min.js",
+    "carino-html2canvas.js"
+   ],
+   "name": "html2canvas",
+   "version": "1.4.1",
+   "licences": [
+    "Expat"
+   ],
+   "source": "https://github.com/niklasvh/html2canvas/tree/v1.4.1",
+   "note": "Identical copies (same md5) in Branding and Quote. Also carino-html2canvas.js fleet copy."
+  },
+  {
+   "files": [
+    "vendor/jspdf.umd.min.js"
+   ],
+   "name": "jsPDF",
+   "version": "2.5.1",
+   "licences": [
+    "Expat",
+    "BSD-3-Clause"
+   ],
+   "source": "https://github.com/parallax/jsPDF/tree/v2.5.1",
+   "note": "Identical copies in Branding and Quote. Bundle carries inline @license block; includes Adobe-copyright (BSD-style) font metrics."
+  },
+  {
+   "files": [
+    "vendor/dcmjs.min.js"
+   ],
+   "name": "dcmjs",
+   "version": "0.29.8",
+   "licences": [
+    "Expat",
+    "Zlib",
+    "MPL-2.0"
+   ],
+   "source": "https://github.com/dcmjs-org/dcmjs/tree/v0.29.8",
+   "note": "Bundle also contains pako 2.0.4 (MIT AND Zlib), core-js via @babel/runtime-corejs3 (MIT), loglevelnext 3.x (MPL-2.0 per vendor/LICENSE-loglevelnext.txt)."
+  },
+  {
+   "files": [
+    "vendor/lossless-min.js"
+   ],
+   "name": "jpeg-lossless-decoder-js",
+   "version": "2.1.2",
+   "licences": [
+    "Expat"
+   ],
+   "source": "https://github.com/rii-mango/JPEGLosslessDecoderJS/tree/ea0eaa006919f51e078b209114f9099468d0546c",
+   "note": "npm 2.1.2 has no git tag; URL is the npm gitHead commit (nearest tag is v2.1)."
+  },
+  {
+   "files": [
+    "vendor/openjpegwasm.js"
+   ],
+   "name": "@cornerstonejs/codec-openjpeg",
+   "version": "1.3.6",
+   "licences": [
+    "Expat",
+    "BSD-2-Clause"
+   ],
+   "source": "https://github.com/cornerstonejs/codecs/tree/%40cornerstonejs/codec-openjpeg%401.3.6",
+   "note": "Glue JS is MIT; compiled OpenJPEG is BSD-2-Clause."
+  },
+  {
+   "files": [
+    "vendor/charlswasm.js"
+   ],
+   "name": "@cornerstonejs/codec-charls",
+   "version": "1.2.3",
+   "licences": [
+    "Expat",
+    "BSD-3-Clause"
+   ],
+   "source": "https://github.com/cornerstonejs/codecs/tree/%40cornerstonejs/codec-charls%401.2.3",
+   "note": "Glue JS is MIT; compiled CharLS is BSD-3-Clause."
+  },
+  {
+   "files": [
+    "vendor/tesseract/tesseract.min.js",
+    "vendor/tesseract/worker.min.js"
+   ],
+   "name": "Tesseract.js",
+   "version": "7.0.0",
+   "licences": [
+    "Apache-2.0",
+    "Expat",
+    "BSD-3-Clause"
+   ],
+   "source": "https://github.com/naptha/tesseract.js/tree/v7.0.0",
+   "note": "Identical copies (same md5) in DICOM-Editor and Files. Bundles buffer (MIT), ieee754 (BSD-3-Clause), regenerator-runtime (MIT), zlib.js (MIT)."
+  },
+  {
+   "files": [
+    "vendor/tesseract/tesseract-core-lstm.js",
+    "vendor/tesseract/tesseract-core-lstm.wasm.js",
+    "vendor/tesseract/tesseract-core-relaxedsimd-lstm.wasm.js",
+    "vendor/tesseract/tesseract-core-relaxedsimd.wasm.js",
+    "vendor/tesseract/tesseract-core-simd-lstm.js",
+    "vendor/tesseract/tesseract-core-simd-lstm.wasm.js",
+    "vendor/tesseract/tesseract-core-simd.wasm.js",
+    "vendor/tesseract/tesseract-core.wasm.js"
+   ],
+   "name": "tesseract.js-core",
+   "version": "7.0.0",
+   "licences": [
+    "Apache-2.0",
+    "Expat",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "Zlib",
+    "ISC"
+   ],
+   "source": "https://github.com/naptha/tesseract.js-core/tree/v7.0.0",
+   "note": "Compiled in: Leptonica (BSD-2), zlib, libwebp (BSD-3), giflib (MIT), OpenLibm (MIT/BSD/ISC), plus libpng, IJG libjpeg and libtiff whose licences have no LibreJS identifier (see vendor/tesseract/LICENSE-tesseract-core-libs.txt)."
+  },
+  {
+   "files": [
+    "vendor/libheif/libheif-bundle.js"
+   ],
+   "name": "libheif-js",
+   "version": "1.19.8",
+   "licences": [
+    "LGPL-3.0"
+   ],
+   "source": "https://github.com/catdad-experiments/libheif-js/tree/1.19.8",
+   "note": "Verified: byte-identical (md5) to npm libheif-js@1.19.8 libheif-wasm/libheif-bundle.js. Tracks libheif v1.19.8 (https://github.com/strukturag/libheif/tree/v1.19.8). libheif and libde265 are LGPL-3.0; libheif-js wrapper is also LGPL-3.0 (sample code MIT)."
+  },
+  {
+   "files": [
+    "vendor/mediabunny/mediabunny.min.mjs"
+   ],
+   "name": "Mediabunny",
+   "version": "1.61.6",
+   "licences": [
+    "MPL-2.0"
+   ],
+   "source": "https://github.com/Vanilagy/mediabunny/tree/v1.61.6",
+   "note": "Byte-identical to npm mediabunny@1.61.6 dist/bundles/mediabunny.min.mjs. MPL header inline."
+  },
+  {
+   "files": [
+    "vendor/metadata/browser-id3-writer.min.js"
+   ],
+   "name": "browser-id3-writer",
+   "version": "4.4.0",
+   "licences": [
+    "Expat"
+   ],
+   "source": "https://github.com/egoroof/browser-id3-writer/tree/v4.4.0",
+   "note": "jsDelivr copy of npm browser-id3-writer@4.4.0 dist (banner names the original file)."
+  },
+  {
+   "files": [
+    "vendor/metadata/exifr-full.umd.js"
+   ],
+   "name": "exifr",
+   "version": "7.1.3",
+   "licences": [
+    "Expat"
+   ],
+   "source": "https://github.com/MikeKovarik/exifr/tree/v7.1.3",
+   "note": "Byte-identical to npm exifr@7.1.3 dist/full.umd.js."
+  },
+  {
+   "files": [
+    "vendor/metadata/jsmediatags.min.js"
+   ],
+   "name": "jsmediatags",
+   "version": "3.9.7",
+   "licences": [
+    "BSD-3-Clause"
+   ],
+   "source": "https://github.com/aadsm/jsmediatags/tree/1180df2e0bcc7881793f504c56481a0109f597cb",
+   "note": "Byte-identical to npm jsmediatags@3.9.7 dist/jsmediatags.min.js. No git tag v3.9.7 upstream (newest tag v3.9.5); URL is the npm gitHead commit. Licence per upstream/vendor/LICENSE-jsmediatags.txt."
+  },
+  {
+   "files": [
+    "vendor/metadata/opentype.min.js",
+    "vendor/opentype.min.js"
+   ],
+   "name": "opentype.js",
+   "version": "1.3.4",
+   "licences": [
+    "Expat"
+   ],
+   "source": "https://github.com/opentypejs/opentype.js/tree/1.3.4",
+   "note": "Identical copies in Files and Fonts; byte-identical to npm opentype.js@1.3.4 dist/opentype.min.js."
+  },
+  {
+   "files": [
+    "vendor/metadata/pdf-lib.min.js",
+    "vendor/pdf-lib.min.js"
+   ],
+   "name": "pdf-lib",
+   "version": "1.17.1",
+   "licences": [
+    "Expat",
+    "Apache-2.0"
+   ],
+   "source": "https://github.com/Hopding/pdf-lib/tree/v1.17.1",
+   "note": "Identical copies in Files and Retina; byte-identical to npm pdf-lib@1.17.1 dist/pdf-lib.min.js. Embeds tslib runtime (Microsoft banner, Apache-2.0 as credited inline)."
+  },
+  {
+   "files": [
+    "vendor/metadata/piexif.js"
+   ],
+   "name": "piexifjs",
+   "version": "1.0.6",
+   "licences": [
+    "Expat"
+   ],
+   "source": "https://github.com/hMatoba/piexifjs/tree/1.0.6",
+   "note": "Byte-identical to npm piexifjs@1.0.6 piexif.js (the file's internal version string still says 1.0.4). MIT text inline."
+  },
+  {
+   "files": [
+    "vendor/pdfjs/pdf.min.mjs",
+    "vendor/pdfjs/pdf.worker.min.mjs"
+   ],
+   "name": "PDF.js",
+   "version": "6.1.200",
+   "licences": [
+    "Apache-2.0"
+   ],
+   "source": "https://github.com/mozilla/pdf.js/tree/v6.1.200",
+   "note": "Identical copies in Files and Fiscal; pdfjsVersion = 6.1.200, pdfjsBuild = 6353acefe printed in the files."
+  },
+  {
+   "files": [
+    "vendor/qrcode-generator-1.4.4.js",
+    "vendor/qrcode-generator-1.4.4.min.js"
+   ],
+   "name": "qrcode-generator",
+   "version": "1.4.4",
+   "licences": [
+    "Expat"
+   ],
+   "source": "https://github.com/kazuhikoarase/qrcode-generator/tree/js1.4.4",
+   "note": "Fiscal copy is the unminified file; Topo and Quote copies are the identical minified (cdnjs) file."
+  },
+  {
+   "files": [
+    "vendor/codemirror-5.65.13.min.js",
+    "vendor/codemirror-mode-properties.min.js",
+    "vendor/codemirror-mode-yaml.min.js"
+   ],
+   "name": "CodeMirror 5",
+   "version": "5.65.13",
+   "licences": [
+    "Expat"
+   ],
+   "source": "https://github.com/codemirror/codemirror5/tree/5.65.13",
+   "note": "Core and the properties/yaml modes, all 5.65.13 per vendor/README.md."
+  },
+  {
+   "files": [
+    "vendor/js-yaml-4.1.0.min.js"
+   ],
+   "name": "js-yaml",
+   "version": "4.1.0",
+   "licences": [
+    "Expat"
+   ],
+   "source": "https://github.com/nodeca/js-yaml/tree/4.1.0",
+   "note": "Byte-identical to npm js-yaml@4.1.0 dist/js-yaml.min.js."
+  },
+  {
+   "files": [
+    "vendor/xlsx.full.min.js"
+   ],
+   "name": "SheetJS Community Edition",
+   "version": "0.18.5",
+   "licences": [
+    "Apache-2.0"
+   ],
+   "source": "https://git.sheetjs.com/sheetjs/sheetjs/src/tag/v0.18.5",
+   "note": "Identical copies in Ping and Quote."
+  },
+  {
+   "files": [
+    "vendor/jspdf.plugin.autotable.min.js"
+   ],
+   "name": "jsPDF-AutoTable",
+   "version": "3.5.28",
+   "licences": [
+    "Expat"
+   ],
+   "source": "https://github.com/simonbengtsson/jsPDF-AutoTable/tree/v3.5.28",
+   "note": "Header names MIT."
+  },
+  {
+   "files": [
+    "vendor/fontkit.umd.min.js"
+   ],
+   "name": "@pdf-lib/fontkit",
+   "version": "1.1.1",
+   "licences": [
+    "Expat"
+   ],
+   "source": "https://registry.npmjs.org/@pdf-lib/fontkit/-/fontkit-1.1.1.tgz",
+   "note": "Byte-identical to npm @pdf-lib/fontkit@1.1.1 dist/fontkit.umd.min.js. Upstream has no v1.1.1 tag (newest v1.1.0, repo package.json also says 1.1.0). Bundle includes pako (MIT), brotli etc.; licence text reconstructed in vendor/fontkit.LICENSE.txt."
+  },
+  {
+   "files": [
+    "vendor/transformers/transformers.min.js"
+   ],
+   "name": "Transformers.js",
+   "version": "2.17.2",
+   "licences": [
+    "Apache-2.0",
+    "Expat"
+   ],
+   "source": "https://github.com/huggingface/transformers.js/tree/2.17.2",
+   "note": "Version from env version string in the bundle. Webpack bundle also contains onnxruntime-web 1.14.0 / onnxruntime-common (MIT, https://github.com/microsoft/onnxruntime/tree/v1.14.0). No other .js/.mjs files in that folder (only ort-wasm*.wasm and LICENSE)."
+  },
+  {
+   "files": [
+    "vendor/hls/hls.min.js"
+   ],
+   "name": "hls.js",
+   "version": "1.5.13",
+   "licences": [
+    "Apache-2.0"
+   ],
+   "source": "https://github.com/video-dev/hls.js/tree/v1.5.13",
+   "note": "Byte-identical to npm hls.js@1.5.13 dist/hls.min.js."
+  },
+  {
+   "files": [
+    "vendor/ipaddr-2.1.0.min.js"
+   ],
+   "name": "ipaddr.js",
+   "version": "2.1.0",
+   "licences": [
+    "Expat"
+   ],
+   "source": "https://github.com/whitequark/ipaddr.js/tree/v2.1.0",
+   "note": "cdnjs ipaddr.min.js 2.1.0."
+  },
+  {
+   "files": [
+    "vendor/react.production.min.js"
+   ],
+   "name": "React",
+   "version": "18.3.1",
+   "licences": [
+    "Expat"
+   ],
+   "source": "https://github.com/facebook/react/tree/v18.3.1",
+   "note": "packages/react"
+  },
+  {
+   "files": [
+    "vendor/react-dom.production.min.js"
+   ],
+   "name": "React DOM",
+   "version": "18.3.1",
+   "licences": [
+    "Expat"
+   ],
+   "source": "https://github.com/facebook/react/tree/v18.3.1",
+   "note": "packages/react-dom"
+  }
+ ]
+}

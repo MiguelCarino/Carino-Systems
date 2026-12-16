@@ -33,6 +33,7 @@
        (shared across *.carino.systems) > localStorage > Gold & Black. -->
   <meta name="theme-color" content="#050505" id="carinoThemeColor">
   <script>
+  // @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPL-3.0-or-later
   (function () {
     var d = document.documentElement, t = null;
     function pick(v) { return v === 'gold' ? 'gold' : (v === 'color' || v === 'colour') ? 'color' : null; }
@@ -45,6 +46,7 @@
     var meta = document.getElementById('carinoThemeColor');
     if (meta) meta.content = t === 'gold' ? '#050505' : (dark ? '#0e1420' : '#eef3fc');
   })();
+  // @license-end
   </script>
   <link rel="stylesheet" href="fonts/carino-fonts.css">
   <!-- Tokens and the shared components (.landing-hero) come from
@@ -1091,7 +1093,7 @@
      slot and the panel into the bar, which it drops from (mountStatus below).
      The nodes are moved, not copied, so clock-network.js keeps its bindings. -->
 <div id="hubStatus" hidden>
-  <button type="button" class="status-toggle" id="diagToggle" aria-expanded="false" aria-controls="diagBox" onclick="toggleDiag()">
+  <button type="button" class="status-toggle" id="diagToggle" aria-expanded="false" aria-controls="diagBox">
     <span data-i18n>Sys. Status</span> <div class="pulse-dot"></div>
   </button>
     <!-- Diagnostics overlay — anchored to the header row it drops from. -->
@@ -1158,6 +1160,10 @@
 <!-- What this page must say: the navbar shows it in its About window. -->
 <div data-carino-about hidden>
   <p><span data-i18n>Runs in your browser. Sys. Status checks your connection only when you open it: it asks ipify and ipapi.co for your public address, Cloudflare and Google for a DNS lookup, and GitHub for a speed sample.</span></p>
+</div>
+<!-- The navbar's About window shows this in its Licence tab. -->
+<div data-carino-licence hidden>
+  <p class="cn-third"><span data-i18n>JavaScript: every script this page runs is free software, listed with its licence and source for GNU LibreJS.</span> <a href="jslicense.html" rel="jslicense">jslicense.html</a></p>
 </div>
 
 <!-- The deck: the page is three full-screen slides that slide rather than
@@ -1362,6 +1368,7 @@
 </div>
 
 <script>
+// @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPL-3.0-or-later
 /* ─────────────────────────────────────────────────────────────────────
    Two files, joined by name. assets/json/start.json owns what each tool is
    called in plain words, the four picks and the Just for fun list;
@@ -2122,6 +2129,11 @@ function setDiag(open) {
   if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 window.toggleDiag = () => { const box = diagBox(); if (box) setDiag(!box.classList.contains('open')); };
+// Bound here, at parse time, rather than as an inline onclick (which LibreJS can't
+// vet): this script runs before clock-network.js, so the toggle still flips the
+// open state before that file's own click listener on it reads it.
+const diagToggle = $('diagToggle');
+if (diagToggle) diagToggle.addEventListener('click', window.toggleDiag);
 
 document.addEventListener('pointerdown', (e) => {
   const box = diagBox();
@@ -2140,6 +2152,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 })();
+// @license-end
 </script>
 <!-- Load order is load-bearing and matches the retired console exactly. Classic
      scripts at the end of <body> run BEFORE deferred ones, and clock-network.js
@@ -2162,6 +2175,7 @@ document.addEventListener('keydown', (e) => {
 <script src="./assets/js/services.js"></script>
 -->
 <script>
+// @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPL-3.0-or-later
 /* Floating product marks in the hero (as on setup.carino.systems): one fades
    in every second or two at a free spot of the hero -- never on its text or
    cards -- drifts a few seconds and is removed. At most six at a time; none
@@ -2204,6 +2218,7 @@ document.addEventListener('keydown', (e) => {
   }
   (function tick() { spawn(); setTimeout(tick, rnd(900, 2200)); })();
 })();
+// @license-end
 </script>
 </body>
 </html>

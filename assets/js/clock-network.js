@@ -1133,8 +1133,8 @@ if(exportBtn) exportBtn.addEventListener("click", exportStatusImage);
 
 // First open runs the full sweep; every later open only re-probes reachability,
 // which checkReach() throttles to once a minute on its own. Closed panel = no
-// traffic at all. The inline onclick=toggleDiag fires first, so the open state
-// is already current here.
+// traffic at all. index.html binds toggleDiag to this button first (its inline
+// script runs before this file), so the open state is already current here.
 const statusToggleBtn = document.querySelector('.status-toggle');
 if (statusToggleBtn) statusToggleBtn.addEventListener("click", () => {
   const box = $('diagBox');

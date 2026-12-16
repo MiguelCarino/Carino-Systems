@@ -7,6 +7,7 @@
     python3 check.py --types         # page-type gate: does each site have its type's blocks?
     python3 check.py --report        # write REPORT.md with everything above
     python3 check.py ping.carino.systems ...   # only these sites
+    python3 check.py --root ~/work   # the repos are in ~/work, not beside this one
 
 A check passes only when this script verified it; nothing is taken on trust.
 Exit status is 1 when any check fails, so it can gate a commit.
@@ -27,6 +28,9 @@ import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+import apply
+import librejs
 
 HERE = Path(__file__).resolve().parent
 REPOS = HERE.parent.parent
@@ -204,10 +208,36 @@ def c_shared(s):
     return not drift, 'differs: ' + ', '.join(drift) if drift else ''
 
 
+def c_librejs(s):
+    """GNU LibreJS runs every script: jslicense.html is what apply.py writes now
+    (every script served, with a licence LibreJS knows), every page that runs a
+    script links to it with rel="jslicense", every inline script carries
+    @license / @license-end, and no markup has an on*= handler."""
+    apply.REPOS = REPOS
+    want, problems = apply.jslicense(s.e, s.root)
+    if problems:
+        return False, problems[0]
+    if want is None:
+        return None, 'no scripts'
+    if read(s.root / 'jslicense.html') != want:
+        return False, 'jslicense.html is not what apply.py writes (run apply.py --write)'
+    bad = []
+    for f in librejs.pages(s.files, MARK):
+        page = read(s.root / f)
+        if not librejs.RUNS_JS.search(page):
+            continue
+        if not librejs.LINK.search(page):
+            bad.append(f'{f}: no rel="jslicense" link')
+        bad += [f'{f}: inline script without @license: {b}' for b in librejs.inline_problems(page)]
+        bad += [f'{f}: on*= handler: …{h}' for h in librejs.handlers(page)]
+        bad += [f'{f}: an inline script its CSP does not allow ({h})' for h in librejs.csp_problems(page)]
+    return not bad, '; '.join(bad[:3]) + (f' (+{len(bad) - 3} more)' if len(bad) > 3 else '')
+
+
 STATIC = [('legal', c_legal), ('meta', c_meta), ('jsonld', c_jsonld), ('robots', c_robots),
           ('favicon', c_favicon), ('alt', c_alt), ('images', c_images), ('404', c_404),
           ('links', c_links), ('forms', c_forms), ('analytics', c_analytics), ('fontlic', c_fontlic),
-          ('shared', c_shared)]
+          ('shared', c_shared), ('librejs', c_librejs)]
 
 
 # ---- page types (--types) ----
@@ -406,6 +436,10 @@ def provenance(repo):
 # ---- output ----
 
 def main(argv):
+    global REPOS
+    if '--root' in argv:
+        REPOS = Path(argv.pop(argv.index('--root') + 1)).expanduser().resolve()
+        argv.remove('--root')
     live, prov, report = '--live' in argv, '--provenance' in argv or '--report' in argv, '--report' in argv
     types = '--types' in argv or report
     live = live or report
