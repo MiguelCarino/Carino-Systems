@@ -279,6 +279,38 @@ async function detectSystem() {
     elScreen.textContent = `${w}x${h} (${dpr.toFixed(1)}x)`;
   }
 
+  // 5'. SCREENS — whether the desktop spans more than one, with no permission
+  // (screen.isExtended). Where the browser has the Window Management API
+  // (Chromium), Details asks once and lists each screen: size, scale, which is
+  // the main one and which is built in.
+  const elScreens = $('sysScreens');
+  if (elScreens) {
+    if (!('isExtended' in screen)) { if (!hideRow('sysScreens')) elScreens.textContent = tt('N/A'); }
+    else if (!screensListed) elScreens.textContent = screen.isExtended ? tt('2 or more, extended') : '1';
+    const more = $('screensMore');
+    if (more) more.hidden = !(screen.isExtended && 'getScreenDetails' in window) || screensListed;
+  }
+  // 5''. INPUTS — touch points, the main pointer, connected gamepads.
+  const elIn = $('sysInputs');
+  if (elIn && window.matchMedia) {
+    const parts = [matchMedia('(pointer: fine)').matches ? tt('mouse or trackpad') : matchMedia('(pointer: coarse)').matches ? tt('touch') : tt('no pointer')];
+    if (navigator.maxTouchPoints > 0) parts.push(tt('{n} touch points').replace('{n}', navigator.maxTouchPoints));
+    const pads = (navigator.getGamepads ? [...navigator.getGamepads()] : []).filter(Boolean).length;
+    if (pads) parts.push(tt('{n} gamepads').replace('{n}', pads));
+    elIn.textContent = parts.join(' · ');
+  }
+  // 5'''. DEVICES — whether there is a camera, a microphone and speakers. Only
+  // that: without permission the browser gives no names and at most one of each.
+  const elDev = $('sysDevices');
+  if (elDev) {
+    if (!(navigator.mediaDevices && navigator.mediaDevices.enumerateDevices)) { if (!hideRow('sysDevices')) elDev.textContent = tt('N/A'); }
+    else navigator.mediaDevices.enumerateDevices().then((ds) => {
+      const has = (k) => ds.some((d) => d.kind === k);
+      elDev.textContent = [[tt('Camera'), 'videoinput'], [tt('Microphone'), 'audioinput'], [tt('Speakers'), 'audiooutput']]
+        .map(([n, k]) => `${n} ${has(k) ? '✓' : '✗'}`).join(' · ');
+    }, () => { elDev.textContent = tt('N/A'); });
+  }
+
   // 5a. COLOUR — HDR and the widest colour space the screen reports.
   const elCol = $('sysColour');
   if (elCol && window.matchMedia) {
@@ -331,6 +363,30 @@ async function detectSystem() {
       } catch(e) { elBatt.textContent = tt("N/A"); }
     } else if (!hideRow('sysBattery')) { elBatt.textContent = tt("N/A"); }
   }
+
+  // 5b'. STORAGE — what this site may keep in the browser, and what it keeps:
+  // Files, the DICOM Editor and Clinic store their work there.
+  const elSto = $('sysStorage');
+  if (elSto) {
+    if (!(navigator.storage && navigator.storage.estimate)) { if (!hideRow('sysStorage')) elSto.textContent = tt('N/A'); }
+    else navigator.storage.estimate().then(async (e) => {
+      const gb = (b) => b >= 1e9 ? (b / 1e9).toFixed(b >= 1e10 ? 0 : 1) + ' GB' : b >= 1e6 ? Math.round(b / 1e6) + ' MB' : Math.round(b / 1e3) + ' KB';
+      const kept = navigator.storage.persisted ? await navigator.storage.persisted().catch(() => false) : false;
+      elSto.textContent = tt('{u} of {q}').replace('{u}', gb(e.usage || 0)).replace('{q}', gb(e.quota || 0)) + (kept ? ' · ' + tt('kept') : '');
+    }, () => { elSto.textContent = tt('N/A'); });
+  }
+  // 5b''. LANGUAGE — the languages the browser asks sites for, in its order.
+  const elLang = $('sysLang');
+  if (elLang) elLang.textContent = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]).join(', ');
+  // 5b'''. PRIVACY — what this browser tells sites: is the page secure, are
+  // cookies on, Global Privacy Control, Do Not Track.
+  const elPriv = $('sysPrivacy');
+  if (elPriv) {
+    const on = (b) => tt(b ? 'on' : 'off');
+    elPriv.textContent = [window.isSecureContext ? tt('Secure page') : tt('Not secure'), `${tt('Cookies')} ${on(navigator.cookieEnabled)}`,
+      `GPC ${on(navigator.globalPrivacyControl === true)}`, `DNT ${on(navigator.doNotTrack === '1' || window.doNotTrack === '1')}`].join(' · ');
+  }
+  paintZone();
 
   // 5c. CONNECTION TYPE — navigator.connection is Chromium-only. The Speed row
   // shares this pair but is a real measurement everywhere, so only Conn goes.
@@ -591,6 +647,19 @@ async function detectIPs() {
   }
 }
 
+// TIME ZONE — the one this computer is set to, against the one its public
+// address is in (from the same ipapi.co answer as the ISP row: no new request).
+// They differ behind a VPN or on a computer set to the wrong zone.
+let addrZone = null;
+function paintZone() {
+  const el = $('sysZone');
+  if (!el) return;
+  let mine = '';
+  try { mine = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  if (!addrZone) { el.textContent = mine || '--'; return; }
+  el.textContent = mine === addrZone ? `${mine} · ${tt('matches your address')}` : `${mine} · ${tt('address: {z}').replace('{z}', addrZone)}`;
+}
+
 async function detectISP() {
   const el = $('sysISP');
   if (!el) return;
@@ -599,6 +668,8 @@ async function detectISP() {
     const data = await fetchJSON("https://ipapi.co/json/", { timeoutMs: 5000 });
     const org = (data.org || "").replace(/^AS\d+\s+/i, "").trim();
     el.textContent = org || tt("Unknown");
+    addrZone = data.timezone || null;
+    paintZone();
   } catch(e) {
     // Same reasoning as detectIPs: blocked and unreachable look identical from
     // inside the page, so say so and leave the dot neutral rather than red.
@@ -1248,6 +1319,22 @@ function copyStatusText() {
   else fallback();
 }
 
+// SCREENS, IN DETAIL — asks for the Window Management permission once, when
+// Details is pressed, never on its own.
+let screensListed = false;
+async function listScreens() {
+  const el = $('sysScreens'), btn = $('screensMore');
+  try {
+    const d = await window.getScreenDetails();
+    const each = d.screens.map((sc) => `${sc.width}×${sc.height} @${+(sc.devicePixelRatio || 1).toFixed(2)}×` +
+      (sc.isPrimary ? ' ' + tt('main') : '') + (sc.isInternal ? ' ' + tt('built-in') : ''));
+    el.textContent = `${d.screens.length} · ${each.join(' · ')}`;
+    el.title = each.join('\n');
+    screensListed = true;
+    if (btn) btn.hidden = true;
+  } catch (e) { if (btn) btn.textContent = tt('Not allowed'); }
+}
+
 // REFRESH RATE — frames counted over one second while the panel is open
 // (requestAnimationFrame only runs for a page on screen), rounded to the
 // nearest common rate.
@@ -1282,6 +1369,8 @@ if(retryBtn) retryBtn.addEventListener("click", () => { netSwept = true; runNetw
 
 const exportBtn = $('exportStatus');
 if(exportBtn) exportBtn.addEventListener("click", exportStatusImage);
+const screensBtn = $('screensMore');
+if (screensBtn) screensBtn.addEventListener('click', listScreens);
 const copyBtn = $('copyStatus');
 if (copyBtn) copyBtn.addEventListener('click', copyStatusText);
 

@@ -34,7 +34,8 @@ TOOLS = json.loads((ROOT / 'assets/json/tools.json').read_text(encoding='utf-8')
 TABS = ['all', 'infrastructure', 'health', 'multimedia', 'business', 'tools']
 # The rows Sys. Status must have, by id.
 STATUS_ROWS = ['lastCheck', 'ipv4', 'ipv6', 'pingVal', 'jitterVal', 'sysSpeed', 'loadPing', 'sysCPU', 'sysGPU', 'sysScreen',
-               'sysRefresh', 'sysColour', 'sysVideo', 'topsGPU', 'topsCPU', 'topsAI', 'sysClient', 'sysClock']
+               'sysRefresh', 'sysColour', 'sysVideo', 'sysScreens', 'sysInputs', 'sysDevices', 'topsGPU', 'topsCPU', 'topsMem',
+               'topsNPU', 'topsAI', 'sysClient', 'sysClock', 'sysZone', 'sysLang', 'sysStorage', 'sysPrivacy']
 
 TESTS = []
 def test(fn):
@@ -255,6 +256,8 @@ def sys_status_measures_compute(b, base):
     cpu = pg.js('CarinoTops.cpu()')
     assert cpu['ops'] > 1e9, f'the CPU test counted {cpu["ops"]:.0f} operations a second'
     assert cpu['simd'], 'WebAssembly SIMD did not validate in Chromium'
+    mem = pg.js('CarinoTops.memory()')
+    assert mem['bps'] > 1e9, f'the memory test measured {mem["bps"]:.0f} bytes a second'
     fit = pg.js('CarinoTops.fit(16)')
     assert fit['largest'] == '14B', f'16 GB fits up to {fit["largest"]}, expected 14B'
     # Opening the panel starts the measurement once the network checks are done
@@ -262,6 +265,13 @@ def sys_status_measures_compute(b, base):
     pg.p.click('#diagToggle')
     pg.p.wait_for_function("document.getElementById('topsAI').textContent.trim() !== '--' && document.getElementById('topsCPU').textContent.includes('OPS')", timeout=90000)
     assert 'WebAssembly' in pg.js("document.getElementById('topsCPU').textContent")
+    for i in ('topsMem', 'topsNPU'):
+        v = pg.js(f"document.getElementById('{i}').textContent")
+        assert v and v != '--' and '…' not in v, f'{i} reads {v!r}'
+    # the local rows fill without opening anything
+    for i in ('sysScreens', 'sysInputs', 'sysDevices', 'sysZone', 'sysLang', 'sysStorage', 'sysPrivacy'):
+        v = pg.js(f"document.getElementById('{i}').textContent")
+        assert v and v != '--', f'{i} reads {v!r}'
     pg.clean(); pg.close()
 
 
@@ -277,6 +287,8 @@ def every_string_is_translated(b, base):
     keys |= set(re.findall(r"\bT\('((?:[^'\\]|\\.)+)'\)", src))
     keys |= set(re.findall(r"\[\s*'[a-z-]+'\s*,\s*'([^']+)'\s*\]", src.split('const TABS = ')[1].split(';')[0]))
     keys |= set(re.findall(r"line: '((?:[^'\\]|\\.)+)'", src))
+    cn = (ROOT / 'assets/js/clock-network.js').read_text(encoding='utf-8')
+    keys |= set(re.findall(r"\btt\('((?:[^'\\]|\\.)+)'\)", cn)) | set(re.findall(r'\btt\("((?:[^"\\]|\\.)+)"\)', cn))
     keys = {k.replace("\\'", "'") for k in keys if re.search('[A-Za-z]', k)}
     gaps = {}
     for loc in LOCALES:

@@ -87,6 +87,10 @@
     .hx-c canvas { width: 100%; height: 100%; display: block; transition: opacity .6s ease; }
     .hx-c canvas.out { opacity: 0; }
     .diag-sub { float: right; color: var(--text-muted); }
+    .diag-more { appearance: none; flex: none; margin-left: 8px; padding: 2px 8px; border: 1px solid var(--accent-dim); border-radius: 6px; background: none;
+      color: var(--accent); font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+    .diag-more:hover, .diag-more:focus-visible { border-color: var(--accent); background: var(--accent-faint); outline: none; }
+    .diag-more[hidden] { display: none; }
     .status-toggle {
       -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     }
@@ -394,16 +398,21 @@
         </div>
         <div class="diag-row"><span class="diag-lbl">GPU</span><span class="diag-val diag-val-trunc" id="sysGPU">--</span></div>
         <div class="diag-row"><span class="diag-lbl" data-i18n>Screen</span><span class="diag-val" id="sysScreen">--</span></div>
+        <div class="diag-row"><span class="diag-lbl" data-i18n>Screens</span><div class="diag-val-group"><span class="diag-val diag-val-trunc" id="sysScreens">--</span><button type="button" class="diag-more" id="screensMore" hidden data-i18n>Details</button></div></div>
         <div class="diag-pair">
           <div class="diag-row"><span class="diag-lbl" data-i18n>Refresh</span><span class="diag-val" id="sysRefresh">--</span></div>
           <div class="diag-row"><span class="diag-lbl" data-i18n>Colour</span><span class="diag-val" id="sysColour">--</span></div>
         </div>
         <div class="diag-row"><span class="diag-lbl" data-i18n>Video 4K</span><span class="diag-val diag-val-trunc" id="sysVideo">--</span></div>
         <div class="diag-row"><span class="diag-lbl" data-i18n>Battery</span><span class="diag-val" id="sysBattery">--</span></div>
+        <div class="diag-row"><span class="diag-lbl" data-i18n>Inputs</span><span class="diag-val diag-val-trunc" id="sysInputs">--</span></div>
+        <div class="diag-row"><span class="diag-lbl" data-i18n>Devices</span><span class="diag-val diag-val-trunc" id="sysDevices">--</span></div>
         <!-- Compute: measured in the page when asked (assets/js/tops.js). -->
         <div class="diag-section"><span data-i18n>Compute</span> <span class="diag-sub">TOPS</span></div>
         <div class="diag-row"><span class="diag-lbl">GPU</span><span class="diag-val diag-val-trunc" id="topsGPU">--</span></div>
         <div class="diag-row"><span class="diag-lbl">CPU</span><span class="diag-val diag-val-trunc" id="topsCPU">--</span></div>
+        <div class="diag-row"><span class="diag-lbl" data-i18n>Memory</span><span class="diag-val diag-val-trunc" id="topsMem">--</span></div>
+        <div class="diag-row"><span class="diag-lbl">NPU</span><span class="diag-val diag-val-trunc" id="topsNPU">--</span></div>
         <div class="diag-row"><span class="diag-lbl" data-i18n>AI models</span><span class="diag-val diag-val-trunc" id="topsAI">--</span></div>
       </div>
       <div class="diag-col">
@@ -414,6 +423,10 @@
           <div class="diag-row"><span class="diag-lbl">Epoch</span><span class="diag-val" id="clockEpoch">--</span></div>
         </div>
         <div class="diag-row"><span class="diag-lbl" data-i18n>Clock</span><span class="diag-val diag-val-trunc" id="sysClock">--</span></div>
+        <div class="diag-row"><span class="diag-lbl" data-i18n>Time zone</span><span class="diag-val diag-val-trunc" id="sysZone">--</span></div>
+        <div class="diag-row"><span class="diag-lbl" data-i18n>Languages</span><span class="diag-val diag-val-trunc" id="sysLang">--</span></div>
+        <div class="diag-row"><span class="diag-lbl" data-i18n>Storage</span><span class="diag-val diag-val-trunc" id="sysStorage">--</span></div>
+        <div class="diag-row"><span class="diag-lbl" data-i18n>Privacy</span><span class="diag-val diag-val-trunc" id="sysPrivacy">--</span></div>
         <!-- Filled from /certs.json (baseline/certwatch.py) on first open; stays
              hidden when that file cannot be read, so it never shows a guess. -->
         <div class="diag-section" data-cert hidden data-i18n>Certificate</div>
@@ -881,8 +894,15 @@ async function measureTops() {
     const c = await M.cpu();
     $('topsCPU').textContent = M.fmt(c.ops) + ' · ' + T(c.simd ? '{n} threads, WebAssembly' : '{n} threads, JavaScript').replace('{n}', c.threads);
   } catch (e) { $('topsCPU').textContent = T('Could not measure'); }
-  const f = M.fit(navigator.deviceMemory);
-  $('topsAI').textContent = !f ? T('Unknown') : f.largest ? T('Up to {s} at Q4').replace('{s}', f.largest) : T('Too little memory');
+  $('topsMem').textContent = T('Measuring…');
+  let bw = 0;
+  try { const m = await M.memory(); bw = m.bps; $('topsMem').textContent = '~' + (bw / 1e9).toFixed(bw >= 1e10 ? 0 : 1) + ' GB/s'; }
+  catch (e) { $('topsMem').textContent = T('Could not measure'); }
+  try { const nn = await M.webnn(); $('topsNPU').textContent = !nn ? T('No WebNN in this browser') : nn.length ? 'WebNN: ' + nn.join(' · ') : T('WebNN, no devices'); }
+  catch (e) { $('topsNPU').textContent = T('Could not measure'); }
+  const f = M.fit(navigator.deviceMemory), tps = M.tokens(bw);
+  $('topsAI').textContent = !f ? T('Unknown') : !f.largest ? T('Too little memory')
+    : T('Up to {s} at Q4').replace('{s}', f.largest) + (tps >= 1 && f.all.find((m) => m.size === '8B').fits ? ' · ' + T('8B ≈ {n} tokens/s').replace('{n}', Math.round(tps)) : '');
   if (f) $('topsAI').title = f.all.map((m) => `${m.size}: ${m.fits ? '✓' : '✗'}`).join('  ') + `  (${f.ram} GB)`;
   topsBusy = false;
 }
