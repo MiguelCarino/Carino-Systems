@@ -1,0 +1,356 @@
+#!/usr/bin/env python3
+"""The hub's browser tests: carino.systems in headless Chromium, with Playwright.
+
+    python3 tests/hub_test.py             serve this checkout and test it
+    python3 tests/hub_test.py --only sys  only the tests whose name has "sys"
+    python3 tests/hub_test.py --base URL  test a page that is already served
+
+Every request to another host is blocked, so the result never depends on the
+network: Sys. Status's network rows read "--" or an error, which is fine; a
+script error is not. Each test opens its own browser context; the run exits 1
+if any test fails.
+
+Needs: pip install -r tests/requirements.txt && python3 -m playwright install chromium
+(CI: .forgejo/workflows/ci.yml.)
+"""
+import functools
+import http.server
+import json
+import re
+import socketserver
+import sys
+import threading
+import time
+import traceback
+from pathlib import Path
+from urllib.parse import urlparse
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+LOCALES = ['es', 'pt-BR', 'ja', 'ru']
+SIZES = {'desktop': (1920, 1080), 'laptop': (1280, 800), 'tablet': (820, 1180), 'phone': (390, 844)}
+TOOLS = json.loads((ROOT / 'assets/json/tools.json').read_text(encoding='utf-8'))['tools']
+TABS = ['all', 'infrastructure', 'health', 'multimedia', 'business', 'tools']
+# The rows Sys. Status must have, by id.
+STATUS_ROWS = ['lastCheck', 'ipv4', 'ipv6', 'pingVal', 'jitterVal', 'sysSpeed', 'loadPing', 'sysCPU', 'sysGPU', 'sysScreen',
+               'sysRefresh', 'sysColour', 'sysVideo', 'topsGPU', 'topsCPU', 'topsAI', 'sysClient', 'sysClock']
+
+TESTS = []
+def test(fn):
+    TESTS.append(fn)
+    return fn
+
+
+class Page:
+    """One browser context and page, with every outside request blocked and
+    every page error and failed local request collected."""
+    def __init__(self, browser, base, size='laptop', theme='gold', lang='en', motion=False, js=True, perms=()):
+        w, h = SIZES[size]
+        self.ctx = browser.new_context(viewport={'width': w, 'height': h}, reduced_motion='no-preference' if motion else 'reduce',
+                                       java_script_enabled=js, permissions=list(perms))
+        self.ctx.add_init_script(f"try{{localStorage.setItem('carino-theme','{theme}');"
+                                 f"{'' if motion else 'sessionStorage.setItem(`carino-intro`,`1`);'}}}catch(e){{}}")
+        host = urlparse(base).netloc
+        self.ctx.route('**/*', lambda r: r.continue_() if urlparse(r.request.url).netloc == host else r.abort())
+        self.p = self.ctx.new_page()
+        self.errors, self.bad = [], []
+        self.p.on('pageerror', lambda e: self.errors.append(str(e)))
+        self.p.on('response', lambda r: self.bad.append(f'{r.status} {r.url}') if r.status >= 400 and urlparse(r.url).netloc == host else None)
+        self.base, self.lang = base, lang
+
+    def go(self, path=''):
+        sep = '&' if '?' in path else '?'
+        url = self.base + (path if self.lang == 'en' else re.sub(r'^([^#]*)', lambda m: m.group(1) + (sep if m.group(1) else '?') + 'lang=' + self.lang, path, count=1))
+        self.p.goto(url, wait_until='networkidle')
+        self.p.wait_for_timeout(400)
+        return self
+
+    def js(self, expr, arg=None):
+        return self.p.evaluate(expr, arg) if arg is not None else self.p.evaluate(expr)
+
+    def clean(self):
+        assert not self.errors, 'page errors: ' + '; '.join(self.errors)
+        assert not self.bad, 'failed requests: ' + '; '.join(self.bad)
+
+    def close(self):
+        self.ctx.close()
+
+
+def cards(pg):
+    return pg.js("[...document.querySelectorAll('#grid .sw-card')].map(c => ({ slug: c.dataset.slug, name: c.querySelector('.sw-name').textContent,"
+                 " href: c.getAttribute('href'), runs: c.querySelector('.sw-runs').textContent, hit: c.classList.contains('hit') }))")
+
+
+def tab(pg):
+    return pg.js("(document.querySelector('.sw-tab[aria-selected=true]') || {}).dataset?.tab || null")
+
+
+# ── the page ──
+
+@test
+def loads_clean_at_every_size_and_theme(b, base):
+    for size in SIZES:
+        for theme in ('gold', 'color'):
+            pg = Page(b, base, size, theme).go()
+            assert pg.js("document.documentElement.getAttribute('data-carino-theme')") == theme
+            assert len(cards(pg)) == len(TOOLS), f'{size}/{theme}: {len(cards(pg))} cards for {len(TOOLS)} tools'
+            # nothing wider than the screen
+            over = pg.js("document.documentElement.scrollWidth - innerWidth")
+            assert over <= 1, f'{size}/{theme}: page is {over}px wider than the screen'
+            pg.clean(); pg.close()
+
+
+@test
+def every_tool_has_one_card(b, base):
+    pg = Page(b, base).go()
+    cs = cards(pg)
+    urls = sorted(c['href'] for c in cs)
+    assert urls == sorted(t['url'] for t in TOOLS), 'the cards and tools.json list different tools'
+    assert len({c['slug'] for c in cs}) == len(cs), 'two cards share a #t/ address'
+    for c in cs:
+        assert c['name'].strip() and c['runs'].strip(), f'card {c["slug"]} has no name or no "runs"'
+    pg.clean(); pg.close()
+
+
+@test
+def tabs_split_the_grid(b, base):
+    pg = Page(b, base).go()
+    total, seen = len(cards(pg)), 0
+    for t in TABS[1:]:
+        pg.p.click(f'.sw-tab[data-tab="{t}"]')
+        n = len(cards(pg))
+        assert n > 0, f'tab {t} is empty'
+        assert tab(pg) == t and pg.js('location.hash') == ('#tools' if t == 'tools' else f'#products/{t}')
+        seen += n
+    assert seen == total, f'the tabs hold {seen} cards, All holds {total}'
+    pg.clean(); pg.close()
+
+
+@test
+def search_finds_by_task(b, base):
+    pg = Page(b, base).go()
+    for q, first in (('password', 'Make a strong password'), ('map my network', 'Topo'), ('resume', 'Build a résumé'),
+                     ('wifi is slow', 'Is it slow, or is it just me?'), ('dicom', 'DICOM')):
+        pg.p.fill('#find', q)
+        got = [c['name'] for c in cards(pg)]
+        assert got and got[0] == first, f'"{q}" → {got[:3]}, expected {first} first'
+    pg.p.fill('#find', 'zzzzqx')
+    assert not cards(pg) and pg.js("!!document.querySelector('.sw-none')"), 'no "nothing matches" message'
+    pg.p.press('#find', 'Escape')
+    assert len(cards(pg)) == len(TOOLS), 'Escape did not clear the search'
+    pg.p.keyboard.press('/')
+    assert pg.js('document.activeElement.id') == 'find', '/ does not focus the search'
+    pg.clean(); pg.close()
+
+
+@test
+def old_and_new_addresses_land(b, base):
+    pg = Page(b, base)
+    for addr, want_tab, want_hit in (('#products', 'all', None), ('#products/health', 'health', None), ('#tools', 'tools', None),
+                                     ('#services', 'tools', None), ('#network', 'tools', None), ('#media', 'tools', None),
+                                     ('#t/vitae', 'tools', 'vitae'), ('#t/topo', 'infrastructure', 'topo'), ('#t/clinic', 'health', 'clinic'),
+                                     ('#t/musubi', 'health', 'clinic'), ('#t/media', 'tools', 'files')):
+        pg.go(addr)
+        assert tab(pg) == want_tab, f'{addr}: tab {tab(pg)}, expected {want_tab}'
+        hits = [c['slug'] for c in cards(pg) if c['hit']]
+        assert hits == ([want_hit] if want_hit else []), f'{addr}: outlined {hits}'
+    pg.go('#hand')
+    assert pg.js("!document.getElementById('zoom').hidden"), '#hand does not open the help pane'
+    pg.p.keyboard.press('Escape'); pg.p.wait_for_timeout(200)
+    assert pg.js("document.getElementById('zoom').hidden"), 'Escape does not close the help pane'
+    pg.go('#safe')
+    assert pg.js('location.hash') == '' and pg.js('scrollY') == 0, '#safe does not land at the top'
+    pg.clean(); pg.close()
+
+
+@test
+def talk_to_us_opens_the_pane(b, base):
+    pg = Page(b, base).go()
+    pg.p.click('.hx-help a[href="#hand"]')
+    assert pg.js("!document.getElementById('zoom').hidden") and pg.js('location.hash') == '#hand'
+    pg.p.click('#zoom [data-close]'); pg.p.wait_for_timeout(300)
+    assert pg.js("document.getElementById('zoom').hidden"), 'Back does not close the pane'
+    pg.clean(); pg.close()
+
+
+@test
+def without_javascript_there_are_links(b, base):
+    pg = Page(b, base, js=False).go()
+    links = pg.js("document.querySelectorAll('#grid .starts-list a').length")
+    assert links >= 3, f'without JavaScript the grid has {links} links'
+    pg.close()
+
+
+@test
+def the_intro_plays_once_and_can_be_skipped(b, base):
+    pg = Page(b, base, motion=True)
+    pg.p.goto(base, wait_until='domcontentloaded'); pg.p.wait_for_timeout(500)
+    assert pg.js("!document.getElementById('intro').hidden"), 'the intro does not play on a first visit'
+    pg.p.wait_for_timeout(4500)
+    assert pg.js("document.getElementById('intro').hidden"), 'the intro does not end by itself'
+    pg.go()
+    assert pg.js("document.getElementById('intro').hidden"), 'the intro plays twice in one session'
+    pg.close()
+    pg = Page(b, base, motion=True)
+    pg.p.goto(base, wait_until='domcontentloaded'); pg.p.wait_for_timeout(400)
+    pg.p.keyboard.press('a'); pg.p.wait_for_timeout(200)
+    assert pg.js("document.getElementById('intro').hidden"), 'a key does not skip the intro'
+    pg.close()
+    pg = Page(b, base, motion=True)
+    pg.p.goto(base + '#tools', wait_until='domcontentloaded'); pg.p.wait_for_timeout(400)
+    assert pg.js("document.getElementById('intro').hidden"), 'the intro plays on an address with a #'
+    pg.clean(); pg.close()
+
+
+@test
+def the_c_animates(b, base):
+    pg = Page(b, base, motion=True)
+    pg.p.goto(base + '#tools', wait_until='networkidle')
+    styles = pg.js("CDots.styles.map(s => s.id)")
+    assert len(styles) == 6, f'{len(styles)} C animations'
+    for s in styles:
+        pg.p.goto(base + f'?c={s}#tools', wait_until='networkidle'); pg.p.wait_for_timeout(300)
+        lit = pg.js("(() => { const c = document.getElementById('cdots'), x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;"
+                    " let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i]) n++; return n; })()")
+        assert lit > 500, f'the {s} animation draws {lit} pixels'
+    pg.clean(); pg.close()
+
+
+# ── Sys. Status ──
+
+@test
+def sys_status_opens_with_every_row(b, base):
+    for size, cols in (('desktop', 3), ('laptop', 3), ('tablet', 2), ('phone', 1)):
+        pg = Page(b, base, size).go()
+        pg.p.click('#diagToggle'); pg.p.wait_for_timeout(500)
+        assert pg.js("document.getElementById('diagBox').classList.contains('open')"), f'{size}: Sys. Status does not open'
+        assert pg.js("!!document.querySelector('#carinoNav #diagBox')"), 'the panel is not in the navbar'
+        missing = [i for i in STATUS_ROWS if not pg.js(f"!!document.getElementById('{i}')")]
+        assert not missing, f'missing rows: {missing}'
+        n = pg.js("getComputedStyle(document.querySelector('.diag-cols')).gridTemplateColumns.split(' ').length")
+        assert n == cols, f'{size}: {n} columns, expected {cols}'
+        pg.p.click('#diagClose'); pg.p.wait_for_timeout(400)
+        assert not pg.js("document.getElementById('diagBox').classList.contains('open')"), 'the close button does not close it'
+        pg.clean(); pg.close()
+
+
+@test
+def sys_status_copies_plain_text(b, base):
+    pg = Page(b, base, perms=['clipboard-read', 'clipboard-write']).go()
+    pg.p.click('#diagToggle'); pg.p.wait_for_timeout(1500)
+    pg.p.click('#copyStatus'); pg.p.wait_for_timeout(300)
+    text = pg.js('navigator.clipboard.readText()')
+    for want in ('Sys. Status', 'NETWORK', 'HARDWARE', 'COMPUTE', 'SYSTEM', 'Screen:', 'Clock:'):
+        assert want in text, f'the copied text has no "{want}"'
+    assert '<' not in text, 'the copied text has markup in it'
+    pg.p.keyboard.press('Escape'); pg.p.wait_for_timeout(300)
+    assert not pg.js("document.getElementById('diagBox').classList.contains('open')"), 'Escape does not close it'
+    pg.clean(); pg.close()
+
+
+@test
+def sys_status_measures_compute(b, base):
+    pg = Page(b, base).go()
+    cpu = pg.js('CarinoTops.cpu()')
+    assert cpu['ops'] > 1e9, f'the CPU test counted {cpu["ops"]:.0f} operations a second'
+    assert cpu['simd'], 'WebAssembly SIMD did not validate in Chromium'
+    fit = pg.js('CarinoTops.fit(16)')
+    assert fit['largest'] == '14B', f'16 GB fits up to {fit["largest"]}, expected 14B'
+    # Opening the panel starts the measurement once the network checks are done
+    # (they fail fast here, every outside request being blocked) or after 25 s.
+    pg.p.click('#diagToggle')
+    pg.p.wait_for_function("document.getElementById('topsAI').textContent.trim() !== '--' && document.getElementById('topsCPU').textContent.includes('OPS')", timeout=90000)
+    assert 'WebAssembly' in pg.js("document.getElementById('topsCPU').textContent")
+    pg.clean(); pg.close()
+
+
+# ── languages ──
+
+@test
+def every_string_is_translated(b, base):
+    pg = Page(b, base).go()
+    pg.p.click('#diagToggle'); pg.p.wait_for_timeout(300)
+    keys = set(pg.js("[...document.querySelectorAll('[data-i18n]')].map(e => e.textContent.trim()).filter(Boolean)"))
+    # and the ones the page's script translates as it draws
+    src = (ROOT / 'index.html').read_text(encoding='utf-8')
+    keys |= set(re.findall(r"\bT\('((?:[^'\\]|\\.)+)'\)", src))
+    keys |= set(re.findall(r"\[\s*'[a-z-]+'\s*,\s*'([^']+)'\s*\]", src.split('const TABS = ')[1].split(';')[0]))
+    keys |= set(re.findall(r"line: '((?:[^'\\]|\\.)+)'", src))
+    keys = {k.replace("\\'", "'") for k in keys if re.search('[A-Za-z]', k)}
+    gaps = {}
+    for loc in LOCALES:
+        miss = pg.js('([loc, keys]) => keys.filter(k => !(I18N[loc] && k in I18N[loc]))', [loc, sorted(keys)])
+        if miss: gaps[loc] = miss
+    assert not gaps, 'untranslated: ' + json.dumps(gaps, ensure_ascii=False)
+    for loc in LOCALES:
+        lp = Page(b, base, lang=loc).go()
+        h1 = lp.js("document.querySelector('.hx h1').innerText")
+        assert 'Software you control' not in h1, f'{loc}: the headline is in English'
+        assert len(cards(lp)) == len(TOOLS)
+        lp.clean(); lp.close()
+    pg.close()
+
+
+# ── the other pages and the licence labels ──
+
+@test
+def other_pages_load(b, base):
+    for path in ('legal.html', '404.html', 'jslicense.html'):
+        pg = Page(b, base).go(path)
+        pg.clean(); pg.close()
+
+
+@test
+def every_script_is_labelled_for_librejs(b, base):
+    page = (ROOT / 'index.html').read_text(encoding='utf-8')
+    labels = (ROOT / 'jslicense.html').read_text(encoding='utf-8')
+    assert re.search(r'<a\b[^>]*rel="jslicense"', page), 'index.html has no rel="jslicense" link'
+    for src in re.findall(r'<script\b[^>]*\bsrc="(?:\./)?([^"]+)"', page):
+        assert f'href="{src}"' in labels, f'{src} is not in jslicense.html'
+    for block in re.findall(r'<script>(.*?)</script>', page, re.S):
+        if block.strip():
+            assert '@license' in block and '@license-end' in block, 'an inline script has no @license comments'
+
+
+# ── running them ──
+
+def serve():
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    handler = functools.partial(Quiet, directory=str(ROOT))
+    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), handler)
+    srv.daemon_threads = True
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f'http://127.0.0.1:{srv.server_address[1]}/'
+
+
+def main(argv):
+    base = argv[argv.index('--base') + 1] if '--base' in argv else None
+    only = argv[argv.index('--only') + 1] if '--only' in argv else ''
+    srv = None
+    if not base:
+        srv, base = serve()
+    failed = 0
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        for fn in TESTS:
+            if only and only not in fn.__name__:
+                continue
+            t0 = time.time()
+            try:
+                fn(b, base)
+                print(f'  ok    {fn.__name__}  ({time.time() - t0:.1f} s)')
+            except Exception as e:
+                failed += 1
+                msg = str(e) if isinstance(e, AssertionError) else traceback.format_exc(limit=3)
+                print(f'  FAIL  {fn.__name__}: {msg}')
+        b.close()
+    if srv:
+        srv.shutdown()
+    print(f'{len([f for f in TESTS if only in f.__name__]) - failed} passed, {failed} failed')
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

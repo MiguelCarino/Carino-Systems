@@ -570,7 +570,7 @@ const HUB_HIDDEN = new Set([]);
 let DATA = null, INDEX = new Map(), ITEMS = [], SLUGS = new Map(), BYSLUG = new Map();
 let tab = 'all', query = '', lit = null, booted = false;
 // Retired subdomains whose tools live on elsewhere: old #t/ links still land.
-const SLUG_ALIAS = { media: 'files', metadata: 'files' };
+const SLUG_ALIAS = { media: 'files', metadata: 'files', musubi: 'clinic' };   // Musubi is Carino Clinic since #24
 
 const offsite = (url) => /^https?:/i.test(url) && !url.startsWith(location.origin);
 const newTab = (url) => (offsite(url) ? ' target="_blank" rel="noopener"' : '');
