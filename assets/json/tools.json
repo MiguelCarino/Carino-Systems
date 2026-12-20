@@ -152,16 +152,16 @@
       "keywords": "dicom tags anonymize de-identify deidentify phi dcm editor"
     },
     {
-      "name": "Carino Musubi",
-      "icon": "🎀",
-      "mark": "assets/marks/musubi.svg",
+      "name": "Carino Clinic",
+      "icon": "🏥",
+      "mark": "assets/marks/clinic.svg",
       "url": "https://musubi.carino.systems/",
       "desc": "Patient register and single record that adapts to any workflow where staff register patients or patients register themselves; each organisation adds its own fields and forms, with no custom development. Offline-first, syncs peer to peer with end-to-end encrypted changes.",
       "cta": "Launch ↗",
       "tags": [
         "medical"
       ],
-      "keywords": "musubi expediente registro pacientes patient register record ehr emr clinic self-registration autorregistro custom fields campos workflow ultrasound ultrasonido offline sync peer-to-peer store-and-forward encrypted e2ee aes-gcm pbkdf2 hmac accessibility pictogram voice tts stt espeak whisper llama.cpp dicom worklist"
+      "keywords": "clinic musubi expediente registro pacientes patient register record ehr emr clinic self-registration autorregistro custom fields campos workflow ultrasound ultrasonido offline sync peer-to-peer store-and-forward encrypted e2ee aes-gcm pbkdf2 hmac accessibility pictogram voice tts stt espeak whisper llama.cpp dicom worklist"
     },
     {
       "name": "Carino Files",
