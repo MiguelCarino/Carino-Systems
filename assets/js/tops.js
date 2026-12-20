@@ -11,8 +11,14 @@
      multiply-adds (four 32-bit floats at a time) for about a second. Where a
      browser has no WebAssembly SIMD it falls back to plain JavaScript, which
      shows far less, and says so.
+   - Memory: up to eight workers copy 32 MB blocks for half a second; every
+     byte is read once and written once. A language model reads all its
+     weights for every word it writes, so this sets its speed.
+   - NPU: WebNN, where the browser has it, and which of NPU, GPU and CPU it
+     offers. A browser without WebNN has no way to an NPU.
    - AI models: which sizes of a llama.cpp model (GGUF, Q4_K_M) fit in the
-     memory the browser reports. A discrete GPU's own memory cannot be read
+     memory the browser reports, and about how many tokens a second the
+     memory allows for an 8B one. A discrete GPU's own memory cannot be read
      from a page, so this is the system memory alone.
    Nothing is sent anywhere. It runs when Sys. Status is first opened, and
    again with Retry. */
@@ -128,6 +134,36 @@
       return { ops: ops.reduce(function (x, y) { return x + y; }, 0) / (ms / 1000), threads: n, simd: simd };
     });
   }
+  function memory() {
+    var n = Math.max(1, Math.min(8, navigator.hardwareConcurrency || 4)), ms = 500;
+    var src = 'onmessage=function(e){var a=new Float64Array(4194304),b=new Float64Array(4194304),k=0,end;' +
+      'for(var i=0;i<a.length;i+=512)a[i]=i;b.set(a);end=performance.now()+e.data;' +
+      'while(performance.now()<end){(k&1?a:b).set(k&1?b:a);k++;}postMessage(k*a.byteLength*2);}';
+    var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+    return Promise.all(Array.from({ length: n }, function () {
+      return new Promise(function (res, rej) {
+        var w = new Worker(url);
+        w.onmessage = function (e) { w.terminate(); res(e.data); };
+        w.onerror = function (e) { w.terminate(); rej(e); };
+        w.postMessage(ms);
+      });
+    })).then(function (bytes) {
+      URL.revokeObjectURL(url);
+      return { bps: bytes.reduce(function (x, y) { return x + y; }, 0) / (ms / 1000), threads: n };
+    });
+  }
+  async function webnn() {
+    if (!navigator.ml || !navigator.ml.createContext) return null;
+    var out = [];
+    for (var t of ['npu', 'gpu', 'cpu']) {
+      try { await navigator.ml.createContext({ deviceType: t }); out.push(t.toUpperCase()); } catch (e) { /* not offered */ }
+    }
+    return out;
+  }
+  // About how many tokens a second an 8B model at Q4 would write: each one reads
+  // the 4.9 GB of weights once, at about 70 % of the copy speed measured above.
+  function tokens(bps) { return bps ? bps * 0.7 / 4.9e9 : 0; }
+
   /* Which llama.cpp model sizes fit: a Q4_K_M GGUF's file size, plus about 15 %
      for the context, against three quarters of the memory (the rest is the
      system's). */
@@ -139,6 +175,6 @@
   }
   // 1.23 TOPS, or 456 GOPS below one trillion.
   function fmt(x) { return x >= 1e12 ? (x / 1e12).toFixed(x >= 1e13 ? 1 : 2) + ' TOPS' : Math.round(x / 1e9) + ' GOPS'; }
-  window.CarinoTops = { gpu: gpu, cpu: cpu, fit: fit, fmt: fmt };
+  window.CarinoTops = { gpu: gpu, cpu: cpu, memory: memory, webnn: webnn, tokens: tokens, fit: fit, fmt: fmt };
 })();
 // @license-end
