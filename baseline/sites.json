@@ -362,8 +362,8 @@
     "dir": "Custom-Images/docs",
     "name": "Carino Images",
     "type": "product",
-    "desc": "Purpose-built Fedora: six COSMIC + Hyprland desktops and two headless appliances — Asterisk/FreePBX telephony and an intranet keystone for a LAN with no working WAN — each shipping the integration one kind of work needs. Installer ISO or bootc container image.",
-    "line": "Purpose-built Fedora systems for your work.",
+    "desc": "Ready-made Fedora and Debian systems: desktops, appliances and servers, each set up for one kind of work before it ever boots, the desktops with GNOME or Hyprland. Installer ISO or bootc container image. Debian and GNOME are planned.",
+    "line": "Ready-made Fedora and Debian systems for your work.",
     "software": "Linux (Fedora)"
   },
   {
