@@ -155,7 +155,7 @@
       "name": "Carino Clinic",
       "icon": "🏥",
       "mark": "assets/marks/clinic.svg",
-      "url": "https://musubi.carino.systems/",
+      "url": "https://clinic.carino.systems/",
       "desc": "Patient register and single record that adapts to any workflow where staff register patients or patients register themselves; each organisation adds its own fields and forms, with no custom development. Offline-first, syncs peer to peer with end-to-end encrypted changes.",
       "cta": "Launch ↗",
       "tags": [
