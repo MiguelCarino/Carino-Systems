@@ -87,8 +87,7 @@
     .hx-c canvas { width: 100%; height: 100%; display: block; transition: opacity .6s ease; }
     .hx-c canvas.out { opacity: 0; }
     .diag-sub { float: right; color: var(--text-muted); }
-    .tops-btn { width: 100%; justify-content: center; margin-top: 8px; }
-    .tops-btn[disabled] { opacity: .6; cursor: progress; }
+    .diag-note a { color: var(--accent); white-space: nowrap; }
     .status-toggle {
       -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     }
@@ -387,6 +386,7 @@
           <div class="diag-row"><span class="diag-lbl" data-i18n>Conn</span><span class="diag-val" id="sysConn">--</span></div>
           <div class="diag-row"><span class="diag-lbl" data-i18n>Speed</span><span class="diag-val" id="sysSpeed">--</span></div>
         </div>
+        <div class="diag-row"><span class="diag-lbl" data-i18n>Under load</span><span class="diag-val diag-val-trunc" id="loadPing">--</span></div>
       </div>
       <div class="diag-col">
         <div class="diag-section" data-i18n>Hardware</div>
@@ -396,16 +396,18 @@
         </div>
         <div class="diag-row"><span class="diag-lbl">GPU</span><span class="diag-val diag-val-trunc" id="sysGPU">--</span></div>
         <div class="diag-row"><span class="diag-lbl" data-i18n>Screen</span><span class="diag-val" id="sysScreen">--</span></div>
+        <div class="diag-pair">
+          <div class="diag-row"><span class="diag-lbl" data-i18n>Refresh</span><span class="diag-val" id="sysRefresh">--</span></div>
+          <div class="diag-row"><span class="diag-lbl" data-i18n>Colour</span><span class="diag-val" id="sysColour">--</span></div>
+        </div>
+        <div class="diag-row"><span class="diag-lbl" data-i18n>Video 4K</span><span class="diag-val diag-val-trunc" id="sysVideo">--</span></div>
         <div class="diag-row"><span class="diag-lbl" data-i18n>Battery</span><span class="diag-val" id="sysBattery">--</span></div>
         <!-- Compute: measured in the page when asked (assets/js/tops.js). -->
         <div class="diag-section"><span data-i18n>Compute</span> <span class="diag-sub">TOPS</span></div>
         <div class="diag-row"><span class="diag-lbl">GPU</span><span class="diag-val diag-val-trunc" id="topsGPU">--</span></div>
         <div class="diag-row"><span class="diag-lbl">CPU</span><span class="diag-val diag-val-trunc" id="topsCPU">--</span></div>
-        <p class="diag-note" id="topsNote" data-i18n>GPU: WebGPU matrix multiply, FP16 where the GPU has it. CPU: one worker per core, plain JavaScript. A browser cannot reach an NPU.</p>
-        <button class="retry-btn tops-btn" id="measureTops" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          <span data-i18n>Measure TOPS</span>
-        </button>
+        <div class="diag-row"><span class="diag-lbl" data-i18n>AI models</span><span class="diag-val diag-val-trunc" id="topsAI">--</span></div>
+        <p class="diag-note" id="topsNote"><span data-i18n>GPU: WebGPU matrix multiply, FP16 where the GPU has it. CPU: one worker per core, WebAssembly vectors. A browser cannot reach an NPU. AI models: llama.cpp models at Q4 that fit in the memory the browser reports.</span> <a href="https://cerberus.carino.systems/" target="_blank" rel="noopener"><span data-i18n>Run them with Cerberus</span> ↗</a></p>
       </div>
       <div class="diag-col">
         <div class="diag-section" data-i18n>System</div>
@@ -414,6 +416,7 @@
           <div class="diag-row"><span class="diag-lbl">UTC</span><span class="diag-val" id="clockUTC">--:--Z</span></div>
           <div class="diag-row"><span class="diag-lbl">Epoch</span><span class="diag-val" id="clockEpoch">--</span></div>
         </div>
+        <div class="diag-row"><span class="diag-lbl" data-i18n>Clock</span><span class="diag-val diag-val-trunc" id="sysClock">--</span></div>
         <!-- Filled from /certs.json (baseline/certwatch.py) on first open; stays
              hidden when that file cannot be read, so it never shows a guess. -->
         <div class="diag-section" data-cert hidden data-i18n>Certificate</div>
@@ -862,12 +865,15 @@ if (!held && !still()) {
   }).then(end, end);
 })();
 
-/* ── Compute: Measure fills the GPU and CPU rows (assets/js/tops.js) ── */
-let topsRan = false;
+/* ── Compute: the GPU, the CPU and the AI models that fit (assets/js/tops.js) ──
+   Starts when Sys. Status is first opened and again on Retry, each time once
+   the network checks are done (clock-network.js says so with
+   carino:network-done), so neither slows the other down. */
+let topsBusy = false, topsWanted = false;
 async function measureTops() {
-  const btn = $('measureTops'), M = window.CarinoTops, label = btn.querySelector('span');
-  if (btn.disabled) return;
-  btn.disabled = true; label.textContent = T('Measuring…');
+  if (topsBusy) return;
+  topsBusy = true;
+  const M = window.CarinoTops;
   $('topsGPU').textContent = T('Measuring…'); $('topsCPU').textContent = '…';
   try {
     const g = await M.gpu();
@@ -875,18 +881,32 @@ async function measureTops() {
     if (g.name) $('topsGPU').title = g.name;
   } catch (e) { $('topsGPU').textContent = T('Could not measure'); }
   $('topsCPU').textContent = T('Measuring…');
-  try { const c = await M.cpu(); $('topsCPU').textContent = M.fmt(c.ops) + ' · ' + T('{n} threads, JavaScript').replace('{n}', c.threads); }
-  catch (e) { $('topsCPU').textContent = T('Could not measure'); }
-  btn.disabled = false; label.textContent = T('Measure again');
+  try {
+    const c = await M.cpu();
+    $('topsCPU').textContent = M.fmt(c.ops) + ' · ' + T(c.simd ? '{n} threads, WebAssembly' : '{n} threads, JavaScript').replace('{n}', c.threads);
+  } catch (e) { $('topsCPU').textContent = T('Could not measure'); }
+  const f = M.fit(navigator.deviceMemory);
+  $('topsAI').textContent = !f ? T('Unknown') : f.largest ? T('Up to {s} at Q4').replace('{s}', f.largest) : T('Too little memory');
+  if (f) $('topsAI').title = f.all.map((m) => `${m.size}: ${m.fits ? '✓' : '✗'}`).join('  ') + `  (${f.ram} GB)`;
+  topsBusy = false;
 }
-$('measureTops').addEventListener('click', () => { topsRan = true; measureTops(); });
-// Opening the panel starts the measurement, the first time in a visit; it
-// runs after the network checks have been sent, so it does not delay them.
+// Once the network checks finish, or after 25 s if they hang.
+function measureAfterNetwork() {
+  if (topsWanted) return;
+  topsWanted = true;
+  $('topsGPU').textContent = T('Waiting…'); $('topsCPU').textContent = T('Waiting…');
+  let fired = false;
+  const go = () => { if (fired) return; fired = true; document.removeEventListener('carino:network-done', go); topsWanted = false; measureTops(); };
+  document.addEventListener('carino:network-done', go);
+  setTimeout(go, 25000);
+}
+let topsRan = false;
 // (A tick later: the handler that opens the panel is bound after this one.)
 $('diagToggle').addEventListener('click', () => setTimeout(() => {
   if (topsRan || !$('diagBox').classList.contains('open')) return;
-  topsRan = true; setTimeout(measureTops, 300);
+  topsRan = true; measureAfterNetwork();
 }, 0));
+$('retryNetwork').addEventListener('click', () => { topsRan = true; measureAfterNetwork(); });
 
 document.addEventListener('DOMContentLoaded', () => {
   // The URL travels with the error: two files are fetched here.
