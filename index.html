@@ -241,6 +241,33 @@
     :root[data-carino-theme="color"] .sw-art:not(.sw-shot) { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent) 1px, transparent 1.4px) 0 0 / 14px 14px, var(--bg-card); }
     :root[data-carino-theme="color"] .sw-art.sw-shot::after { background: none; }
     :root[data-carino-theme="color"] .sw-card:hover { box-shadow: 0 14px 34px rgba(0,0,0,.12); }
+    /* ── Sys. Status as a panel over the hero ──
+       It opens in front of the page, as wide as the page's content and in
+       three columns, with the rest of the page dimmed behind it; on a phone
+       it is one column, the full width. */
+    #diagBox.diag-dropdown { position: fixed; top: 72px; left: 50%; right: auto; width: min(1240px, calc(100vw - 24px)); max-width: none;
+      max-height: calc(100vh - 88px); max-height: calc(100dvh - 88px); padding: 20px 24px 22px; border-radius: 16px;
+      background: var(--bg-card); border-color: var(--accent-dim); transform: translate(-50%, -10px);
+      box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .55), 0 24px 60px rgba(0, 0, 0, .7); }
+    #diagBox.diag-dropdown.open { transform: translate(-50%, 0); }
+    .diag-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+    .diag-title { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: var(--fs-h2); letter-spacing: -0.01em; color: var(--text); }
+    .diag-close { appearance: none; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 10px;
+      background: none; color: var(--text-sec); cursor: pointer; }
+    .diag-close svg { width: 18px; height: 18px; }
+    .diag-close:hover, .diag-close:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+    .diag-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+    .diag-col { min-width: 0; }
+    .diag-col > .diag-section:first-child { margin-top: 0; }
+    #diagBox .diag-actions { margin-top: 16px; flex-wrap: wrap; }
+    #diagBox .diag-actions .retry-btn { flex: 1 1 160px; }
+    #diagBox .complete-test-btn { width: 100%; }
+    @media (max-width: 1000px) { .diag-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 680px) {
+      #diagBox.diag-dropdown { top: 66px; width: calc(100vw - 16px); padding: 16px; }
+      .diag-cols { grid-template-columns: minmax(0, 1fr); }
+    }
+    :root[data-carino-theme="color"] #diagBox.diag-dropdown { box-shadow: 0 0 0 100vmax rgba(10, 20, 40, .35), var(--ct-shadow-3, 0 24px 60px rgba(0,0,0,.2)); }
     /* ── the help pane (#hand) ── */
     .where h1, .where h2, .z-txt h2, .why-card h3, .band h2 { overflow-wrap: break-word; }
     .zoom {
@@ -327,66 +354,85 @@
   </button>
     <!-- Diagnostics overlay — anchored to the header row it drops from. -->
     <div class="diag-dropdown" id="diagBox">
-      <div class="diag-row" style="margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
-        <span class="diag-lbl" data-i18n>Last Check</span>
-        <span class="diag-val" id="lastCheck" style="color: var(--accent);">--:--</span>
+      <div class="diag-head">
+        <h2 class="diag-title" data-i18n>Sys. Status</h2>
+        <button type="button" class="diag-close" id="diagClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
       </div>
-      <div class="diag-section"><span data-i18n>Reachability</span> <span id="reachCount" style="float:right;">--</span></div>
-      <div class="reach-grid" id="reachList"></div>
-      <div class="diag-section" data-i18n>Network</div>
-      <div class="diag-row"><span class="diag-lbl">IPv4</span><div class="diag-val-group"><span class="diag-val" id="ipv4">...</span><span class="status-dot unknown" id="dot4"></span></div></div>
-      <div class="diag-row"><span class="diag-lbl">IPv6</span><div class="diag-val-group"><span class="diag-val diag-val-trunc" id="ipv6">...</span><span class="status-dot unknown" id="dot6"></span></div></div>
-      <div class="diag-row"><span class="diag-lbl">LAN</span><div class="diag-val-group"><span class="diag-val diag-val-trunc" id="lanip">...</span><span class="status-dot unknown" id="dotLan"></span></div></div>
-      <div class="diag-row"><span class="diag-lbl">NAT</span><div class="diag-val-group"><span class="diag-val diag-val-trunc" id="natType">...</span><span class="status-dot unknown" id="dotNat"></span></div></div>
-      <div class="diag-row"><span class="diag-lbl" data-i18n>Paths</span><div class="diag-val-group"><span class="diag-val diag-val-trunc" id="netPaths">...</span><span class="status-dot unknown" id="dotPaths"></span></div></div>
-      <div class="diag-row"><span class="diag-lbl">ISP</span><div class="diag-val-group"><span class="diag-val diag-val-trunc" id="sysISP">--</span><span class="status-dot unknown" id="dotISP"></span></div></div>
-      <div class="diag-pair">
-        <div class="diag-row"><span class="diag-lbl" data-i18n>Ping</span><span class="diag-val" id="pingVal">--</span></div>
-        <div class="diag-row"><span class="diag-lbl" data-i18n>Jitter</span><span class="diag-val" id="jitterVal">--</span></div>
+      <!-- Three columns on a wide screen, one on a phone: what is reachable and
+           the network; this machine and what it can compute; the browser and
+           the certificate. readDiagModel (clock-network.js) reads them in order. -->
+      <div class="diag-cols">
+      <div class="diag-col">
+        <div class="diag-row" style="margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+          <span class="diag-lbl" data-i18n>Last Check</span>
+          <span class="diag-val" id="lastCheck" style="color: var(--accent);">--:--</span>
+        </div>
+        <div class="diag-section"><span data-i18n>Reachability</span> <span id="reachCount" style="float:right;">--</span></div>
+        <div class="reach-grid" id="reachList"></div>
+        <div class="diag-section" data-i18n>Network</div>
+        <div class="diag-row"><span class="diag-lbl">IPv4</span><div class="diag-val-group"><span class="diag-val" id="ipv4">...</span><span class="status-dot unknown" id="dot4"></span></div></div>
+        <div class="diag-row"><span class="diag-lbl">IPv6</span><div class="diag-val-group"><span class="diag-val diag-val-trunc" id="ipv6">...</span><span class="status-dot unknown" id="dot6"></span></div></div>
+        <div class="diag-row"><span class="diag-lbl">LAN</span><div class="diag-val-group"><span class="diag-val diag-val-trunc" id="lanip">...</span><span class="status-dot unknown" id="dotLan"></span></div></div>
+        <div class="diag-row"><span class="diag-lbl">NAT</span><div class="diag-val-group"><span class="diag-val diag-val-trunc" id="natType">...</span><span class="status-dot unknown" id="dotNat"></span></div></div>
+        <div class="diag-row"><span class="diag-lbl" data-i18n>Paths</span><div class="diag-val-group"><span class="diag-val diag-val-trunc" id="netPaths">...</span><span class="status-dot unknown" id="dotPaths"></span></div></div>
+        <div class="diag-row"><span class="diag-lbl">ISP</span><div class="diag-val-group"><span class="diag-val diag-val-trunc" id="sysISP">--</span><span class="status-dot unknown" id="dotISP"></span></div></div>
+        <div class="diag-pair">
+          <div class="diag-row"><span class="diag-lbl" data-i18n>Ping</span><span class="diag-val" id="pingVal">--</span></div>
+          <div class="diag-row"><span class="diag-lbl" data-i18n>Jitter</span><span class="diag-val" id="jitterVal">--</span></div>
+        </div>
+        <div class="diag-pair">
+          <div class="diag-row"><span class="diag-lbl" data-i18n>Conn</span><span class="diag-val" id="sysConn">--</span></div>
+          <div class="diag-row"><span class="diag-lbl" data-i18n>Speed</span><span class="diag-val" id="sysSpeed">--</span></div>
+        </div>
       </div>
-      <div class="diag-pair">
-        <div class="diag-row"><span class="diag-lbl" data-i18n>Conn</span><span class="diag-val" id="sysConn">--</span></div>
-        <div class="diag-row"><span class="diag-lbl" data-i18n>Speed</span><span class="diag-val" id="sysSpeed">--</span></div>
+      <div class="diag-col">
+        <div class="diag-section" data-i18n>Hardware</div>
+        <div class="diag-pair">
+          <div class="diag-row"><span class="diag-lbl">CPU</span><span class="diag-val" id="sysCPU">--</span></div>
+          <div class="diag-row"><span class="diag-lbl">RAM</span><span class="diag-val" id="sysRAM">--</span></div>
+        </div>
+        <div class="diag-row"><span class="diag-lbl">GPU</span><span class="diag-val diag-val-trunc" id="sysGPU">--</span></div>
+        <div class="diag-row"><span class="diag-lbl" data-i18n>Screen</span><span class="diag-val" id="sysScreen">--</span></div>
+        <div class="diag-row"><span class="diag-lbl" data-i18n>Battery</span><span class="diag-val" id="sysBattery">--</span></div>
+        <!-- Compute: measured in the page when asked (assets/js/tops.js). -->
+        <div class="diag-section"><span data-i18n>Compute</span> <span class="diag-sub">TOPS</span></div>
+        <div class="diag-row"><span class="diag-lbl">GPU</span><span class="diag-val diag-val-trunc" id="topsGPU">--</span></div>
+        <div class="diag-row"><span class="diag-lbl">CPU</span><span class="diag-val diag-val-trunc" id="topsCPU">--</span></div>
+        <p class="diag-note" id="topsNote" data-i18n>GPU: WebGPU matrix multiply, FP16 where the GPU has it. CPU: one worker per core, plain JavaScript. A browser cannot reach an NPU.</p>
+        <button class="retry-btn tops-btn" id="measureTops" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span data-i18n>Measure TOPS</span>
+        </button>
       </div>
-      <div class="diag-section" data-i18n>Hardware</div>
-      <div class="diag-pair">
-        <div class="diag-row"><span class="diag-lbl">CPU</span><span class="diag-val" id="sysCPU">--</span></div>
-        <div class="diag-row"><span class="diag-lbl">RAM</span><span class="diag-val" id="sysRAM">--</span></div>
+      <div class="diag-col">
+        <div class="diag-section" data-i18n>System</div>
+        <div class="diag-row"><span class="diag-lbl" data-i18n>Client</span><span class="diag-val diag-val-trunc" id="sysClient">--</span></div>
+        <div class="diag-pair">
+          <div class="diag-row"><span class="diag-lbl">UTC</span><span class="diag-val" id="clockUTC">--:--Z</span></div>
+          <div class="diag-row"><span class="diag-lbl">Epoch</span><span class="diag-val" id="clockEpoch">--</span></div>
+        </div>
+        <!-- Filled from /certs.json (baseline/certwatch.py) on first open; stays
+             hidden when that file cannot be read, so it never shows a guess. -->
+        <div class="diag-section" data-cert hidden data-i18n>Certificate</div>
+        <div class="diag-row" data-cert hidden><span class="diag-lbl" data-i18n>Issuer</span><span class="diag-val diag-val-trunc" id="certIssuer">--</span></div>
+        <div class="diag-row" data-cert hidden><span class="diag-lbl" data-i18n>Valid until</span><span class="diag-val" id="certUntil">--</span></div>
+        <div class="diag-row" data-cert hidden><span class="diag-lbl">SHA-256</span><span class="diag-val" id="certSha">--</span></div>
+        <div class="diag-row" data-cert hidden><span class="diag-lbl" data-i18n>Fleet</span><div class="diag-val-group"><span class="diag-val diag-val-trunc" id="certFleet">--</span><span class="status-dot unknown" id="dotCert"></span></div></div>
+        <p class="diag-note" data-cert hidden data-i18n>If your padlock shows a different issuer or fingerprint, your antivirus or network is inspecting HTTPS on this device.</p>
       </div>
-      <div class="diag-row"><span class="diag-lbl">GPU</span><span class="diag-val diag-val-trunc" id="sysGPU">--</span></div>
-      <div class="diag-row"><span class="diag-lbl" data-i18n>Screen</span><span class="diag-val" id="sysScreen">--</span></div>
-      <div class="diag-row"><span class="diag-lbl" data-i18n>Battery</span><span class="diag-val" id="sysBattery">--</span></div>
-      <!-- Compute: measured in the page when asked (assets/js/tops.js). -->
-      <div class="diag-section"><span data-i18n>Compute</span> <span class="diag-sub">TOPS</span></div>
-      <div class="diag-row"><span class="diag-lbl">GPU</span><span class="diag-val diag-val-trunc" id="topsGPU">--</span></div>
-      <div class="diag-row"><span class="diag-lbl">CPU</span><span class="diag-val diag-val-trunc" id="topsCPU">--</span></div>
-      <p class="diag-note" id="topsNote" data-i18n>GPU: WebGPU matrix multiply, FP16 where the GPU has it. CPU: one worker per core, plain JavaScript. A browser cannot reach an NPU.</p>
-      <button class="retry-btn tops-btn" id="measureTops" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        <span data-i18n>Measure TOPS</span>
-      </button>
-      <div class="diag-section" data-i18n>System</div>
-      <div class="diag-row"><span class="diag-lbl" data-i18n>Client</span><span class="diag-val diag-val-trunc" id="sysClient">--</span></div>
-      <div class="diag-pair">
-        <div class="diag-row"><span class="diag-lbl">UTC</span><span class="diag-val" id="clockUTC">--:--Z</span></div>
-        <div class="diag-row"><span class="diag-lbl">Epoch</span><span class="diag-val" id="clockEpoch">--</span></div>
       </div>
-      <!-- Filled from /certs.json (baseline/certwatch.py) on first open; stays
-           hidden when that file cannot be read, so it never shows a guess. -->
-      <div class="diag-section" data-cert hidden data-i18n>Certificate</div>
-      <div class="diag-row" data-cert hidden><span class="diag-lbl" data-i18n>Issuer</span><span class="diag-val diag-val-trunc" id="certIssuer">--</span></div>
-      <div class="diag-row" data-cert hidden><span class="diag-lbl" data-i18n>Valid until</span><span class="diag-val" id="certUntil">--</span></div>
-      <div class="diag-row" data-cert hidden><span class="diag-lbl">SHA-256</span><span class="diag-val" id="certSha">--</span></div>
-      <div class="diag-row" data-cert hidden><span class="diag-lbl" data-i18n>Fleet</span><div class="diag-val-group"><span class="diag-val diag-val-trunc" id="certFleet">--</span><span class="status-dot unknown" id="dotCert"></span></div></div>
-      <p class="diag-note" data-cert hidden data-i18n>If your padlock shows a different issuer or fingerprint, your antivirus or network is inspecting HTTPS on this device.</p>
       <div class="diag-actions">
         <button class="retry-btn" id="retryNetwork">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
           <span data-i18n>Retry</span>
         </button>
+        <button class="retry-btn" id="copyStatus" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-i18n>Copy as text</span>
+        </button>
         <button class="retry-btn" id="exportStatus">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-          <span data-i18n>Export</span>
+          <span data-i18n>Export image</span>
         </button>
       </div>
       <a class="retry-btn complete-test-btn" href="https://test.carino.systems" target="_blank" rel="noopener">
@@ -728,6 +774,7 @@ function render() {
   if (!wired) { wire(); wired = true; }
   $('tabs').innerHTML = TABS.map(([id, label]) => `<button type="button" class="sw-tab" role="tab" data-tab="${id}" aria-selected="false" aria-controls="grid">${esc(T(label))}</button>`).join('');
   $('tabs').setAttribute('aria-label', T('Industries'));
+  $('diagClose').setAttribute('aria-label', T('Close'));
   $('find').placeholder = T('Search by task or product, e.g. “map my network”');
   $('find').setAttribute('aria-label', T('Search by task or product'));
   // A language switch redraws everything; a search in progress survives it.
@@ -809,8 +856,10 @@ if (!held && !still()) {
 })();
 
 /* ── Compute: Measure fills the GPU and CPU rows (assets/js/tops.js) ── */
-$('measureTops').addEventListener('click', async () => {
+let topsRan = false;
+async function measureTops() {
   const btn = $('measureTops'), M = window.CarinoTops, label = btn.querySelector('span');
+  if (btn.disabled) return;
   btn.disabled = true; label.textContent = T('Measuring…');
   $('topsGPU').textContent = T('Measuring…'); $('topsCPU').textContent = '…';
   try {
@@ -822,7 +871,15 @@ $('measureTops').addEventListener('click', async () => {
   try { const c = await M.cpu(); $('topsCPU').textContent = M.fmt(c.ops) + ' · ' + T('{n} threads, JavaScript').replace('{n}', c.threads); }
   catch (e) { $('topsCPU').textContent = T('Could not measure'); }
   btn.disabled = false; label.textContent = T('Measure again');
-});
+}
+$('measureTops').addEventListener('click', () => { topsRan = true; measureTops(); });
+// Opening the panel starts the measurement, the first time in a visit; it
+// runs after the network checks have been sent, so it does not delay them.
+// (A tick later: the handler that opens the panel is bound after this one.)
+$('diagToggle').addEventListener('click', () => setTimeout(() => {
+  if (topsRan || !$('diagBox').classList.contains('open')) return;
+  topsRan = true; setTimeout(measureTops, 300);
+}, 0));
 
 document.addEventListener('DOMContentLoaded', () => {
   // The URL travels with the error: two files are fetched here.
@@ -868,6 +925,7 @@ window.toggleDiag = () => { const box = diagBox(); if (box) setDiag(!box.classLi
 // open state before that file's own click listener on it reads it.
 const diagToggle = $('diagToggle');
 if (diagToggle) diagToggle.addEventListener('click', window.toggleDiag);
+if ($('diagClose')) $('diagClose').addEventListener('click', () => { setDiag(false); if (diagBtn()) diagBtn().focus(); });
 
 document.addEventListener('pointerdown', (e) => {
   const box = diagBox();
