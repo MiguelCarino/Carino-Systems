@@ -23,7 +23,11 @@
     "",
     "'fun' names the tools the hub lifts out of Media and Learn into its own",
     "Just for fun section — games, art and things to watch. The registry's tags",
-    "stay as they are; only the hub regroups them."
+    "stay as they are; only the hub regroups them.",
+    "",
+    "'runs' is optional: where the tool runs when it is not in the browser —",
+    "\"desktop\" (installed on your computer) or \"self-hosted\" (on your own",
+    "server). Left out, the card says Browser."
   ],
   "featured": [
     "Carino Files",
@@ -107,17 +111,20 @@
         {
           "ref": "Carino Setup",
           "plain": "Set up a new computer",
-          "line": "Copy one command and it installs the drivers and software your computer needs."
+          "line": "Copy one command and it installs the drivers and software your computer needs.",
+          "runs": "desktop"
         },
         {
           "ref": "Atrium",
           "plain": "Give Linux a finished desktop",
-          "line": "A bar, dock, launcher, notifications and themes, set up in one step."
+          "line": "A bar, dock, launcher, notifications and themes, set up in one step.",
+          "runs": "desktop"
         },
         {
           "ref": "Cerberus",
           "plain": "Run AI on your own computer",
-          "line": "Language models on your own hardware. Your prompts never leave your network."
+          "line": "Language models on your own hardware. Your prompts never leave your network.",
+          "runs": "self-hosted"
         },
         {
           "ref": "Hardware",
