@@ -1006,7 +1006,13 @@ function readDiagModel() {
   const box = $('diagBox');
   const out = [];
   if (!box) return out;
+  // The panel's columns are wrappers only: read what is inside them, in order.
+  const flat = [];
   for (const el of box.children) {
+    if (el.classList.contains('diag-cols')) { for (const c of el.children) flat.push(...(c.classList.contains('diag-col') ? c.children : [c])); }
+    else flat.push(el);
+  }
+  for (const el of flat) {
     if (el.classList.contains('diag-actions')) continue;
     if (isHiddenRow(el)) continue;
     if (el.classList.contains('diag-section')) {
@@ -1117,6 +1123,38 @@ function exportStatusImage() {
   document.body.appendChild(a); a.click(); a.remove();
 }
 
+// The panel as plain text, for pasting into a message or a ticket: one line
+// per row, labels padded so the values line up, sections in capitals.
+function statusText() {
+  const rows = readDiagModel();
+  const w = Math.max(0, ...rows.filter(r => r.type !== 'section').map(r => r.label.length));
+  const lines = [tt('Sys. Status') + ' — carino.systems — ' + new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC'];
+  for (const r of rows) {
+    if (r.type === 'section') lines.push('', (r.text.toUpperCase() + (r.extra ? '  ' + r.extra : '')).trim());
+    else lines.push((r.label + ':').padEnd(w + 2) + r.value);
+  }
+  return lines.join('\n') + '\n';
+}
+function copyStatusText() {
+  const text = statusText(), btn = $('copyStatus'), label = btn && btn.querySelector('span');
+  const said = (ok) => {
+    if (!label) return;
+    const was = label.textContent;
+    label.textContent = tt(ok ? 'Copied' : 'Could not copy');
+    setTimeout(() => { label.textContent = was; }, 1800);
+  };
+  // The clipboard API needs a secure page; the old way still works where it is missing.
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove(); said(ok);
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => said(true), fallback);
+  else fallback();
+}
+
 // INIT
 // The network sweep is roughly 26 cross-origin requests plus a bandwidth test
 // that pulls 1 MB — 25 MB on a fast link — into a Blob in memory. This page is
@@ -1130,6 +1168,8 @@ if(retryBtn) retryBtn.addEventListener("click", () => { netSwept = true; runNetw
 
 const exportBtn = $('exportStatus');
 if(exportBtn) exportBtn.addEventListener("click", exportStatusImage);
+const copyBtn = $('copyStatus');
+if (copyBtn) copyBtn.addEventListener('click', copyStatusText);
 
 // First open runs the full sweep; every later open only re-probes reachability,
 // which checkReach() throttles to once a minute on its own. Closed panel = no
