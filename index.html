@@ -63,6 +63,9 @@
     .hx h1, .ex-head h2, .sw-name { font-family: var(--font-display); }
     .wrap { width: var(--wrap); margin: 0 auto; }
     /* ── the hero: the promise, the search, the C ── */
+    /* Branding's landing hero (the hub's page type asks for it), laid out in
+       two columns here: its centring and its glow give way to the grid. */
+    .hx.landing-hero { text-align: left; background: none; }
     .hx { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; gap: 32px;
       padding: clamp(72px, 8vh, 110px) 0 clamp(20px, 3.5vh, 40px); }
     .hx h1 { margin: 0; font-family: var(--display); font-weight: 900; letter-spacing: -0.035em; line-height: 1.02;
@@ -446,9 +449,13 @@
 <div data-carino-about hidden>
   <p><span data-i18n>Runs in your browser. Sys. Status checks your connection only when you open it: it asks ipify and ipapi.co for your public address, Cloudflare and Google for a DNS lookup, and GitHub for a speed sample.</span></p>
 </div>
+<!-- The navbar's About window shows this in its Licence tab. -->
+<div data-carino-licence hidden>
+  <p class="cn-third"><span data-i18n>JavaScript: every script this page runs is free software, listed with its licence and source for GNU LibreJS.</span> <a href="jslicense.html" rel="jslicense">jslicense.html</a></p>
+</div>
 
 <main>
-  <section class="hx wrap" aria-labelledby="hxTitle">
+  <section class="hx wrap landing-hero" aria-labelledby="hxTitle">
     <div>
       <h1 id="hxTitle"><span data-i18n>Software you control</span> <span class="gold" data-i18n>with data you own,</span><span class="hx-tag" data-i18n>open for everyone and free for anyone.</span></h1>
       <p class="hx-lede" data-i18n>Run free tools in your browser or on your own hardware. We can help with setup, customization and support.</p>
