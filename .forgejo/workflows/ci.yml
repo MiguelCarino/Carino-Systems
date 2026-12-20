@@ -1,0 +1,48 @@
+# Forgejo CI: on the Beelink's runner, for every branch pushed to Forgejo, so a branch is checked before
+# it is merged into main. GitHub Pages is untouched: main only reaches GitHub through the Publish button
+# (.forgejo/workflows/publish.yml).
+name: CI
+
+#   browser  tests/hub_test.py: the hub in Playwright's headless Chromium, every
+#            request to another host blocked, so the result never depends on the
+#            network. The page at every size and theme, the grid against
+#            tools.json, the tabs, the search, every address old and new, the
+#            help pane, the intro, the C, Sys. Status (rows, columns, Copy as
+#            text, the compute tests), the translations in every locale, the
+#            other pages, and the LibreJS labels.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: Browser tests
+    runs-on: docker
+    timeout-minutes: 30
+    container:
+      image: python:3.13-trixie
+    steps:
+      # actions/checkout is a Node action and the Python image has no Node (as in Carino-DICOM's CI).
+      - name: Install Node
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends nodejs >/dev/null && node --version
+
+      - uses: actions/checkout@v4
+
+      # The job runs as root, so --with-deps installs Chromium's libraries with apt directly (no sudo).
+      - name: Playwright and its Chromium
+        run: |
+          python -m pip install --quiet -r tests/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Hub tests
+        run: python tests/hub_test.py
