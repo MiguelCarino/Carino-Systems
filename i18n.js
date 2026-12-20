@@ -370,7 +370,7 @@ const I18N = {
         'Where to give to open source: platforms, fiscal hosts and foundations, each linked at its own donate page. Carino Systems takes no donations.': 'Dónde donar al código abierto: plataformas, anfitriones fiscales y fundaciones, cada uno enlazado a su propia página de donación. Carino Systems no acepta donaciones.',
         'Where to donate to open source': 'Dónde donar al código abierto',
         'The projects and foundations behind open source, each at its own donate page. We take nothing.': 'Los proyectos y fundaciones detrás del código abierto, cada uno en su propia página de donación. Nosotros no aceptamos nada.',
-        // ---- Carino Musubi (products slide card) ----
+        // ---- Carino Clinic (products slide card) ----
         "One record for every patient, whatever they bring.": "Un solo expediente para cada paciente, traiga lo que traiga.",
         "One record for every patient": "Un solo expediente para cada paciente",
         "A patient register that adapts to any workflow, run by staff or by the patients themselves, with your own fields and no custom development.": "Un registro de pacientes que se adapta a cualquier flujo de trabajo, lo use el personal o los propios pacientes, con sus propios campos y sin desarrollo a la medida.",
@@ -733,7 +733,7 @@ const I18N = {
         'Where to give to open source: platforms, fiscal hosts and foundations, each linked at its own donate page. Carino Systems takes no donations.': 'Onde doar para o código aberto: plataformas, hosts fiscais e fundações, cada um com link para sua própria página de doação. A Carino Systems não aceita doações.',
         'Where to donate to open source': 'Onde doar para o código aberto',
         'The projects and foundations behind open source, each at its own donate page. We take nothing.': 'Os projetos e fundações por trás do código aberto, cada um na sua própria página de doação. Nós não aceitamos nada.',
-        // ---- Carino Musubi (products slide card) ----
+        // ---- Carino Clinic (products slide card) ----
         "One record for every patient, whatever they bring.": "Um só prontuário para cada paciente, traga o que trouxer.",
         "One record for every patient": "Um só prontuário para cada paciente",
         "A patient register that adapts to any workflow, run by staff or by the patients themselves, with your own fields and no custom development.": "Um cadastro de pacientes que se adapta a qualquer fluxo de trabalho, usado pela equipe ou pelos próprios pacientes, com seus próprios campos e sem desenvolvimento sob medida.",
@@ -1096,7 +1096,7 @@ const I18N = {
         'Where to give to open source: platforms, fiscal hosts and foundations, each linked at its own donate page. Carino Systems takes no donations.': 'オープンソースへの寄付先：プラットフォーム、財政支援団体、財団を各団体の公式寄付ページへリンク。Carino Systems は寄付を受け付けていません。',
         'Where to donate to open source': 'オープンソースへの寄付先',
         'The projects and foundations behind open source, each at its own donate page. We take nothing.': 'オープンソースを支えるプロジェクトと財団を、それぞれの寄付ページで。私たちは何も受け取りません。',
-        // ---- Carino Musubi (products slide card) ----
+        // ---- Carino Clinic (products slide card) ----
         "One record for every patient, whatever they bring.": "何を持って来ても、一人に一つのカルテ。",
         "One record for every patient": "患者一人ひとりに一つのカルテ",
         "A patient register that adapts to any workflow, run by staff or by the patients themselves, with your own fields and no custom development.": "スタッフが使っても患者自身が使っても、どんな業務の流れにも合わせられる患者登録。独自の項目を追加でき、個別開発は不要です。",
@@ -1459,7 +1459,7 @@ const I18N = {
         'Where to give to open source: platforms, fiscal hosts and foundations, each linked at its own donate page. Carino Systems takes no donations.': 'Куда жертвовать на открытый код: платформы, фискальные хосты и фонды, каждый со ссылкой на собственную страницу пожертвований. Carino Systems пожертвований не принимает.',
         'Where to donate to open source': 'Куда жертвовать на открытый код',
         'The projects and foundations behind open source, each at its own donate page. We take nothing.': 'Проекты и фонды, стоящие за открытым кодом, — каждый на своей странице пожертвований. Мы ничего не принимаем.',
-        // ---- Carino Musubi (products slide card) ----
+        // ---- Carino Clinic (products slide card) ----
         "One record for every patient, whatever they bring.": "Одна карта на каждого пациента, что бы он ни принёс.",
         "One record for every patient": "Одна карта на каждого пациента",
         "A patient register that adapts to any workflow, run by staff or by the patients themselves, with your own fields and no custom development.": "Регистр пациентов, который подстраивается под любой порядок работы — его ведёт персонал или сами пациенты, — со своими полями и без доработки под заказ.",
