@@ -206,13 +206,13 @@
       "icon": "🎓",
       "mark": "assets/marks/learn.svg",
       "url": "https://learn.carino.systems/",
-      "desc": "Hands-on courses with interactive labs — x86-64 assembly, Bash, Linux, Git, networking, crypto, DICOM & HL7, and ISO 27001.",
+      "desc": "Hands-on courses with interactive labs — x86-64 assembly, Bash, GNU, Linux, Git, networking, crypto, DICOM & HL7, ISO 27001 and survival languages.",
       "cta": "Start Learning ↗",
       "tags": [
         "learn",
         "security"
       ],
-      "keywords": "course tutorial lab assembly bash git iso27001 training"
+      "keywords": "course tutorial lab assembly bash gnu coreutils terminal linux git networking netplan regex browser crypto quantum dicom hl7 iso27001 languages spanish japanese russian portuguese training"
     },
     {
       "name": "Carino Offline",

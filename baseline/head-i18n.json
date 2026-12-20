@@ -354,22 +354,22 @@
   "learn.carino.systems": {
     "es": {
       "title": "Carino Learn — Aprende ensamblador, Linux, Git, redes y DICOM",
-      "desc": "Módulos prácticos con visualizadores: ensamblador x86-64, PC, Bash, Linux, Git, redes, netplan, regex, criptografía, cuántica, DICOM y HL7, ISO 27001.",
+      "desc": "Módulos prácticos con laboratorios: ensamblador x86-64, PC, Bash, GNU, Linux, Git, redes, netplan, navegadores, regex, criptografía, cuántica, DICOM y HL7, ISO 27001 e idiomas de supervivencia.",
       "line": "Lecciones prácticas sobre cómo funcionan las computadoras."
     },
     "pt-BR": {
       "title": "Carino Learn — Aprenda Assembly, Linux, Git, redes, DICOM e HL7",
-      "desc": "Módulos práticos com visualizadores: Assembly x86-64, arquitetura de PC, Bash, Linux, Git, redes, netplan, regex, criptografia, quântica, DICOM, HL7, ISO 27001.",
+      "desc": "Módulos práticos com laboratórios: Assembly x86-64, arquitetura de PC, Bash, GNU, Linux, Git, redes, netplan, navegadores, regex, criptografia, quântica, DICOM, HL7, ISO 27001 e idiomas de sobrevivência.",
       "line": "Lições práticas sobre como os computadores funcionam."
     },
     "ja": {
       "title": "Carino Learn — Linux・Git・DICOM等を学ぶ",
-      "desc": "実践モジュールと可視化。x86-64アセンブリ、PC構成、Bash、Linux、Git、ネットワーク、netplan、正規表現、暗号、量子、DICOM・HL7、ISO 27001",
+      "desc": "実践モジュールとラボ。x86-64アセンブリ、PC構成、Bash、GNU、Linux、Git、ネットワーク、netplan、ブラウザ、正規表現、暗号、量子、DICOM・HL7、ISO 27001、サバイバル外国語",
       "line": "コンピューターの仕組みを実践で学ぶ。"
     },
     "ru": {
       "title": "Carino Learn — ассемблер, Linux, Git, сети, DICOM и HL7",
-      "desc": "Практические модули с визуализаторами: ассемблер x86-64, устройство ПК, Bash, Linux, Git, сети, netplan, regex, криптография, кванты, DICOM и HL7, ISO 27001.",
+      "desc": "Практические модули с лабораториями: ассемблер x86-64, устройство ПК, Bash, GNU, Linux, Git, сети, netplan, браузеры, regex, криптография, кванты, DICOM и HL7, ISO 27001, языки для выживания.",
       "line": "Практические уроки о том, как работают компьютеры."
     }
   },
