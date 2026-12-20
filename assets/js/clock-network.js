@@ -279,13 +279,44 @@ async function detectSystem() {
     elScreen.textContent = `${w}x${h} (${dpr.toFixed(1)}x)`;
   }
 
+  // 5a. COLOUR — HDR and the widest colour space the screen reports.
+  const elCol = $('sysColour');
+  if (elCol && window.matchMedia) {
+    const mq = (q) => matchMedia(q).matches;
+    const gamut = mq('(color-gamut: rec2020)') ? 'Rec. 2020' : mq('(color-gamut: p3)') ? 'P3' : 'sRGB';
+    elCol.textContent = `${mq('(dynamic-range: high)') ? 'HDR' : 'SDR'} · ${gamut}`;
+  }
+  // 5a'. VIDEO — which codecs this machine plays at 4K 60, and which of them in
+  // hardware (powerEfficient). Media Capabilities is local: nothing is fetched.
+  const elVid = $('sysVideo');
+  if (elVid) {
+    if (!(navigator.mediaCapabilities && navigator.mediaCapabilities.decodingInfo)) { if (!hideRow('sysVideo')) elVid.textContent = tt('N/A'); }
+    else {
+      const CODECS = [['AV1', 'video/mp4; codecs="av01.0.12M.08"'], ['HEVC', 'video/mp4; codecs="hvc1.1.6.L153.B0"'],
+                      ['VP9', 'video/webm; codecs="vp09.00.51.08"'], ['H.264', 'video/mp4; codecs="avc1.640033"']];
+      Promise.all(CODECS.map(([name, type]) => navigator.mediaCapabilities.decodingInfo({ type: 'file',
+        video: { contentType: type, width: 3840, height: 2160, bitrate: 20000000, framerate: 60 } })
+        .then(r => [name, r], () => [name, null]))).then((rs) => {
+        elVid.textContent = rs.map(([n, r]) => `${n} ${!r || !r.supported ? '✗' : r.powerEfficient ? tt('HW') : tt('SW')}`).join(' · ');
+        elVid.title = tt('4K 60 decoding. HW: in hardware. SW: in software, which works but costs battery. ✗: not supported.');
+      });
+    }
+  }
+
   // 5b. BATTERY
   const elBatt = $('sysBattery');
   if(elBatt) {
     if ('getBattery' in navigator) {
       try {
         const batt = await navigator.getBattery();
-        const fmt = (b) => `${Math.round(b.level * 100)}% — ${b.charging ? tt('Charging') : tt('On battery')}`;
+        // chargingTime / dischargingTime are seconds, Infinity while unknown.
+        const fmt = (b) => {
+          const pct = `${Math.round(b.level * 100)}%`;
+          if (b.charging && b.level >= 1) return `${pct} — ${tt('Plugged in')}`;
+          const t = b.charging ? b.chargingTime : b.dischargingTime;
+          const when = isFinite(t) && t > 0 ? ' · ' + tt(b.charging ? 'full in {t}' : '{t} left').replace('{t}', spanText(t)) : '';
+          return `${pct} — ${b.charging ? tt('Charging') : tt('On battery')}${when}`;
+        };
         elBatt.textContent = fmt(batt);
         // detectSystem() re-runs on a language switch; bind the battery events
         // only on the first pass so switching languages never stacks listeners.
@@ -293,6 +324,8 @@ async function detectSystem() {
           battListenersBound = true;
           batt.addEventListener('levelchange',   () => { elBatt.textContent = fmt(batt); });
           batt.addEventListener('chargingchange', () => { elBatt.textContent = fmt(batt); });
+          batt.addEventListener('chargingtimechange',    () => { elBatt.textContent = fmt(batt); });
+          batt.addEventListener('dischargingtimechange', () => { elBatt.textContent = fmt(batt); });
         }
       // The API is there and answered badly — that IS a value, so keep the row.
       } catch(e) { elBatt.textContent = tt("N/A"); }
@@ -587,6 +620,11 @@ async function detectISP() {
 //     mean of RFC 3550), which is what speed tests report — not the stddev.
 // Requests are sequential and cache-busted so each one is a real round trip.
 const PING_SAMPLES = 6;   // 1 warm-up + 5 measured
+let idlePing = null;      // the median above, for the loaded ping to compare against
+function medianOf(xs) {
+  const s = [...xs].sort((a, b) => a - b), m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
 
 async function checkPing() {
   const el = $('pingVal');
@@ -613,9 +651,8 @@ async function checkPing() {
     return;
   }
 
-  const sorted = [...measured].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  const median = medianOf(measured);
+  idlePing = median;
 
   if (el) {
     el.textContent = Math.round(median) + " ms";
@@ -654,12 +691,40 @@ async function performDownload(url) {
     return { duration, bytes };
 }
 
+// LATENCY UNDER LOAD — the same HEAD round trip as Ping, sent every 250 ms
+// while the speed test fills the line. How much it rises is bufferbloat: a
+// router that queues too much, the usual reason a fast connection still feels
+// slow on a call. Graded as the common bufferbloat tests do.
+function startLoadedPing() {
+  const base = window.location.origin + window.location.pathname, samples = [];
+  let on = true;
+  (async () => {
+    while (on) {
+      const t0 = performance.now();
+      try { await fetch(`${base}?_l=${t0}`, { method: 'HEAD', cache: 'no-store' }); if (on) samples.push(performance.now() - t0); } catch (e) {}
+      await new Promise(r => setTimeout(r, 250));
+    }
+  })();
+  return () => { on = false; return samples; };
+}
+function showLoadedPing(samples) {
+  const el = $('loadPing');
+  if (!el) return;
+  if (samples.length < 2 || idlePing == null) { el.textContent = '--'; return; }
+  const loaded = medianOf(samples), rise = Math.max(0, loaded - idlePing);
+  const grade = rise < 5 ? 'A+' : rise < 30 ? 'A' : rise < 60 ? 'B' : rise < 200 ? 'C' : rise < 400 ? 'D' : 'F';
+  el.textContent = `${Math.round(loaded)} ms · +${Math.round(rise)} ms · ${grade}`;
+  el.title = `Median of ${samples.length} round trips while downloading, against ${Math.round(idlePing)} ms idle.\n` +
+             'A+ under 5 ms more, A under 30, B under 60, C under 200, D under 400.';
+}
+
 async function runSpeedTest() {
     const elSpeed = $('sysSpeed');
     if (!elSpeed) return;
     
     elSpeed.textContent = tt("Testing...");
-    
+    if ($('loadPing')) $('loadPing').textContent = tt("Testing...");
+    const stopPing = startLoadedPing();
     try {
         let result = await performDownload(TEST_FILE_SMALL);
         
@@ -668,12 +733,14 @@ async function runSpeedTest() {
             result = await performDownload(TEST_FILE_LARGE);
         }
 
+        showLoadedPing(stopPing());
         if (result.duration <= 0) throw new Error("Instant");
         const bits = result.bytes * 8;
         const bps = bits / result.duration;
         elSpeed.textContent = formatSpeed(bps);
 
     } catch (e) {
+        showLoadedPing(stopPing());
         if (navigator.connection && navigator.connection.downlink) {
            elSpeed.textContent = "~" + navigator.connection.downlink + " Mbps (Est)";
         } else {
@@ -787,12 +854,38 @@ async function detectLAN() {
         : 'No interface candidates surfaced.');
 }
 
+// CLOCK — this computer's clock against the server's, from the Date header of
+// one request to this page's own origin. The header counts whole seconds, so
+// anything within two of them is "in sync". A clock minutes out breaks HTTPS,
+// two-factor codes and logins in ways that look like something else.
+function spanText(sec) {
+  sec = Math.round(Math.abs(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return h ? `${h} h ${m} min` : m ? `${m} min ${s} s` : `${s} s`;
+}
+async function checkClock() {
+  const el = $('sysClock');
+  if (!el) return;
+  try {
+    const t0 = Date.now();
+    const r = await fetch(window.location.origin + window.location.pathname + '?_c=' + t0, { method: 'HEAD', cache: 'no-store' });
+    const t1 = Date.now(), d = r.headers.get('Date');
+    if (!d) throw new Error('no Date');
+    const off = (t0 + t1) / 2 - Date.parse(d) - 500;   // the header is truncated to the second: +0.5 s on average
+    el.textContent = Math.abs(off) <= 2000 ? tt('In sync') : tt(off > 0 ? 'Ahead by {t}' : 'Behind by {t}').replace('{t}', spanText(off / 1000));
+    el.title = `Server: ${new Date(Date.parse(d)).toISOString()}\nThis computer: ${new Date((t0 + t1) / 2).toISOString()}`;
+  } catch (e) { el.textContent = '--'; }
+}
+
 async function runNetwork() {
   await Promise.all([detectIPs(), detectISP()]);
   await detectLAN();   // runs after detectIPs so #ipv4 is populated for the WebRTC-vs-WAN leak check
   await checkPing();
-  await runSpeedTest();
+  await Promise.all([runSpeedTest(), checkClock()]);
   stampLastCheck();
+  // The page's TOPS measurement waits for this: run together, the two would
+  // slow each other down and both numbers would be wrong.
+  document.dispatchEvent(new Event('carino:network-done'));
 }
 
 // MODULE: REACHABILITY
@@ -1155,6 +1248,27 @@ function copyStatusText() {
   else fallback();
 }
 
+// REFRESH RATE — frames counted over one second while the panel is open
+// (requestAnimationFrame only runs for a page on screen), rounded to the
+// nearest common rate.
+let refreshMeasured = false;
+function measureRefresh() {
+  const el = $('sysRefresh');
+  if (!el || refreshMeasured) return;
+  refreshMeasured = true;
+  let n = 0, t0 = 0;
+  const step = (t) => {
+    if (!t0) t0 = t;
+    if (t - t0 < 1000) { n++; requestAnimationFrame(step); return; }
+    const hz = n * 1000 / (t - t0);
+    const common = [30, 48, 50, 60, 75, 90, 100, 120, 144, 165, 175, 180, 200, 240, 360];
+    const near = common.reduce((a, b) => Math.abs(b - hz) < Math.abs(a - hz) ? b : a);
+    el.textContent = `${Math.abs(near - hz) <= 3 ? near : Math.round(hz)} Hz`;
+    el.title = `${hz.toFixed(1)} frames a second, measured`;
+  };
+  requestAnimationFrame(step);
+}
+
 // INIT
 // The network sweep is roughly 26 cross-origin requests plus a bandwidth test
 // that pulls 1 MB — 25 MB on a fast link — into a Blob in memory. This page is
@@ -1164,7 +1278,7 @@ function copyStatusText() {
 let netSwept = false;
 
 const retryBtn = $('retryNetwork');
-if(retryBtn) retryBtn.addEventListener("click", () => { netSwept = true; runNetwork(); checkReach(true); loadCerts(); });
+if(retryBtn) retryBtn.addEventListener("click", () => { netSwept = true; runNetwork(); checkReach(true); loadCerts(); refreshMeasured = false; measureRefresh(); });
 
 const exportBtn = $('exportStatus');
 if(exportBtn) exportBtn.addEventListener("click", exportStatusImage);
@@ -1180,6 +1294,7 @@ if (statusToggleBtn) statusToggleBtn.addEventListener("click", () => {
   const box = $('diagBox');
   if (!box || !box.classList.contains('open')) return;
   if (!netSwept) { netSwept = true; runNetwork(); }
+  measureRefresh();
   checkReach();
   loadCerts();
 });
