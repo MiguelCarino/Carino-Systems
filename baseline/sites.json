@@ -118,8 +118,8 @@
     "dir": "findmeadistro",
     "name": "Find Me a Distro",
     "type": "play",
-    "desc": "Choose the families, chips and eras to draw from, then pull a Linux or BSD distro at random, with a link to its site. Every distro has the same chance; your collection stays in your browser.",
-    "line": "Get a random Linux or BSD distro to try."
+    "desc": "Browse over 400 Linux and BSD distros and other open operating systems, or let chance pick one. Read what is recorded about each: its defaults, package commands and versions. Compare up to three side by side; your favourites stay in your browser.",
+    "line": "Find, read up on and compare Linux and BSD distros."
   },
   {
     "domain": "fiscal.carino.systems",
