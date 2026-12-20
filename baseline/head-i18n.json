@@ -683,24 +683,24 @@
   },
   "images.carino.systems": {
     "es": {
-      "title": "Carino Custom Images — Fedora hecho a la medida",
-      "desc": "Fedora a la medida: seis escritorios COSMIC + Hyprland y dos appliances headless (telefonía Asterisk/FreePBX e intranet para LAN sin WAN). ISO o imagen bootc.",
-      "line": "Sistemas Fedora hechos a la medida de tu trabajo."
+      "title": "Carino Images — sistemas Fedora y Debian listos para usar",
+      "desc": "Sistemas Fedora y Debian listos para usar: escritorios, appliances y servidores, cada uno preparado para un tipo de trabajo, con GNOME o Hyprland. ISO o imagen bootc. Debian y GNOME están planeados.",
+      "line": "Sistemas Fedora y Debian listos para tu trabajo."
     },
     "pt-BR": {
-      "title": "Carino Custom Images — Fedora sob medida",
-      "desc": "Fedora sob medida: seis desktops COSMIC + Hyprland e dois appliances headless (telefonia Asterisk/FreePBX e intranet para LAN sem WAN). ISO ou imagem bootc.",
-      "line": "Sistemas Fedora feitos sob medida para o seu trabalho."
+      "title": "Carino Images — sistemas Fedora e Debian prontos para usar",
+      "desc": "Sistemas Fedora e Debian prontos para usar: desktops, appliances e servidores, cada um preparado para um tipo de trabalho, com GNOME ou Hyprland. ISO ou imagem bootc. Debian e GNOME estão planejados.",
+      "line": "Sistemas Fedora e Debian prontos para o seu trabalho."
     },
     "ja": {
-      "title": "Carino Custom Images — 用途特化型Fedora",
-      "desc": "用途特化型Fedora。COSMIC + Hyprlandのデスクトップ6種と、Asterisk/FreePBX電話・WANなしLAN用イントラネットの2種。ISOかbootc。",
-      "line": "用途別に作り込んだ Fedora システム。"
+      "title": "Carino Images — すぐ使える Fedora と Debian のシステム",
+      "desc": "すぐ使える Fedora と Debian のシステム。デスクトップ、アプライアンス、サーバーを 1 種類の仕事向けに設定済み。GNOME か Hyprland。ISO か bootc イメージ。Debian と GNOME は予定。",
+      "line": "仕事にすぐ使える Fedora と Debian のシステム。"
     },
     "ru": {
-      "title": "Carino Custom Images — Fedora под конкретные задачи",
-      "desc": "Fedora под задачи: шесть десктопов COSMIC + Hyprland и два серверных образа — телефония Asterisk/FreePBX и интранет для LAN без WAN. ISO или образ bootc.",
-      "line": "Сборки Fedora, созданные под вашу работу."
+      "title": "Carino Images — готовые системы на Fedora и Debian",
+      "desc": "Готовые системы на Fedora и Debian: рабочие столы, устройства и серверы, каждая настроена под один вид работы, с GNOME или Hyprland. ISO или образ bootc. Debian и GNOME в планах.",
+      "line": "Готовые системы на Fedora и Debian для вашей работы."
     }
   },
   "atrium.carino.systems": {
