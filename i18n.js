@@ -187,7 +187,6 @@ const I18N = {
         'as expected': 'como se espera',
         'Last certificate seen; now failing:': 'Último certificado visto; ahora falla:',
         'names the site, 14+ days left': 'nombra el sitio, quedan 14+ días',
-        'If your padlock shows a different issuer or fingerprint, your antivirus or network is inspecting HTTPS on this device.': 'Si tu candado muestra otro emisor u otra huella, tu antivirus o tu red está inspeccionando el HTTPS en este dispositivo.',
         // Tool descriptions — these translate the `desc` field of
         // assets/json/tools.json, which the README still documents as registry
         // data. Nothing on this hub renders them: the cards take their wording
@@ -340,8 +339,6 @@ const I18N = {
         "Up to {s} at Q4": "Hasta {s} en Q4",
         "Too little memory": "Memoria insuficiente",
         "Waiting…": "En espera…",
-        "Run them with Cerberus": "Úsalos con Cerberus",
-        "GPU: WebGPU matrix multiply, FP16 where the GPU has it. CPU: one worker per core, WebAssembly vectors. A browser cannot reach an NPU. AI models: llama.cpp models at Q4 that fit in the memory the browser reports.": "GPU: multiplicación de matrices con WebGPU, en FP16 si la GPU lo admite. CPU: un worker por núcleo, vectores WebAssembly. Un navegador no puede usar una NPU. Modelos de IA: modelos de llama.cpp en Q4 que caben en la memoria que informa el navegador.",
         "Export image": "Exportar imagen",
         "Copied": "Copiado",
         "Could not copy": "No se pudo copiar",
@@ -568,7 +565,6 @@ const I18N = {
         'as expected': 'conforme o esperado',
         'Last certificate seen; now failing:': 'Último certificado visto; agora falha:',
         'names the site, 14+ days left': 'nomeia o site, restam 14+ dias',
-        'If your padlock shows a different issuer or fingerprint, your antivirus or network is inspecting HTTPS on this device.': 'Se o seu cadeado mostra outro emissor ou outra impressão digital, seu antivírus ou sua rede está inspecionando o HTTPS neste dispositivo.',
         // Tool descriptions — these translate the `desc` field of
         // assets/json/tools.json, which the README still documents as registry
         // data. Nothing on this hub renders them: the cards take their wording
@@ -721,8 +717,6 @@ const I18N = {
         "Up to {s} at Q4": "Até {s} em Q4",
         "Too little memory": "Memória insuficiente",
         "Waiting…": "Aguardando…",
-        "Run them with Cerberus": "Use com o Cerberus",
-        "GPU: WebGPU matrix multiply, FP16 where the GPU has it. CPU: one worker per core, WebAssembly vectors. A browser cannot reach an NPU. AI models: llama.cpp models at Q4 that fit in the memory the browser reports.": "GPU: multiplicação de matrizes com WebGPU, em FP16 se a GPU suportar. CPU: um worker por núcleo, vetores WebAssembly. Um navegador não consegue usar uma NPU. Modelos de IA: modelos do llama.cpp em Q4 que cabem na memória informada pelo navegador.",
         "Export image": "Exportar imagem",
         "Copied": "Copiado",
         "Could not copy": "Não foi possível copiar",
@@ -949,7 +943,6 @@ const I18N = {
         'as expected': '想定どおり',
         'Last certificate seen; now failing:': '最後に確認した証明書。現在は失敗:',
         'names the site, 14+ days left': 'サイト名が一致、残り14日以上',
-        'If your padlock shows a different issuer or fingerprint, your antivirus or network is inspecting HTTPS on this device.': '鍵マークに別の発行者やフィンガープリントが表示される場合は、このPCのウイルス対策ソフトかネットワークがHTTPSを検査しています。',
         // Tool descriptions — these translate the `desc` field of
         // assets/json/tools.json, which the README still documents as registry
         // data. Nothing on this hub renders them: the cards take their wording
@@ -1102,8 +1095,6 @@ const I18N = {
         "Up to {s} at Q4": "Q4で{s}まで",
         "Too little memory": "メモリ不足",
         "Waiting…": "待機中…",
-        "Run them with Cerberus": "Cerberusで動かす",
-        "GPU: WebGPU matrix multiply, FP16 where the GPU has it. CPU: one worker per core, WebAssembly vectors. A browser cannot reach an NPU. AI models: llama.cpp models at Q4 that fit in the memory the browser reports.": "GPU：WebGPUによる行列積（対応していればFP16）。CPU：コアごとに1つのワーカー、WebAssemblyのベクトル演算。ブラウザからNPUは使えません。AIモデル：ブラウザが報告するメモリに収まるQ4のllama.cppモデル。",
         "Export image": "画像で書き出す",
         "Copied": "コピーしました",
         "Could not copy": "コピーできませんでした",
@@ -1330,7 +1321,6 @@ const I18N = {
         'as expected': 'как ожидается',
         'Last certificate seen; now failing:': 'Последний увиденный сертификат; сейчас ошибка:',
         'names the site, 14+ days left': 'сайт указан, осталось 14+ дней',
-        'If your padlock shows a different issuer or fingerprint, your antivirus or network is inspecting HTTPS on this device.': 'Если замок в браузере показывает другого издателя или отпечаток, ваш антивирус или сеть проверяет HTTPS на этом устройстве.',
         // Tool descriptions — these translate the `desc` field of
         // assets/json/tools.json, which the README still documents as registry
         // data. Nothing on this hub renders them: the cards take their wording
@@ -1483,8 +1473,6 @@ const I18N = {
         "Up to {s} at Q4": "До {s} в Q4",
         "Too little memory": "Мало памяти",
         "Waiting…": "Ожидание…",
-        "Run them with Cerberus": "Запустить в Cerberus",
-        "GPU: WebGPU matrix multiply, FP16 where the GPU has it. CPU: one worker per core, WebAssembly vectors. A browser cannot reach an NPU. AI models: llama.cpp models at Q4 that fit in the memory the browser reports.": "GPU: умножение матриц через WebGPU, в FP16, если GPU это умеет. CPU: по одному воркеру на ядро, векторы WebAssembly. Браузер не может обратиться к NPU. Модели ИИ: модели llama.cpp в Q4, которые помещаются в память, о которой сообщает браузер.",
         "Export image": "Сохранить картинкой",
         "Copied": "Скопировано",
         "Could not copy": "Не удалось скопировать",
