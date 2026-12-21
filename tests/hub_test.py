@@ -302,11 +302,18 @@ def products_sit_on_the_rings(b, base):
         core = pg.js("[...document.querySelectorAll('#coreCols .core-row strong')].map(e => e.firstChild.textContent.trim())")
         assert [c for c in core if c != 'Support'] == [c for c in chips if c in core and c != 'Support'], f'{size}: the products ring is {chips}'
         assert chips.count('Support') == 1 and any(c.startswith('All ') for c in chips), f'{size}: rings hold {chips}'
-        assert pg.js("!!document.querySelector('#rings .rings-out a[href=\"#quote\"]')"), f'{size}: no way to ask for a quote by the opening'
-        over = pg.js("""(() => { const r = [...document.querySelectorAll('#rings .rc, #rings .rl, #rings .rings-out, #rings .rings-core')].map(e => [e.textContent.trim(), e.getBoundingClientRect()]), o = [];
+        assert pg.js("!!document.querySelector('#core .rings-out a[href=\"#quote\"]')"), f'{size}: no way to ask for a quote beside the heading'
+        # a tool shows only while it is in the strip's window
+        over = pg.js("""(() => { const shown = (e) => getComputedStyle(e).visibility === 'visible' && !e.closest('.tools-strip');
+            const r = [...document.querySelectorAll('#rings .rc, #rings .rl, #rings .tools-strip, #rings .rings-out, #rings .rings-core')].filter((e) => e.matches('.tools-strip') || shown(e)).map(e => [e.textContent.trim().slice(0, 40), e.getBoundingClientRect()]), o = [];
             for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const a = r[i][1], c = r[j][1];
               if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) o.push(r[i][0] + ' / ' + r[j][0]); } return o; })()""")
         assert not over, f'{size}: overlapping on the rings: {over}'
+        # every industry lists its products below its name, without hovering
+        hidden = pg.js("[...document.querySelectorAll('#rings .ind-list .rc')].filter((e) => getComputedStyle(e).visibility !== 'visible' || !e.offsetWidth).length")
+        assert hidden == 0, f'{size}: {hidden} products are hidden'
+        tools = pg.js("[...document.querySelectorAll('#rings .tools-run .rc:not([aria-hidden])')].length")
+        assert tools == pg.js("ITEMS.filter((it) => it.ind === 'tools').length"), f'{size}: the tools strip has {tools} tools'
         pg.clean(); pg.close()
     pg = Page(b, base, size='phone').go('#products')
     assert pg.js("document.getElementById('rings').offsetWidth") == 0 and pg.js("document.getElementById('coreCols').offsetWidth") > 0, 'phones do not get the list'

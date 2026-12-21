@@ -302,34 +302,30 @@
     .usual-way .mode-tag { color: var(--err); border-color: rgba(239,68,68,.5); }
     .sl-why .sl-stage { position: relative; align-self: center; min-height: 0; aspect-ratio: 480 / 300; }
     .sl-why .mode-tag { top: -6px; left: 50%; translate: -50% -100%; }
-    /* The rings (from 901 px wide): your data, free tools, products by industry, Support, and the way out. */
-    .sl-core { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 20px 40px; align-items: center; align-content: center; padding: 20px 0; }
+    /* The levels (from 901 px wide): the activities, the products by industry, the tools, your data, and the way out. */
+    .sl-core { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; justify-items: center; align-content: center; padding: 20px 0; }
+    /* the heading on top, across the levels' width: the title on the left, its lede beside it */
+    .sl-core .core-side { width: min(100%, 1040px); display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 48px; align-items: center; }
+    .core-k { margin: 0; font-family: var(--mono); font-weight: 700; font-size: clamp(1.15rem, 2.1vw, 1.75rem); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+    .sl-core .core-side .sl-lede { margin: 0; }
     .core-list { display: none; }
-    .rings-key { list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
-    .rings-key li { display: grid; grid-template-columns: 20px 1fr; gap: 12px; align-items: start; }
-    .rings-key i { width: 17px; height: 17px; margin-top: 2px; border-radius: 50%; border: 2px dotted var(--accent); box-sizing: border-box; }
-    .rings-key li:nth-child(1) i { background: var(--accent); border-style: solid; }
-    .rings-key li:nth-child(2) i { border: 1.5px dotted var(--text-muted); }
-    .rings-key li:nth-child(3) i { border: 3.5px dotted var(--accent); }
-    .rings-key li:nth-child(4) i { border: 4px double #fde047; }
-    .rings-key li:nth-child(5) i { border-radius: 0; border: 0; border-top: 3px dotted var(--accent); height: 0; margin-top: 10px; }
-    .rings-key b { display: block; font-family: var(--display); font-weight: 800; font-size: 1rem; }
-    .rings-key span { color: var(--text-muted); font-size: var(--fs-sm); }
-    .rings { position: relative; justify-self: center; width: min(100%, calc(100svh - var(--nav-h) - 56px), 760px); aspect-ratio: 1; container-type: inline-size; }
+    /* The levels: drawn in a 940 × 660-unit box (data-geom), from the core products on top down to your data. */
+    .rings { position: relative; justify-self: center; width: min(100%, calc((100svh - var(--nav-h) - 140px) * 940 / 660), 1040px); aspect-ratio: 940 / 660; container-type: inline-size; }
     .rings svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
     .rings .band { fill: none; stroke: rgba(234,179,8,.07); }
+    .rings .solid { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; }
     .rings .lab { fill: var(--accent); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
     .rings .lab.dim { fill: var(--text-muted); }
-    .rings .lab.tip { font-size: 11px; letter-spacing: .14em; fill: #fde047; }
+    .rings .lab.tip { font-family: var(--display); font-size: 19px; font-weight: 900; letter-spacing: .06em; fill: #fde047; }
     .rings .lab.tip.dim { fill: var(--text-muted); }
+    .rings .lab.tip.white { fill: #e8e8e8; }
     .rl { position: absolute; translate: -50% -50%; font-family: var(--mono); font-size: clamp(9px, 1.45cqi, 12px); font-weight: 700; letter-spacing: .16em;
       text-transform: uppercase; color: var(--accent); white-space: nowrap; pointer-events: none; }
     .rc.svc { border-color: rgba(253,224,71,.55); }
-    .rings-core { position: absolute; left: 50%; top: 50%; width: 20%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-      background: radial-gradient(circle, rgba(234,179,8,.32), rgba(234,179,8,.08) 70%, transparent 71%); }
-    .rings-core b { font-family: var(--display); font-weight: 900; font-size: clamp(1rem, 3.2cqi, 1.45rem); letter-spacing: -0.02em; color: var(--accent); }
-    .rings-core span { margin-top: 3px; font-size: clamp(10px, 1.6cqi, 13px); color: var(--text-sec); line-height: 1.3; }
+    .rings-core { position: absolute; translate: -50% -50%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    /* your data: one word, in the mono face, inside its circle of dots (cdeck.js draws the dots and floats both) */
+    .rings-core b { max-width: 72%; line-height: 1.35; text-align: center; font-family: var(--mono); font-weight: 700; font-size: clamp(10px, 1.6cqi, 13px); letter-spacing: .22em; padding-left: .22em;
+      text-transform: uppercase; color: #fde047; text-shadow: 0 0 12px rgba(234,179,8,.55); }
     .rc { position: absolute; translate: -50% -50%; display: inline-flex; align-items: center; gap: .45em; padding: .4em .8em .4em .55em;
       border: 1px solid var(--border); border-radius: 999px; background: #0b0b0b; color: var(--text); text-decoration: none; font-weight: 600;
       font-size: clamp(11px, 1.95cqi, 15px); white-space: nowrap; transition: border-color .18s, background .18s; }
@@ -338,8 +334,27 @@
     .rc.soon { color: var(--text-muted); } .rc.soon i { background: var(--text-muted); }
     .rc.more { color: var(--accent); border-color: var(--accent-dim); }
     .rc.big { font-size: clamp(13px, 2.3cqi, 17px); border-color: var(--accent); padding: .5em .95em .5em .65em; }
-    .rings-out { position: absolute; left: 87%; top: 50%; translate: 0 -50%; width: max(170px, 22cqi); }
-    .rings-out b { display: block; font-family: var(--display); font-weight: 900; font-size: clamp(1rem, 2.6cqi, 1.25rem); line-height: 1.1; }
+    /* Products: an industry to a section on the line, its products listed below its name; the section lights up on hover or focus. */
+    .ind { position: absolute; translate: -50% -50%; z-index: 2; }
+    .ind .rl { position: static; translate: none; pointer-events: auto; cursor: default; display: inline-flex; align-items: center; padding: .62em 1.1em;
+      border: 1px solid var(--accent-dim); border-radius: 999px; background: #0b0b0b; font: inherit; font-family: var(--mono); font-weight: 700;
+      font-size: clamp(10px, 1.5cqi, 13px); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); transition: border-color .18s, background .18s, color .18s; }
+    .ind:hover .rl, .ind:focus-within .rl { border-color: var(--accent); background: #1a1708; color: #fde047; outline: none; }
+    .ind-list { position: absolute; left: 50%; top: calc(100% + 8px); translate: -50% 0; display: flex; flex-direction: column; align-items: stretch; gap: 5px;
+      padding: 7px; border: 1px dashed rgba(234,179,8,.22); border-radius: 14px; background: rgba(11,11,11,.85); transition: border-color .18s, background .18s; }
+    .ind:hover .ind-list, .ind:focus-within .ind-list { border-color: var(--accent); border-style: solid; background: #120f05; }
+    .ind-list .rc { position: static; translate: none; font-size: clamp(10px, 1.75cqi, 14px); }
+    /* Tools: every one of them, in a new order on each visit, moving left to right along their line. */
+    .tools-strip { position: absolute; translate: 0 -50%; overflow: hidden; padding: 4px 0;
+      -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+    .tools-run { display: flex; gap: 14px; width: max-content; animation: tools-run var(--run, 90s) linear infinite; }
+    .tools-strip:hover .tools-run, .tools-strip:focus-within .tools-run { animation-play-state: paused; }
+    .tools-run .rc { position: static; translate: none; }
+    @keyframes tools-run { from { transform: translateX(-50%); } to { transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .tools-run { animation: none; } }
+    /* the way out, beside the heading: what the open side of the levels means */
+    .rings-out { justify-self: end; text-align: right; max-width: 30ch; }
+    .rings-out b { display: block; font-family: var(--display); font-weight: 900; font-size: clamp(1rem, 1.6vw, 1.3rem); line-height: 1.15; }
     .rings-out em { font-style: normal; color: var(--accent); }
     .rings-out > span { display: block; margin-top: 4px; font-size: var(--fs-sm); color: var(--text-muted); }
     .rings-out a { display: inline-block; margin-top: 8px; color: var(--accent); font-weight: 700; font-size: var(--fs-sm); text-decoration: none; }
@@ -388,7 +403,9 @@
       .pr-t { padding: 8px 8px 11px; } .pr-t span { display: none; } .pr-t strong { font-size: .9rem; }
       .core-cols { grid-template-columns: minmax(0, 1fr); }
       .sl-core { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
-      .rings, .rings-key, .core-side .sl-lede { display: none; }
+      .sl-core .core-side { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+      .rings-out { justify-self: start; text-align: left; }
+      .rings, .core-side .sl-lede { display: none; }
       .core-list { display: flex; }
       .core-leave { grid-template-columns: 80px minmax(0, 1fr); }
       .core-leave .sl-stage { height: 76px; }
@@ -718,24 +735,15 @@
   </section>
   <section class="slide sl-core wrap" id="core" data-dots="products" aria-labelledby="coreTitle">
     <div class="core-side">
-      <p class="t-label sl-k" data-i18n>What we make</p>
-      <h2 id="coreTitle" data-i18n>Products</h2>
-      <p class="sl-lede" data-i18n>Everything we make is built around your data, and nothing closes the way out.</p>
-      <ul class="rings-key">
-        <li><i></i><div><b data-i18n>Your data</b><span data-i18n>Your files, your network, your code.</span></div></li>
-        <li><i></i><div><b data-i18n>Tools</b><span data-i18n>For anyone, in the browser.</span></div></li>
-        <li><i></i><div><b data-i18n>Specialized products</b><span data-i18n>By industry, side by side. Installed and supported.</span></div></li>
-        <li><i></i><div><b data-i18n>Services</b><span data-i18n>Consulting, support, the shop, and where to donate.</span></div></li>
-        <li><i></i><div><b data-i18n>The opening</b><span><span data-i18n>Free to leave,</span> <span data-i18n>and keep what works.</span></span></div></li>
-      </ul>
-    </div>
-    <!-- The rings: drawn in a 760-unit square, the C's own ring (open from
-         -38° to 38°) at three radii. The page places the chips; the deck's
-         dots draw the rings and the way out (cdeck.js reads data-geom). -->
-    <div class="rings" id="rings" data-geom='{"c":380,"r":[150,262,350],"a":[38,322]}' role="group" aria-label="Products">
-      <svg viewBox="0 0 760 760" aria-hidden="true" id="ringsArt"></svg>
-      <div class="rings-core"><b data-i18n>Your data</b><span data-i18n>files · network · code</span></div>
+      <h2 id="coreTitle" class="sl-k core-k" data-i18n>What we do</h2>
       <div class="rings-out"><b><span data-i18n>Free to leave,</span> <em data-i18n>and keep what works.</em></b><span data-i18n>Open code, plain files.</span><a href="#quote"><span data-i18n>Work with Carino</span> →</a></div>
+    </div>
+    <!-- The levels: four lines in a 940 × 660-unit box, named on the left, open on the right, the activities on
+         top and your data at the bottom. The page places the chips; the deck's dots draw the
+         lines, your data and the dots going up, down and out (cdeck.js reads data-geom). -->
+    <div class="rings" id="rings" data-geom='{"w":940,"h":660,"x":[180,830],"y":[62,168,462,596],"data":[60]}' role="group" aria-label="Products">
+      <svg viewBox="0 0 940 660" aria-hidden="true" id="ringsArt"></svg>
+      <div class="rings-core"><b data-i18n>Your data</b></div>
     </div>
     <div class="core-list">
     <div class="core-cols" id="coreCols"></div>
@@ -1173,85 +1181,59 @@ function drawCore() {
       `<em class="${it.soon ? 'soon' : ''}">${esc(it.soon ? T('Coming soon') : T(RUNS[it.runs[0]]))}</em></a>`).join('') + '</div>').join('');
 }
 
-/* The rings: chips placed round the C's three radii, in 760-unit space.
-   Inner, the general tools (a few by name, and the way to all of them);
-   middle, the specialized products, an industry to a section, each section
-   as wide as it needs (none ranked); outer, the services. Each ring is
-   named at its tip, by the opening. Labels in the SVG. */
-const RING_TOOLS = ['files', 'password', 'vitae', 'ping', 'kanban'];
+/* The levels: four lines in a 940 × 660-unit box (data-geom), named on the left, open on the right.
+   Top, the activities (consulting, support, the shop, donations); then the
+   products, an industry to a section, its products listed below its name (none
+   ranked; the section lights up on hover or focus); then every tool, in a new order on each visit,
+   moving left to right; and at the bottom your data, which everything stands
+   on. Each line is named at its left end. */
 function drawRings() {
-  const box = $('rings'), G = JSON.parse(box.dataset.geom), [R1, R2, R3] = G.r, [A0, A1] = G.a;
-  const P = (r, deg) => [G.c + r * Math.cos(deg * Math.PI / 180), G.c - r * Math.sin(deg * Math.PI / 180)];
-  const pct = (v) => (v / (2 * G.c) * 100).toFixed(2) + '%';
-  const chip = (deg, r, { href, mark = '', label, cls = '', soon = false, sec = '', pref = '' }) => {
-    const [x, y] = P(r, deg);
-    return `<a class="rc ${cls}${soon ? ' soon' : ''}" href="${esc(href)}"${newTab(href)} style="left:${pct(x)};top:${pct(y)}"${sec ? ` data-sec="${sec}"` : ''}${pref !== '' ? ` data-pref="${pref}"` : ''}` +
-      `${soon ? ` title="${esc(T('Coming soon'))}"` : ''}>${mark ? `<i style="--g:url(${esc(mark)})" aria-hidden="true"></i>` : ''}${esc(label)}</a>`;
-  };
+  const box = $('rings'), G = JSON.parse(box.dataset.geom), [X0, X1] = G.x, [Y0, Y1, Y2, Y3] = G.y;
+  const px = (x) => (x / G.w * 100).toFixed(2) + '%', py = (y) => (y / G.h * 100).toFixed(2) + '%';
+  const chip = ({ href, mark = '', label, cls = '', soon = false }) =>
+    `<a class="rc ${cls}${soon ? ' soon' : ''}" href="${esc(href)}"${newTab(href)}` +
+    `${soon ? ` title="${esc(T('Coming soon'))}"` : ''}>${mark ? `<i style="--g:url(${esc(mark)})" aria-hidden="true"></i>` : ''}${esc(label)}</a>`;
   const ofItem = (it, extra = {}) => ({ href: it.tool.url, mark: glyphOf(it), label: it.plain, soon: !!it.soon, ...extra });
-  const arcD = (r, a0, a1) => { const [x0, y0] = P(r, a0), [x1, y1] = P(r, a1); return `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 0 ${x1} ${y1}`; };
-  const lab = (text, r, deg, cls = '', anchor = 'middle', dx = 0) => { const [x, y] = P(r, deg);
-    return `<text class="lab ${cls}" x="${x + dx}" y="${y}" text-anchor="${anchor}" dominant-baseline="middle">${esc(text)}</text>`; };
-  // the specialized products: each industry's section as wide as its products need
+  const lab = (text, y, cls = '') => `<text class="lab ${cls}" x="${X0 - 22}" y="${y}" text-anchor="end" dominant-baseline="middle">${esc(text)}</text>`;
+  let html = '';
+  // the activities, all the same size
+  SERVICES.forEach(([name, href, mark]) => { html += chip({ href, mark, label: T(name), cls: 'svc' }).replace('<a class="rc', '<a data-row="0" class="rc'); });
+  // the products: each industry's section, evenly along the line, its products under its name
   const inds = INDS().map(([id, label]) => [label, ITEMS.filter((it) => it.ind === id && it.ref !== 'Carino Support')]).filter(([, l]) => l.length);
-  const units = inds.reduce((n, [, l]) => n + Math.max(2, l.length), 0), dividers = [];
-  let html = '', art = `<path class="band" stroke-width="70" d="${arcD(R2, A0, A1)}"/>`, a0 = A0;
   inds.forEach(([label, list], i) => {
-    const span = (A1 - A0) * Math.max(2, list.length) / units;
-    if (i) dividers.push(a0);
-    html += `<span class="rl" data-sec="${a0},${span}">${esc(T(label))}</span>`;   // the industry's name, spread with its chips
-    list.forEach((it, j) => { html += chip(a0 + span * (j + 0.5) / list.length, R2, { ...ofItem(it), sec: `${a0},${span}` }); });
-    a0 += span;
+    const x = X0 + (X1 - X0) * (i + 0.5) / inds.length;
+    html += `<div class="ind" style="left:${px(x)};top:${py(Y1)}"><button type="button" class="rl">${esc(T(label))}</button>` +
+      `<div class="ind-list">${list.map((it) => chip(ofItem(it))).join('')}</div></div>`;
   });
-  // the general tools, and the way to all of them
-  const tools = ITEMS.filter((it) => it.ind === 'tools'), picks = RING_TOOLS.map((sl) => tools.find((it) => SLUGS.get(it.ref) === sl)).filter(Boolean);
-  picks.forEach((it, j) => { html += chip(62 + (298 - 62) * j / picks.length, R1, ofItem(it, { label: it.tool.name.replace(/^Carino /, '') })); });
-  html += chip(298, R1, { href: '#tools', label: `${T('All')} ${tools.length} →`, cls: 'more' });
-  // the services
-  // on the top and bottom of the ring, where it runs flat, clear of the products on the sides
-  SERVICES.forEach(([name, href, mark], j) => { const at = [68, 112, 248, 292][j]; html += chip(at, R3, { href, mark, label: T(name), cls: j ? 'svc' : 'svc big', pref: at }); });
-  // each ring named at its tip, by the opening
-  art += lab(T('Services'), R3, 33, 'tip', 'start', 8) + lab(T('Specialized products'), R2, 31, 'tip', 'start', 8) + lab(T('Tools'), R1, 28, 'tip dim', 'start', 8);
-  art += `<path d="M${G.c + 272} ${G.c - 8} l12 8 l-12 8" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // the tools: all of them, shuffled, twice over so the run loops without a seam; the way to the list at the end
+  const tools = ITEMS.filter((it) => it.ind === 'tools').map((it) => [Math.random(), it]).sort((p, q) => p[0] - q[0]).map(([, it]) => it);
+  const run = tools.map((it) => chip(ofItem(it, { label: it.tool.name.replace(/^Carino /, '') }))).join('');
+  const allW = 118;
+  html += `<div class="tools-strip" style="left:${px(X0)};top:${py(Y2)};width:${px(X1 - X0 - allW - 10)}"><div class="tools-run" style="--run:${tools.length * 3}s">` +
+    run + run.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ') + '</div></div>';
+  html += chip({ href: '#tools', label: `${T('All')} ${tools.length} →`, cls: 'more' }).replace('<a class="rc', `<a style="left:${px(X1 - allW / 2)};top:${py(Y2)}" class="rc`);
+  // the lines are the deck's dots, but for the activities' solid one
+  let art = `<line class="band" stroke-width="44" x1="${X0}" y1="${Y1}" x2="${X1}" y2="${Y1}"/><line class="solid" x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}"/>`;
+  art += lab(T('Activities'), Y0, 'tip') + lab(T('Products'), Y1, 'tip') + lab(T('Tools'), Y2, 'tip white');
+  art += `<path d="M${X1 + 84} ${G.h * 0.53 - 8} l12 8 l-12 8" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
   $('ringsArt').innerHTML = art;
-  box.dataset.dividers = JSON.stringify(dividers);
-  for (const old of box.querySelectorAll('.rc, .rl')) old.remove();
+  for (const old of box.querySelectorAll('.rc, .ind, .tools-strip')) old.remove();
   box.insertAdjacentHTML('beforeend', html);
+  const core = box.querySelector('.rings-core'), R = G.data[0];
+  Object.assign(core.style, { left: px((X0 + X1) / 2), top: py(Y3), width: px(2 * R), height: py(2 * R) });
+  box.dataset.dividers = '[]';
   box.setAttribute('aria-label', T('Products'));
-  spreadRing(box, G, P, pct);
+  placeLevels(box, G, px, py);
+  if (!box.dataset.watched && window.ResizeObserver) { box.dataset.watched = '1'; new ResizeObserver(() => placeLevels(box, G, px, py)).observe(box); }
 }
-/* Within each industry's section, space the chips by the room each takes
-   along the ring (a chip's width where the ring runs across, its height
-   where it runs down), so long names never touch. */
-function spreadRing(box, G, P, pct) {
-  const k = box.offsetWidth / (2 * G.c); if (!k) return;
-  const secs = new Map();
-  for (const c of box.querySelectorAll('.rc[data-sec]')) { const key = c.dataset.sec; if (!secs.has(key)) secs.set(key, []); secs.get(key).push(c); }
-  // each section's name goes in the middle of its chips, just outside the ring
-  for (const l of box.querySelectorAll('.rl[data-sec]')) { const list = secs.get(l.dataset.sec) || []; list.splice(Math.floor(list.length / 2), 0, l); secs.set(l.dataset.sec, list); }
-  for (const [key, chips] of secs) {
-    const [a0, span] = key.split(',').map(Number), r = G.r[1];
-    let angles = chips.map((_, j) => a0 + span * (j + 0.5) / chips.length);
-    for (let pass = 0; pass < 3; pass++) {
-      // a label sits outside the ring, clear of the chips where the ring runs across; it needs room
-      // only where the ring runs down the sides, and the chips reach out past it
-      const room = chips.map((c, j) => { const a = angles[j] * Math.PI / 180;
-        if (c.classList.contains('rl')) return (c.offsetHeight + 10) * Math.abs(Math.cos(a)) / k + 4;
-        return (c.offsetWidth * Math.abs(Math.sin(a)) + c.offsetHeight * Math.abs(Math.cos(a))) / k + 14; });
-      const total = room.reduce((x, y) => x + y, 0), free = Math.max(0, span * Math.PI / 180 * r - total) / chips.length;
-      let at = a0 * Math.PI / 180 * r;
-      angles = room.map((w) => { const mid = at + (free + w) / 2; at += free + w; return mid / r * 180 / Math.PI; });
-    }
-    chips.forEach((c, j) => { const [x, y] = P(c.classList.contains('rl') ? r + 50 : r, angles[j]); c.style.left = pct(x); c.style.top = pct(y); c.dataset.at = angles[j]; });
-  }
-  // the services keep 24° from any industry's name
-  const names = [...box.querySelectorAll('.rl')].map((l) => +l.dataset.at);
-  for (const c of box.querySelectorAll('.rc[data-pref]')) {
-    let a = +c.dataset.pref;
-    for (const n of names) if (Math.abs(a - n) < 24) a = n + (a >= n ? 24 : -24);
-    a = Math.min(G.a[1] - 8, Math.max(G.a[0] + 8, a));
-    const [x, y] = P(G.r[2], a); c.style.left = pct(x); c.style.top = pct(y);
-  }
+/* The activities spread along their line by their measured widths, ends at the line's ends. */
+function placeLevels(box, G, px, py) {
+  const k = box.offsetWidth / G.w; if (!k) return;
+  const [X0, X1] = G.x, chips = [...box.querySelectorAll('.rc[data-row="0"]')];
+  if (!chips.length) return;
+  const w = chips.map((c) => c.offsetWidth / k), free = (X1 - X0) - w.reduce((x, y) => x + y, 0), gap = Math.max(12, free / (chips.length - 1));
+  let x = X0;
+  chips.forEach((c, i) => { c.style.left = px(x + w[i] / 2); c.style.top = py(G.y[0]); x += w[i] + gap; });
 }
 
 /* ── Why Carino: four principles on one slide, each played as a short story:
