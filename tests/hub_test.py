@@ -313,7 +313,8 @@ def products_sit_on_the_rings(b, base):
         hidden = pg.js("[...document.querySelectorAll('#rings .ind-list .rc')].filter((e) => getComputedStyle(e).visibility !== 'visible' || !e.offsetWidth).length")
         assert hidden == 0, f'{size}: {hidden} products are hidden'
         tools = pg.js("[...document.querySelectorAll('#rings .tools-run .rc:not([aria-hidden])')].length")
-        assert tools == pg.js("ITEMS.filter((it) => it.ind === 'tools').length"), f'{size}: the tools strip has {tools} tools'
+        every = int(re.search(r'\d+', next(c for c in chips if c.startswith('All '))).group())
+        assert tools == every, f'{size}: the tools strip has {tools} tools, not the {every} of "All {every}"'
         pg.clean(); pg.close()
     pg = Page(b, base, size='phone').go('#products')
     assert pg.js("document.getElementById('rings').offsetWidth") == 0 and pg.js("document.getElementById('coreCols').offsetWidth") > 0, 'phones do not get the list'
