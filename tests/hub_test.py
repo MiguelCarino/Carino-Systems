@@ -31,7 +31,10 @@ ROOT = Path(__file__).resolve().parent.parent
 LOCALES = ['es', 'pt-BR', 'ja', 'ru']
 SIZES = {'desktop': (1920, 1080), 'laptop': (1280, 800), 'tablet': (820, 1180), 'phone': (390, 844)}
 TOOLS = json.loads((ROOT / 'assets/json/tools.json').read_text(encoding='utf-8'))['tools']
-TABS = ['all', 'infrastructure', 'health', 'multimedia', 'business', 'tools']
+TABS = ['all', 'infrastructure', 'health', 'tools']
+# The deck's slides below the hero, in order, and the principles that can be held.
+SLIDES = ['home', 'why', 'files', 'intranet', 'source', 'ai', 'core', 'leave', 'explore']
+HELD = {'files': ('0', '3'), 'intranet': ('1', '6'), 'source': ('anyone', 'one vendor'), 'ai': ('none', 'all of them')}
 # The rows Sys. Status must have, by id.
 STATUS_ROWS = ['lastCheck', 'ipv4', 'ipv6', 'pingVal', 'jitterVal', 'sysSpeed', 'loadPing', 'sysCPU', 'sysGPU', 'sysScreen',
                'sysRefresh', 'sysColour', 'sysVideo', 'sysScreens', 'sysInputs', 'sysDevices', 'topsGPU', 'topsCPU', 'topsMem',
@@ -148,6 +151,9 @@ def search_finds_by_task(b, base):
 @test
 def old_and_new_addresses_land(b, base):
     pg = Page(b, base)
+    pg.go('#products')
+    assert abs(pg.js("document.getElementById('core').getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h'))")) < 4, \
+        '#products does not land on the Products slide'
     for addr, want_tab, want_hit in (('#products', 'all', None), ('#products/health', 'health', None), ('#tools', 'tools', None),
                                      ('#services', 'tools', None), ('#network', 'tools', None), ('#media', 'tools', None),
                                      ('#t/vitae', 'tools', 'vitae'), ('#t/topo', 'infrastructure', 'topo'), ('#t/clinic', 'health', 'clinic'),
@@ -215,6 +221,54 @@ def the_c_animates(b, base):
         lit = pg.js("(() => { const c = document.getElementById('cdots'), x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;"
                     " let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i]) n++; return n; })()")
         assert lit > 500, f'the {s} animation draws {lit} pixels'
+    pg.clean(); pg.close()
+
+
+def at(pg, sid):
+    """Go to a slide, as the pager does, and let the dots catch up."""
+    pg.js(f"document.getElementById('{sid}').scrollIntoView({{ behavior: 'instant' }})")
+    pg.p.wait_for_timeout(500)
+
+
+def lit(pg, canvas):
+    return pg.js(f"(() => {{ const c = document.getElementById('{canvas}'), x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;"
+                 " let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i]) n++; return n; })()")
+
+
+@test
+def the_deck_has_every_slide(b, base):
+    for size in ('laptop', 'phone'):
+        pg = Page(b, base, size=size, motion=True).go('#why')
+        ids = pg.js("[...document.querySelectorAll('.slide[data-dots]')].map(s => s.id)")
+        assert ids == SLIDES, f'{size}: slides {ids}'
+        assert pg.js("document.querySelectorAll('#coreCols .core-row').length") == 9, f'{size}: not 9 core products'
+        assert pg.js("[...document.querySelectorAll('#coreCols em.soon')].length") == 2, f'{size}: not 2 coming soon'
+        for sid in SLIDES:
+            at(pg, sid)
+            assert pg.js("document.querySelector('#pager [aria-current=true]')?.dataset.s") == sid, f'{size}: the pager is not on {sid}'
+            on = pg.js("document.getElementById('deckDots').classList.contains('on')")
+            assert on == (sid not in ('home', 'explore')), f'{size}: the dots are {"on" if on else "off"} on {sid}'
+        at(pg, 'intranet'); pg.p.wait_for_timeout(1200)
+        assert lit(pg, 'deckDots') > 800, 'the dots draw nothing on the Intranet slide'
+        pg.clean(); pg.close()
+
+
+@test
+def holding_shows_the_usual_way(b, base):
+    pg = Page(b, base, motion=True).go('#why')                  # an address with a # skips the intro
+    for sid, (ours, usual) in HELD.items():
+        at(pg, sid)
+        num = f"[...document.querySelectorAll('#{sid} .sl-num b')].find(e => e.offsetParent)?.textContent"
+        assert pg.js(num) == ours and not pg.js("document.documentElement.classList.contains('holding')"), f'{sid}: starts wrong'
+        box = pg.p.locator(f'#{sid} .sl-hold').bounding_box()
+        pg.p.mouse.move(box['x'] + 20, box['y'] + 10); pg.p.mouse.down(); pg.p.wait_for_timeout(200)
+        assert pg.js("document.documentElement.classList.contains('holding')") and pg.js(num) == usual, f'{sid}: holding shows {pg.js(num)}'
+        pg.p.mouse.up(); pg.p.wait_for_timeout(200)
+        assert pg.js(num) == ours, f'{sid}: letting go leaves {pg.js(num)}'
+    pg.p.locator('#ai .sl-hold').focus(); pg.p.keyboard.down('Enter')
+    assert pg.js("document.documentElement.classList.contains('holding')"), 'Enter does not hold'
+    pg.p.keyboard.up('Enter')
+    assert not pg.js("document.documentElement.classList.contains('holding')"), 'releasing Enter does not let go'
     pg.clean(); pg.close()
 
 
@@ -286,7 +340,9 @@ def every_string_is_translated(b, base):
     src = (ROOT / 'index.html').read_text(encoding='utf-8')
     keys |= set(re.findall(r"\bT\('((?:[^'\\]|\\.)+)'\)", src))
     keys |= set(re.findall(r"\[\s*'[a-z-]+'\s*,\s*'([^']+)'\s*\]", src.split('const TABS = ')[1].split(';')[0]))
-    keys |= set(re.findall(r"line: '((?:[^'\\]|\\.)+)'", src))
+    keys |= set(re.findall(r"(?:line|tech): '((?:[^'\\]|\\.)+)'", src))
+    deck = (ROOT / 'assets/js/cdeck.js').read_text(encoding='utf-8')
+    keys |= set(re.findall(r"\bt\('((?:[^'\\]|\\.)+)'\)", deck))
     cn = (ROOT / 'assets/js/clock-network.js').read_text(encoding='utf-8')
     keys |= set(re.findall(r"\btt\('((?:[^'\\]|\\.)+)'\)", cn)) | set(re.findall(r'\btt\("((?:[^"\\]|\\.)+)"\)', cn))
     keys = {k.replace("\\'", "'") for k in keys if re.search('[A-Za-z]', k)}

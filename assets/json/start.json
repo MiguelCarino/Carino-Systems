@@ -208,6 +208,12 @@
       "blurb": "Servers, networks and the workshop. These ones assume you know the words.",
       "tools": [
         {
+          "ref": "Carino Support",
+          "plain": "Someone to call when IT breaks.",
+          "line": "Remote and on-site IT support, monitoring and backups, under a yearly plan.",
+          "runs": "desktop"
+        },
+        {
           "ref": "Ping",
           "plain": "Is it slow, or is it just me?",
           "line": "Measure the round trip to a site, and see whether the delay is the network or the server."
