@@ -1,5 +1,6 @@
 // @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPL-3.0-or-later
-/* The golden C, in dots: six ways to animate the mark, drawn on one canvas.
+/* The golden C, in dots: ten ways to animate the mark, drawn on one canvas,
+   four of them themed for an industry (health, imaging, eye care, network).
 
    CDots.mount(canvas, { style }) draws one; .set(style) switches. Every style
    draws the same C (the mark's ring, open on the right, from 38° to 322°) in
@@ -145,6 +146,81 @@
           dot(cx, s.ox + (p.r + wob) * Math.cos(a) * s.u, s.oy - (p.r + wob) * Math.sin(a) * s.u, (0.8 + 1.8 * p.z) * s.px, mix(GOLD, HOT, p.z * 0.6), edge * (0.3 + 0.7 * p.z));
         });
       }
+    },
+    /* The industries' Cs: one each for health, imaging, eye care and the network. */
+    // 7 — Health: a heart monitor's trace, drawn along the C as the sweep passes and fading behind it.
+    heartbeat: {
+      label: 'Heartbeat', industry: 'health',
+      init: function () { return { P: ringPoints(3, 0.12) }; },
+      draw: function (cx, s, t, S) {
+        var g = function (p, c, w, h) { return h * Math.exp(-Math.pow((p - c) / w, 2)); };
+        var ecg = function (p) { return g(p, 0.15, 0.035, 0.12) + g(p, 0.31, 0.012, -0.2) + g(p, 0.34, 0.012, 1) + g(p, 0.37, 0.012, -0.38) + g(p, 0.6, 0.05, 0.28); };
+        S.P.forEach(function (p) { dot(cx, s.ox + p.r * Math.cos(p.a) * s.u, s.oy - p.r * Math.sin(p.a) * s.u, 1.1 * s.px, GOLD, 0.16); });
+        var head = ((t % 2800) / 2800) * 1.25 - 0.1, mid = (R_IN + R_OUT) / 2, n = 320;
+        for (var i = 0; i <= n; i++) {
+          var f = i / n, behind = head - f;
+          if (behind < 0) continue;
+          var glow = Math.exp(-behind * 4.5), a = A0 + (A1 - A0) * f, r = mid + 0.24 * ecg((f * 3.2) % 1);
+          dot(cx, s.ox + r * Math.cos(a) * s.u, s.oy - r * Math.sin(a) * s.u, (1.2 + 1.6 * glow) * s.px, mix(GOLD, HOT, glow), 0.15 + 0.85 * glow);
+        }
+      }
+    },
+    // 8 — Imaging: a scan line sweeps the C, the dots it has passed lit like a slice.
+    scan: {
+      label: 'Scan', industry: 'imaging',
+      init: function () {
+        var P = [], g = 0.07;
+        for (var x = -R_OUT; x <= R_OUT; x += g) for (var y = -R_OUT; y <= R_OUT; y += g) if (inC(x, y)) P.push([x, y, Math.random()]);
+        return { P: P };
+      },
+      draw: function (cx, s, t, S) {
+        var span = 2 * R_OUT + 0.6, yl = -R_OUT - 0.3 + span * ((t % 3400) / 3400);
+        S.P.forEach(function (p) {
+          var d = yl - p[1], lit = d >= 0 ? Math.max(0.22 + 0.2 * p[2], Math.exp(-d * 3.5)) : 0.18;
+          dot(cx, s.ox + p[0] * s.u, s.oy + p[1] * s.u, (0.7 + 2 * lit) * s.px, mix(GOLD, HOT, Math.exp(-Math.abs(d) * 12)), lit);
+        });
+        for (var x = -R_OUT - 0.1; x <= R_OUT + 0.1; x += 0.035) dot(cx, s.ox + x * s.u, s.oy + yl * s.u, 1 * s.px, HOT, 0.55);
+      }
+    },
+    // 9 — Eye care: the C as an iris, its fibres running out from a pupil that widens and narrows.
+    iris: {
+      label: 'Iris', industry: 'eye care',
+      init: function () {
+        var P = [], k = 0;
+        for (var a = A0; a <= A1; a += 0.05, k++) for (var j = 0; j < 9; j++) P.push({ a: a + rnd(-0.012, 0.012), q: j / 8, h: (k * 7919 % 13) / 13 });
+        return { P: P };
+      },
+      draw: function (cx, s, t, S) {
+        var dil = 0.5 + 0.5 * Math.sin(t / 1700), ri = R_IN * (0.62 + 0.38 * dil);
+        S.P.forEach(function (p) {
+          var r = ri + p.q * (R_OUT - ri), ring = Math.exp(-Math.pow((p.q - 0.35) / 0.12, 2));
+          dot(cx, s.ox + r * Math.cos(p.a) * s.u, s.oy - r * Math.sin(p.a) * s.u, (0.9 + 1.2 * ring + 0.5 * p.h) * s.px, mix(GOLD, HOT, ring), 0.3 + 0.45 * p.h + 0.25 * ring);
+        });
+        for (var i = 0; i < 7; i++) dot(cx, s.ox + (-0.3 + 0.03 * Math.cos(i)) * s.u, s.oy + (-0.32 + 0.03 * Math.sin(i)) * s.u, 2 * s.px, HOT, 0.75);   // the glint
+      }
+    },
+    // 10 — Infrastructure: a network along the C, its nodes linked and packets moving between them.
+    network: {
+      label: 'Network', industry: 'infrastructure',
+      init: function () {
+        var N = [], L = [], mid = (R_IN + R_OUT) / 2;
+        for (var i = 0; i < 14; i++) { var a = A0 + (A1 - A0) * i / 13, r = mid + (i % 2 ? 0.15 : -0.15); N.push([r * Math.cos(a), -r * Math.sin(a)]); }
+        for (i = 0; i < 14; i++) { if (i + 1 < 14) L.push([i, i + 1, Math.random()]); if (i + 2 < 14) L.push([i, i + 2, Math.random()]); }
+        return { N: N, L: L };
+      },
+      draw: function (cx, s, t, S) {
+        S.L.forEach(function (l) {
+          var A = S.N[l[0]], B = S.N[l[1]], len = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.max(3, Math.round(len / 0.045));
+          for (var i = 1; i < n; i++) dot(cx, s.ox + (A[0] + (B[0] - A[0]) * i / n) * s.u, s.oy + (A[1] + (B[1] - A[1]) * i / n) * s.u, 0.9 * s.px, GOLD, 0.3);
+          var k = (t / 1300 + l[2]) % 1;
+          dot(cx, s.ox + (A[0] + (B[0] - A[0]) * k) * s.u, s.oy + (A[1] + (B[1] - A[1]) * k) * s.u, 2.4 * s.px, HOT, 0.95);
+        });
+        S.N.forEach(function (p, i) {
+          var b = 0.5 + 0.5 * Math.sin(t / 500 + i);
+          for (var j = 0; j < 10; j++) dot(cx, s.ox + (p[0] + 0.05 * Math.cos(j / 10 * TAU)) * s.u, s.oy + (p[1] + 0.05 * Math.sin(j / 10 * TAU)) * s.u, 1.3 * s.px, GOLD, 0.6 + 0.4 * b);
+          dot(cx, s.ox + p[0] * s.u, s.oy + p[1] * s.u, (2 + 1.2 * b) * s.px, HOT, 0.9);
+        });
+      }
     }
   };
 
@@ -177,6 +253,6 @@
       get style() { return style; }
     };
   }
-  window.CDots = { mount: mount, styles: Object.keys(STYLES).map(function (k) { return { id: k, label: STYLES[k].label }; }) };
+  window.CDots = { mount: mount, styles: Object.keys(STYLES).map(function (k) { return { id: k, label: STYLES[k].label, industry: STYLES[k].industry || '' }; }) };
 })();
 // @license-end

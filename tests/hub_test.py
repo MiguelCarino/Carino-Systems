@@ -182,6 +182,34 @@ def talk_to_us_opens_the_pane(b, base):
 
 
 @test
+def mail_writes_from_a_template(b, base):
+    from urllib.parse import unquote
+    pg = Page(b, base, perms=('clipboard-read', 'clipboard-write')).go('#quote/retina')
+    val = lambda i: pg.js(f"document.getElementById('{i}').value")
+    href = lambda: unquote(pg.js("document.getElementById('mailSend').getAttribute('href')"))
+    assert pg.js("!document.getElementById('zoom').hidden"), '#quote/retina does not open the pane'
+    assert pg.js("document.querySelector('input[name=mailKind]:checked').value") == 'quote', '#quote does not pick the quote'
+    assert val('mailSubj') == 'Quote request: Retina (Carino Retina)', f'subject: {val("mailSubj")}'
+    assert href().startswith('mailto:info@carino.systems?subject=Quote request: Retina') and 'Organisation:' in href(), f'link: {href()[:80]}'
+    pg.p.fill('#mailName', 'Ana')
+    assert val('mailBody').endswith('Thank you,\nAna') and href().endswith('Ana'), 'the name is not signed'
+    pg.p.click('text=A question about a product')
+    assert val('mailSubj') == 'Question about Retina (Carino Retina)', f'subject after the kind: {val("mailSubj")}'
+    pg.p.fill('#mailBody', 'My own words')
+    pg.p.select_option('#mailProd', label='DICOM (Carino DICOM)')
+    assert val('mailBody') == 'My own words' and 'My own words' in href(), 'changing the product overwrote an edited message'
+    pg.p.click('text=Something else')
+    assert pg.js("document.getElementById('mailProdF').hidden") and val('mailSubj') == 'Hello from carino.systems', 'Something else is wrong'
+    pg.p.click('#mailCopy'); pg.p.wait_for_timeout(200)
+    clip = pg.js('navigator.clipboard.readText()')
+    assert clip.startswith('To: info@carino.systems\nSubject: Hello from carino.systems'), f'copied: {clip[:60]}'
+    pg.clean(); pg.close()
+    es = Page(b, base, lang='es').go('#ask/dicom')
+    assert es.js("document.getElementById('mailSubj').value") == 'Pregunta sobre DICOM (Carino DICOM)', 'the templates are not translated'
+    es.clean(); es.close()
+
+
+@test
 def without_javascript_there_are_links(b, base):
     pg = Page(b, base, js=False).go()
     links = pg.js("document.querySelectorAll('#grid .starts-list a').length")
@@ -215,7 +243,9 @@ def the_c_animates(b, base):
     pg = Page(b, base, motion=True)
     pg.p.goto(base + '#tools', wait_until='networkidle')
     styles = pg.js("CDots.styles.map(s => s.id)")
-    assert len(styles) == 6, f'{len(styles)} C animations'
+    assert len(styles) == 10, f'{len(styles)} C animations'
+    themed = pg.js("CDots.styles.filter(s => s.industry).map(s => s.industry)")
+    assert sorted(themed) == ['eye care', 'health', 'imaging', 'infrastructure'], f'industry Cs: {themed}'
     for s in styles:
         pg.p.goto(base + f'?c={s}#tools', wait_until='networkidle'); pg.p.wait_for_timeout(300)
         lit = pg.js("(() => { const c = document.getElementById('cdots'), x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;"
@@ -264,9 +294,9 @@ def the_principles_play_both_ways(b, base):
     tag = lambda: pg.js("[...document.querySelectorAll('#why .mode-tag span')].find(e => e.offsetParent)?.textContent")
     # By itself: the usual way first, then Carino's, then the next principle.
     assert scene() == 'files' and usual() and tag() == 'The usual way', 'the story does not open on the usual way'
-    pg.p.wait_for_timeout(3700)
+    pg.p.wait_for_timeout(4700)
     assert scene() == 'files' and not usual() and tag() == 'With Carino', 'the story does not turn to the Carino way'
-    pg.p.wait_for_timeout(4600)
+    pg.p.wait_for_timeout(5600)
     assert scene() == 'intranet' and usual(), f'the story does not go on to the next principle ({scene()})'
     # Each principle's words and number follow the way showing; picking one stops the story.
     for sid, (ours, theirs) in HELD.items():
@@ -355,6 +385,9 @@ def every_string_is_translated(b, base):
     keys |= set(re.findall(r"(?:line|tech): '((?:[^'\\]|\\.)+)'", src))
     deck = (ROOT / 'assets/js/cdeck.js').read_text(encoding='utf-8')
     keys |= set(re.findall(r"\bt\('((?:[^'\\]|\\.)+)'\)", deck))
+    # the mail templates, written into the form in the visitor's language
+    mail = src.split('const MAIL = {')[1].split('};')[0] + src.split('const MAIL_EXTRA = [')[1].split('];')[0]
+    keys |= {k.replace('\\n', '\n') for k in re.findall(r"'((?:[^'\\]|\\.)+)'", mail)} - {'quote', 'product', 'other'}
     cn = (ROOT / 'assets/js/clock-network.js').read_text(encoding='utf-8')
     keys |= set(re.findall(r"\btt\('((?:[^'\\]|\\.)+)'\)", cn)) | set(re.findall(r'\btt\("((?:[^"\\]|\\.)+)"\)', cn))
     keys = {k.replace("\\'", "'") for k in keys if re.search('[A-Za-z]', k)}

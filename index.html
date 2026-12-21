@@ -392,6 +392,25 @@
     }
     :root[data-carino-theme="color"] #diagBox.diag-dropdown { box-shadow: 0 0 0 100vmax rgba(10, 20, 40, .35), var(--ct-shadow-3, 0 24px 60px rgba(0,0,0,.2)); }
     /* ── the help pane (#hand) ── */
+    /* The mail form in the help pane. */
+    .mail { display: flex; flex-direction: column; gap: 14px; padding: clamp(18px, 3vh, 26px) clamp(20px, 4vw, 48px) 0; }
+    .mail-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+    .mail-kinds legend { width: 100%; margin-bottom: 8px; color: var(--accent); }
+    .mail-kinds label { position: relative; cursor: pointer; }
+    .mail-kinds input { position: absolute; opacity: 0; pointer-events: none; }
+    .mail-kinds span { display: inline-block; padding: 9px 16px; border: 1px solid var(--border); border-radius: 999px; font-weight: 700; font-size: var(--fs-sec);
+      color: var(--text-sec); transition: border-color .18s, background .18s, color .18s; }
+    .mail-kinds input:checked + span { color: var(--accent); border-color: var(--accent); background: var(--accent-faint); }
+    .mail-kinds input:focus-visible + span { box-shadow: 0 0 0 3px var(--accent-faint); border-color: var(--accent); }
+    .mail-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .mail .field { min-width: 0; }
+    .mail .textarea { min-height: 250px; font-family: var(--sans); }
+    .mail-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .mail-go .btn { text-decoration: none; }
+    .mail-to { font-family: var(--mono); font-size: var(--fs-sm); color: var(--text-muted); }
+    .mail-note { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
+    .mail-note.ok { color: var(--ok); }
+    @media (max-width: 640px) { .mail-row { grid-template-columns: minmax(0, 1fr); } }
     .where h1, .where h2, .z-txt h2, .why-card h3, .band h2 { overflow-wrap: break-word; }
     .zoom {
       position: fixed; inset: 60px 0 0 0; z-index: 90; display: flex; align-items: center; justify-content: center;
@@ -661,7 +680,7 @@
         <ol class="leave-list">
           <li><b>01</b><div><h4 data-i18n>Run it yourself</h4><p data-i18n>Code, install steps and docs are public.</p></div></li>
           <li><b>02</b><div><h4 data-i18n>Hire anyone</h4><p data-i18n>Any IT person can maintain it.</p></div></li>
-          <li><b>03</b><div><h4><a href="#hand" data-i18n>Work with Carino</a></h4><p data-i18n>Setup, changes and support plans.</p></div></li>
+          <li><b>03</b><div><h4><a href="#quote" data-i18n>Work with Carino</a></h4><p data-i18n>Setup, changes and support plans.</p></div></li>
         </ol>
       </div>
     </div>
@@ -701,8 +720,29 @@
         <h2 data-i18n>Would you like a hand?</h2>
         <p class="z-line" data-i18n>If you would like one of these set up properly for your clinic or office — or something built for the way you actually work — write to me and we will talk it through.</p>
       </div>
-      <!-- The ways to reach me, each named for what it is. A mail address
-           joins them once there is one meant for this. -->
+      <!-- Mail to info@carino.systems: pick what it is about, and the subject
+           and message are written for you to finish. The visitor's own mail
+           app sends it (a mailto: link); nothing passes through this page. -->
+      <form class="mail" id="mailForm" novalidate>
+        <fieldset class="mail-kinds">
+          <legend class="t-label" data-i18n>What is it about?</legend>
+          <label><input type="radio" name="mailKind" value="quote" checked><span data-i18n>Ask for a quote</span></label>
+          <label><input type="radio" name="mailKind" value="product"><span data-i18n>A question about a product</span></label>
+          <label><input type="radio" name="mailKind" value="other"><span data-i18n>Something else</span></label>
+        </fieldset>
+        <div class="mail-row">
+          <div class="field" id="mailProdF"><label for="mailProd" data-i18n>Product</label><select class="select" id="mailProd"></select></div>
+          <div class="field"><label for="mailName" data-i18n>Your name</label><input class="input" id="mailName" autocomplete="name"></div>
+        </div>
+        <div class="field"><label for="mailSubj" data-i18n>Subject</label><input class="input" id="mailSubj"></div>
+        <div class="field"><label for="mailBody" data-i18n>Message</label><textarea class="textarea" id="mailBody" rows="9"></textarea></div>
+        <div class="mail-go">
+          <a class="btn btn-primary" id="mailSend" href="mailto:info@carino.systems"><span data-i18n>Open in your mail app</span></a>
+          <button type="button" class="btn" id="mailCopy"><span data-i18n>Copy the message</span></button>
+          <span class="mail-to">info@carino.systems</span>
+        </div>
+        <p class="mail-note" id="mailNote" data-i18n>Your mail app sends it; nothing goes through this page.</p>
+      </form>
       <div class="z-ways">
         <a class="way" href="https://www.linkedin.com/in/miguelcarino94/" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
@@ -733,7 +773,9 @@
 
    Addresses: bare = the top; #products and #products/<industry> open the
    grid on that tab; #tools (and the old #services and industry addresses)
-   on More tools; #t/<slug> outlines that one card; #hand opens the help pane.
+   on More tools; #t/<slug> outlines that one card; #hand opens the help pane,
+   #quote and #quote/<slug> with a quote request ready (for that product),
+   #ask/<slug> with a question about one.
 
    Everything is inside one closure: i18n.js is a classic script sharing the
    global scope and declares its own top-level `t`. Only renderTools is
@@ -895,12 +937,65 @@ function backOut() {
   else { history.replaceState(null, '', location.pathname + location.search); closePane(); }
 }
 
+/* ── mail: a message to info@carino.systems, from a template ──
+   Three kinds: a quote, a question about a product, anything else. Each
+   writes the subject and the message, in the visitor's language, for them
+   to finish; changing the product or the name rewrites them unless the
+   visitor has already edited them, and changing the kind always does. The
+   button is a mailto: link, so the visitor's own mail app sends it; Copy
+   puts the same message on the clipboard for webmail. */
+const MAIL_TO = 'info@carino.systems';
+const MAIL = {
+  quote: ['Quote request: {product}', 'Hello Carino,\n\nI would like a quote for {product}.\n\nOrganisation:\nCity:\nHow many people or computers:\nWhat we need it for:\n\nThank you,\n{name}'],
+  product: ['Question about {product}', 'Hello Carino,\n\nI have a question about {product}:\n\n\nThank you,\n{name}'],
+  other: ['Hello from carino.systems', 'Hello Carino,\n\n\nThank you,\n{name}'],
+};
+const MAIL_EXTRA = ['Setup or custom work', 'Not sure yet'];
+let mailEdited = false;
+const mailKind = () => document.querySelector('input[name="mailKind"]:checked').value;
+function mailProducts() {
+  const sel = $('mailProd'), was = sel.value;
+  sel.innerHTML = ITEMS.filter((it) => it.ind !== 'tools').map((it) => `<option value="${esc(SLUGS.get(it.ref))}">${esc(it.tool.name === it.plain ? it.plain : `${it.plain} (${it.tool.name})`)}</option>`).join('') +
+    MAIL_EXTRA.map((x) => `<option value="${esc(x)}">${esc(T(x))}</option>`).join('');
+  if (was) sel.value = was;
+}
+function mailWrite(force) {
+  const kind = mailKind(), sel = $('mailProd');
+  $('mailProdF').hidden = kind === 'other';
+  if (force || !mailEdited) {
+    const product = sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : '', name = $('mailName').value.trim();
+    const fill = (x) => T(x).replace(/\{product\}/g, product).replace(/\{name\}/g, name);
+    $('mailSubj').value = fill(MAIL[kind][0]);
+    $('mailBody').value = fill(MAIL[kind][1]);
+    mailEdited = false;
+  }
+  $('mailSend').href = `mailto:${MAIL_TO}?subject=${encodeURIComponent($('mailSubj').value)}&body=${encodeURIComponent($('mailBody').value)}`;
+}
+// Open the pane for an address: #hand, #quote, #quote/<slug> or #ask/<slug>.
+function mailPane(h) {
+  const [what, slug] = h.split('/');
+  const kind = what === 'quote' ? 'quote' : what === 'ask' ? 'product' : null;
+  if (kind) document.querySelector(`input[name="mailKind"][value="${kind}"]`).checked = true;
+  if (slug && BYSLUG.has(slug)) $('mailProd').value = SLUGS.get(BYSLUG.get(slug));
+  if (kind || slug) mailWrite(true);
+  openPane('hand');
+}
+$('mailForm').addEventListener('change', (e) => { if (e.target.name === 'mailKind') mailWrite(true); else if (e.target.id === 'mailProd') mailWrite(); });
+$('mailName').addEventListener('input', () => mailWrite());
+for (const id of ['mailSubj', 'mailBody']) $(id).addEventListener('input', () => { mailEdited = true; mailWrite(); });
+$('mailForm').addEventListener('submit', (e) => e.preventDefault());
+$('mailCopy').addEventListener('click', async () => {
+  const text = `${T('To')}: ${MAIL_TO}\n${T('Subject')}: ${$('mailSubj').value}\n\n${$('mailBody').value}`, note = $('mailNote');
+  try { await navigator.clipboard.writeText(text); note.textContent = T('Copied. Paste it into a message to info@carino.systems.'); note.classList.add('ok'); }
+  catch (err) { note.textContent = T('Could not copy: select the message and copy it yourself.'); note.classList.remove('ok'); }
+});
+
 /* ── addresses ── */
 const OLD_TOOLS = ['tools', 'services', 'products/personal', 'files', 'media', 'systems', 'network', 'security', 'learn', 'fun', 'medical'];
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (!booted) setTab('all', { hash: false });             // the grid is drawn whatever the address
-  if (h === 'hand') { openPane('hand'); return; }
+  if (/^(hand|quote|ask\/)/.test(h)) { mailPane(h); return; }
   closePane();
   if (!h || h === 'safe') { if (booted) window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); if (h) history.replaceState(null, '', location.pathname + location.search); return; }
   if (h === 'products') { $('core').scrollIntoView({ behavior: booted && !still() ? 'smooth' : 'auto' }); return; }
@@ -929,11 +1024,12 @@ function wire() {
   // #hand is pushed, so Back closes it.
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = e.target.closest('a[href="#hand"]');
+    const a = e.target.closest('a[href^="#hand"], a[href^="#quote"], a[href^="#ask/"]');
     if (a) {
       e.preventDefault();
-      if (location.hash !== '#hand') history.pushState({ pane: true }, '', '#hand');
-      openPane('hand');
+      const to = a.getAttribute('href');
+      if (location.hash !== to) history.pushState({ pane: true }, '', to);
+      mailPane(to.slice(1));
       return;
     }
     if (e.target.closest('[data-close]') || e.target === $('zoom')) { e.preventDefault(); backOut(); }
@@ -995,12 +1091,12 @@ function drawCore() {
 }
 
 /* ── Why Carino: four principles on one slide, each played as a short story:
-   the usual way first (3.5 s, in red), then Carino's (4.5 s, in gold), then
+   the usual way first (4.5 s, in red), then Carino's (5.5 s, in gold), then
    the next. The picture's tag and the two buttons under the text say which
    way is showing, the lit one filling as it plays. Picking a principle plays
    it once and stays; picking a way stops on it. Only while the slide is on
    screen, and not with reduced motion: then it shows Carino's way, still. ── */
-const PR = ['files', 'intranet', 'source', 'ai'], USUAL_MS = 3500, CARINO_MS = 4500;
+const PR = ['files', 'intranet', 'source', 'ai'], USUAL_MS = 4500, CARINO_MS = 5500;
 let prAuto = !still(), prTimers = [];
 function way(usual, ms) {
   if (deck) deck.usualWay(usual); else document.documentElement.classList.toggle('usual-way', usual);
@@ -1058,6 +1154,7 @@ function render() {
   $('find').setAttribute('aria-label', T('Search by task or product'));
   // A language switch redraws everything; a search in progress survives it.
   drawCore();
+  mailProducts(); mailWrite();
   if (query) draw(false); else route();
   booted = true;
   if (!deck) deck = window.CDeck.mount($('deckDots'), { t: T }); else deck.refresh(true);
@@ -1075,7 +1172,7 @@ function broken(err) {
     `<div class="broken"><p>${esc(T('The list of tools could not be loaded.'))}</p><p><code>${esc(err.message)}</code></p></div>`);
 }
 
-/* ── the C: all six of CDots' animations, in random order ──
+/* ── the C: all of CDots' animations, the industries' four included, in random order ──
    One at random on each visit, then a different one every 14 s, the canvas
    fading out and back between them. ?c=<name> holds one (for review). With
    reduced motion: one at random, still. */
