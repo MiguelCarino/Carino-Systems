@@ -33,7 +33,7 @@ SIZES = {'desktop': (1920, 1080), 'laptop': (1280, 800), 'tablet': (820, 1180), 
 TOOLS = json.loads((ROOT / 'assets/json/tools.json').read_text(encoding='utf-8'))['tools']
 TABS = ['all', 'infrastructure', 'health', 'tools']
 # The deck's slides below the hero, in order, and the principles that can be held.
-SLIDES = ['home', 'why', 'files', 'intranet', 'source', 'ai', 'core', 'leave', 'explore']
+SLIDES = ['home', 'why', 'core', 'explore']
 HELD = {'files': ('0', '3'), 'intranet': ('1', '6'), 'source': ('anyone', 'one vendor'), 'ai': ('none', 'all of them')}
 # The rows Sys. Status must have, by id.
 STATUS_ROWS = ['lastCheck', 'ipv4', 'ipv6', 'pingVal', 'jitterVal', 'sysSpeed', 'loadPing', 'sysCPU', 'sysGPU', 'sysScreen',
@@ -238,9 +238,11 @@ def lit(pg, canvas):
 @test
 def the_deck_has_every_slide(b, base):
     for size in ('laptop', 'phone'):
-        pg = Page(b, base, size=size, motion=True).go('#why')
+        pg = Page(b, base, size=size, motion=True).go('#why')       # an address with a # skips the intro
         ids = pg.js("[...document.querySelectorAll('.slide[data-dots]')].map(s => s.id)")
         assert ids == SLIDES, f'{size}: slides {ids}'
+        assert pg.js("document.querySelectorAll('#hxInd .hx-chip').length") == 9, f'{size}: the hero does not show the 9 products'
+        assert pg.js("[...document.querySelectorAll('#hxInd h2')].length") == 2, f'{size}: the hero does not show 2 industries'
         assert pg.js("document.querySelectorAll('#coreCols .core-row').length") == 9, f'{size}: not 9 core products'
         assert pg.js("[...document.querySelectorAll('#coreCols em.soon')].length") == 2, f'{size}: not 2 coming soon'
         for sid in SLIDES:
@@ -248,24 +250,28 @@ def the_deck_has_every_slide(b, base):
             assert pg.js("document.querySelector('#pager [aria-current=true]')?.dataset.s") == sid, f'{size}: the pager is not on {sid}'
             on = pg.js("document.getElementById('deckDots').classList.contains('on')")
             assert on == (sid not in ('home', 'explore')), f'{size}: the dots are {"on" if on else "off"} on {sid}'
-        at(pg, 'intranet'); pg.p.wait_for_timeout(1200)
-        assert lit(pg, 'deckDots') > 800, 'the dots draw nothing on the Intranet slide'
+        at(pg, 'why'); pg.p.wait_for_timeout(1200)
+        assert lit(pg, 'deckDots') > 800, 'the dots draw nothing on the Why slide'
         pg.clean(); pg.close()
 
 
 @test
-def holding_shows_the_usual_way(b, base):
-    pg = Page(b, base, motion=True).go('#why')                  # an address with a # skips the intro
+def the_principles_step_and_hold(b, base):
+    pg = Page(b, base, motion=True).go('#why')
+    at(pg, 'why')
+    assert pg.js("document.getElementById('why').classList.contains('auto')"), 'the principles do not step by themselves'
     for sid, (ours, usual) in HELD.items():
-        at(pg, sid)
-        num = f"[...document.querySelectorAll('#{sid} .sl-num b')].find(e => e.offsetParent)?.textContent"
+        pg.p.click(f'.pr-t[data-p="{sid}"]'); pg.p.wait_for_timeout(150)
+        assert pg.js("document.getElementById('why').dataset.scene") == sid, f'{sid}: its tab does not show it'
+        assert not pg.js("document.getElementById('why').classList.contains('auto')"), 'picking one does not stop the stepping'
+        num = f"[...document.querySelectorAll('.pr-body[data-p={sid}] .pr-num b')].find(e => e.offsetParent)?.textContent"
         assert pg.js(num) == ours and not pg.js("document.documentElement.classList.contains('holding')"), f'{sid}: starts wrong'
-        box = pg.p.locator(f'#{sid} .sl-hold').bounding_box()
+        box = pg.p.locator('#why .sl-hold').bounding_box()
         pg.p.mouse.move(box['x'] + 20, box['y'] + 10); pg.p.mouse.down(); pg.p.wait_for_timeout(200)
         assert pg.js("document.documentElement.classList.contains('holding')") and pg.js(num) == usual, f'{sid}: holding shows {pg.js(num)}'
         pg.p.mouse.up(); pg.p.wait_for_timeout(200)
         assert pg.js(num) == ours, f'{sid}: letting go leaves {pg.js(num)}'
-    pg.p.locator('#ai .sl-hold').focus(); pg.p.keyboard.down('Enter')
+    pg.p.locator('#why .sl-hold').focus(); pg.p.keyboard.down('Enter')
     assert pg.js("document.documentElement.classList.contains('holding')"), 'Enter does not hold'
     pg.p.keyboard.up('Enter')
     assert not pg.js("document.documentElement.classList.contains('holding')"), 'releasing Enter does not let go'

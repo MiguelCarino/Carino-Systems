@@ -3,6 +3,7 @@
    page. It starts as the hero's C and, on each slide, re-forms into that
    slide's picture: files on a device, a network behind one gate, open code,
    a model at home, rings round the products' marks, the C opening like a door.
+   The Why slide names its principle in data-scene, which the page changes.
 
    Each slide says what it wants with data-dots="<scene>"; a scene drawn in a
    box marks that box with .sl-stage (480 × 300 units, fitted and centred).
@@ -15,7 +16,7 @@
    returns { hold, refresh }. */
 (function () {
   'use strict';
-  var N = 440, TAU = Math.PI * 2;
+  var N = 480, TAU = Math.PI * 2;
   var COL = { g: [234, 179, 8], h: [253, 224, 71], r: [239, 68, 68], d: [120, 98, 30], m: [70, 70, 70] };
   var still = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
@@ -70,19 +71,18 @@
   function pts(list, c, s) { return list.map(function (p) { return [p[0], p[1], c, s]; }); }
 
   var SCENES = {
-    c: function () { return { dots: pts(cRing(240, 150, 128, 38, 322, 5, 9), 'g', 1.15), labels: [] }; },
-
     files: function (usual) {
-      var d = pts(rectO(20, 50, 200, 200, 10), 'd'), f = [], L = [[t('Your device'), 120, 36, 'm']], fl = [];
+      // The device sits in the middle, and moves aside for the server.
+      var o = usual ? 0 : 120, d = pts(rectO(20 + o, 50, 200, 200, 10), 'd'), f = [], L = [[t('Your device'), 120 + o, 36, 'm']], fl = [];
       [50, 98, 146].forEach(function (x, i) {
-        f = f.concat(usual ? pts(rectO(x, 95, 34, 44, 6), 'g') : pts(rectF(x, 95, 34, 44, 6), 'g'));
+        f = f.concat(usual ? pts(rectO(x, 95, 34, 44, 6), 'g') : pts(rectF(x + o, 95, 34, 44, 6), 'g'));
         if (usual) {
           f = f.concat(pts(rectF(300 + i * 44, 150, 28, 36, 6), 'r'));
           fl.push([bez([x + 17, 95], [x + 40, -10], [300 + i * 44 - 30, 20], [314 + i * 44, 150]), 14, 0.32, 'r']);
         }
       });
       if (usual) { d = d.concat(pts(rectO(280, 50, 180, 200, 10), 'm')); L.push([t('Someone else’s server'), 370, 36, 'r']); }
-      else { d = d.concat(pts(arc(115, 205, 18, 0, 360, 6), 'g')); fl.push([loop(115, 205, 18), 8, 0.25, 'h']); L.push([t('Processed here'), 115, 242, 'g']); }
+      else { d = d.concat(pts(arc(235, 205, 18, 0, 360, 6), 'g')); fl.push([loop(235, 205, 18), 8, 0.25, 'h']); L.push([t('Processed here'), 235, 242, 'g']); }
       return { dots: d.concat(f), flows: fl, labels: L };
     },
 
@@ -96,7 +96,7 @@
         NODES.forEach(function (x) { fl.push([seg(x, 216, 240, 178), 5, 0.3, 'g']); });
         fl.push([seg(240, 152, 240, 92), 6, 0.3, 'h']);
       }
-      return { dots: d, flows: fl, labels: [[t('Internet'), 240, 18, 'm'], [t('Your network'), 240, 296, 'm'], usual ? [t('Six open doors'), 240, 148, 'r'] : [t('One gate'), 300, 152, 'g']] };
+      return { dots: d, flows: fl, labels: [[t('Internet'), 240, 18, 'm'], [t('Your network'), 240, 296, 'm']].concat(usual ? [] : [[t('One gate'), 300, 152, 'g']]) };
     },
 
     source: function (usual) {
@@ -126,10 +126,11 @@
       return { dots: d, flows: fl, labels: L };
     },
 
-    leave: function () {
+    // The C, small and open wide, a few dots leaving through the gap.
+    door: function () {
       var fl = [];
-      for (var i = 0; i < 4; i++) fl.push([bez([250, 150], [330, 150 + (i - 1.5) * 10], [400, 150 + (i - 1.5) * 40], [480, 150 + (i - 1.5) * 60]), 7, 0.22, 'h']);
-      return { dots: pts(cRing(220, 150, 128, 72, 288, 5, 9), 'g', 1.15), flows: fl, labels: [] };
+      for (var i = 0; i < 4; i++) fl.push([bez([250, 150], [330, 150 + (i - 1.5) * 10], [400, 150 + (i - 1.5) * 40], [480, 150 + (i - 1.5) * 60]), 4, 0.22, 'h']);
+      return { dots: pts(cRing(200, 150, 128, 72, 288, 3, 20), 'g', 1.3), flows: fl, labels: [] };
     },
   };
 
@@ -160,7 +161,7 @@
     }
 
     function build(slide) {
-      var scene = slide.dataset.dots, T = [];
+      var scene = slide.dataset.scene || slide.dataset.dots, T = [];
       labels = [];
       if (scene === 'hero') {
         var hc = document.getElementById('cdots');
@@ -174,6 +175,13 @@
             T.push({ el: g, norm: true, u: 0.5 + 0.78 * Math.cos(a), v: 0.5 + 0.78 * Math.sin(a), c: COL.g, a: 0.85, s: 0.75 });
           }
         });
+        // and the C as a door, beside "Free to leave".
+        var door = slide.querySelector('.sl-stage');
+        if (door) {
+          var D = SCENES.door();
+          D.dots.forEach(function (p) { T.push({ el: door, u: p[0], v: p[1], c: COL[p[2]], a: 1, s: p[3] || 1 }); });
+          D.flows.forEach(function (f) { for (var i = 0; i < f[1]; i++) T.push({ el: door, path: f[0], t0: i / f[1], sp: f[2], c: COL[f[3]], a: 1, s: 1.1 }); });
+        }
       } else if (SCENES[scene]) {
         var stage = slide.querySelector('.sl-stage'), S = SCENES[scene](holding && !!slide.querySelector('.sl-hold'));
         S.dots.forEach(function (p) { T.push({ el: stage, u: p[0], v: p[1], c: COL[p[2]], a: 1, s: p[3] || 1 }); });
@@ -196,11 +204,12 @@
     }
     function refresh(force) {
       var s = pick(); if (!s) return;
-      var k = s.id + (holding ? ':u' : ':c');
+      var k = s.id + ':' + (s.dataset.scene || '') + (holding ? ':u' : ':c'), moved = s !== active;
       if (k === key && !force) return;
-      if (s !== active && active) active.classList.remove('lit');
+      if (moved && active) active.classList.remove('lit');
       active = s; key = k; s.classList.add('lit'); build(s);
-      document.dispatchEvent(new CustomEvent('carino:slide', { detail: s.id }));
+      // Only a new slide is news: a redraw of the same one (a principle, a hold) is not.
+      if (moved) document.dispatchEvent(new CustomEvent('carino:slide', { detail: s.id }));
     }
 
     function frame(now) {

@@ -229,7 +229,7 @@
     .sw-none { grid-column: 1 / -1; padding: 40px 0; color: var(--text-sec); }
     .sw-grid.enter .sw-card { animation: card-in .5s var(--ease-out) both; animation-delay: calc(var(--i) * 25ms); }
     @keyframes card-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-    /* ── the deck: full-screen slides, one gesture each, led by the dots ── */
+    /* ── the deck: four full-screen slides, one gesture each, led by the dots ── */
     html { scroll-snap-type: y mandatory; scroll-padding-top: var(--nav-h); }
     .slide { position: relative; z-index: 1; min-height: calc(100svh - var(--nav-h)); box-sizing: border-box;
       scroll-snap-align: start; scroll-snap-stop: always; }
@@ -237,20 +237,53 @@
     .ex.slide { padding-top: 40px; padding-bottom: 60px; }
     #deckDots { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
     #deckDots.on { opacity: 1; }
-    .sl-why, .sl-p, .sl-leave { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px; align-items: center; padding: 40px 0; }
-    .sl-stage { align-self: stretch; min-height: 320px; }
-    .slide h2 { margin: 8px 0 0; font-family: var(--display); font-weight: 900; letter-spacing: -0.03em; line-height: 1.02;
-      font-size: clamp(2.2rem, 1.3rem + 3vw, 4rem); }
+    .slide h2 { margin: 6px 0 0; font-family: var(--display); font-weight: 900; letter-spacing: -0.03em; line-height: 1.02;
+      font-size: clamp(2rem, 1.2rem + 2.4vw, 3.4rem); }
     .slide h2 .gold { color: var(--accent); }
     .sl-k { margin: 0; color: var(--accent); }
-    .sl-lede, .sl-cap { max-width: 46ch; margin: 18px 0 0; color: var(--text-sec); font-size: var(--fs-lg); line-height: 1.6; }
-    .sl-num { margin: 22px 0 0; display: flex; align-items: baseline; gap: 14px; font-family: var(--mono); font-size: var(--fs-label);
+    .sl-lede { max-width: 52ch; margin: 12px 0 0; color: var(--text-sec); font-size: var(--fs-lg); line-height: 1.5; }
+    /* The hero's industries: each with its products, one tap from their sites. */
+    .hx-ind { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 40px;
+      margin-top: clamp(8px, 2.5vh, 28px); padding-top: clamp(14px, 2.5vh, 24px); border-top: 1px solid var(--border); }
+    .hx-ind h2 { all: unset; display: flex; align-items: baseline; gap: 10px; font-family: var(--mono); font-size: var(--fs-label); font-weight: 700;
+      letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+    .hx-ind h2 a { color: var(--text-muted); text-decoration: none; letter-spacing: .1em; }
+    .hx-ind h2 a:hover, .hx-ind h2 a:focus-visible { color: var(--accent); }
+    .hx-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .hx-chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px 7px 9px; border: 1px solid var(--border); border-radius: 999px;
+      color: var(--text); text-decoration: none; font-weight: 600; font-size: var(--fs-sec); transition: border-color .18s, background .18s; }
+    .hx-chip:hover, .hx-chip:focus-visible { border-color: var(--accent); background: var(--accent-faint); outline: none; }
+    .hx-chip i { width: 18px; height: 18px; background: var(--accent); -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; }
+    .hx-chip.soon { color: var(--text-muted); } .hx-chip.soon i { background: var(--text-muted); }
+    /* Why Carino: the four principles on one slide, the dots drawing each. */
+    .sl-why { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px 48px; align-items: center; padding: 28px 0; }
+    .sl-stage { align-self: stretch; min-height: 340px; }
+    .pr-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 24px; }
+    .pr-t { appearance: none; position: relative; display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; color: var(--text-sec);
+      padding: 10px 12px 14px; background: none; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; overflow: hidden;
+      transition: border-color .18s, background .18s, color .18s; }
+    .pr-t b { font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .1em; color: var(--text-muted); }
+    .pr-t strong { font-family: var(--display); font-weight: 800; font-size: 1.05rem; color: var(--text); line-height: 1.15; }
+    .pr-t span { font-size: var(--fs-label); line-height: 1.3; color: var(--text-muted); }
+    .pr-t:hover, .pr-t:focus-visible { border-color: var(--accent-dim); outline: none; }
+    .pr-t[aria-selected="true"] { border-color: var(--accent); background: var(--accent-faint); }
+    .pr-t[aria-selected="true"] b { color: var(--accent); }
+    .pr-t::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--accent); }
+    .sl-why.auto .pr-t[aria-selected="true"]::after { animation: pr-run var(--pr-ms, 7s) linear forwards; }
+    @keyframes pr-run { to { width: 100%; } }
+    .pr-body { display: none; margin-top: 20px; }
+    .sl-why[data-scene="files"] .pr-body[data-p="files"], .sl-why[data-scene="intranet"] .pr-body[data-p="intranet"],
+    .sl-why[data-scene="source"] .pr-body[data-p="source"], .sl-why[data-scene="ai"] .pr-body[data-p="ai"] { display: block; animation: pr-in .4s var(--ease-out); }
+    @keyframes pr-in { from { opacity: 0; transform: translateY(6px); } }
+    .pr-body h3 { margin: 0; font-family: var(--display); font-weight: 900; letter-spacing: -0.02em; font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.2rem); line-height: 1.1; }
+    .pr-cap { margin: 8px 0 0; color: var(--text-sec); font-size: var(--fs-lg); line-height: 1.5; }
+    .pr-num { margin: 12px 0 0; display: flex; align-items: baseline; gap: 12px; font-family: var(--mono); font-size: var(--fs-label);
       letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
-    .sl-num b { font-family: var(--display); font-size: 2.4rem; letter-spacing: -0.02em; text-transform: none; color: var(--accent); }
-    .holding .sl-num b { color: var(--err); }
-    .sl-p .u, .holding .sl-p .c { display: none; }
-    .holding .sl-p .u { display: block; } .holding .sl-num b.u { display: inline; }
-    .sl-hold { appearance: none; margin-top: 26px; display: inline-flex; align-items: center; gap: 12px; padding: 12px 20px 12px 14px; cursor: pointer;
+    .pr-num b { font-family: var(--display); font-size: 2rem; letter-spacing: -0.02em; text-transform: none; color: var(--accent); }
+    .holding .pr-num b { color: var(--err); }
+    .sl-why .u, .holding .sl-why .c { display: none; }
+    .holding .sl-why p.u { display: block; } .holding .sl-why b.u { display: inline; }
+    .sl-hold { appearance: none; margin-top: 18px; display: inline-flex; align-items: center; gap: 12px; padding: 11px 20px 11px 14px; cursor: pointer;
       font: inherit; font-weight: 700; color: var(--text); background: none; border: 1px solid var(--border); border-radius: 999px;
       user-select: none; -webkit-user-select: none; touch-action: none; transition: border-color .18s, background .18s; }
     .sl-hold:hover, .sl-hold:focus-visible { border-color: var(--accent); outline: none; }
@@ -259,25 +292,29 @@
     .sl-ring::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent); animation: sl-pulse 1.6s ease-in-out infinite; }
     .holding .sl-ring { border-color: var(--err); } .holding .sl-ring::after { background: var(--err); animation: none; }
     @keyframes sl-pulse { 50% { transform: scale(.45); opacity: .5; } }
-    .sl-core { display: flex; flex-direction: column; justify-content: center; gap: 30px; padding: 40px 0; }
-    .core-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 48px; }
-    .core-col h3 { margin: 0 0 6px; font-family: var(--mono); font-size: var(--fs-label); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
-    .core-row { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 16px;
-      margin: 0 -16px; border-radius: 12px; color: inherit; text-decoration: none; transition: background .18s; }
+    /* Products, and who looks after them. */
+    .sl-core { display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 2.2vh, 26px); padding: clamp(16px, 3vh, 28px) 0; }
+    .core-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 48px; }
+    .core-col h3 { margin: 0 0 2px; font-family: var(--mono); font-size: var(--fs-label); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+    .core-row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: clamp(6px, 1.1vh, 11px) 14px;
+      margin: 0 -14px; border-radius: 12px; color: inherit; text-decoration: none; transition: background .18s; }
     .core-row:hover, .core-row:focus-visible { background: var(--accent-faint); outline: none; }
-    .core-row .sw-glyph { position: static; translate: none; width: 40px; height: 40px; }
-    .core-row strong { display: block; font-family: var(--display); font-weight: 800; font-size: var(--fs-h2); }
+    .core-row .sw-glyph { position: static; translate: none; width: 32px; height: 32px; justify-self: center; }
+    .core-row strong { display: block; font-family: var(--display); font-weight: 800; font-size: 1.2rem; }
     .core-row strong small { margin-left: 10px; font-family: var(--mono); font-size: var(--fs-label); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
-    .sl-def { color: var(--text-muted); }
     .core-row span.l { color: var(--text-sec); font-size: var(--fs-sec); }
     .core-row em { font-style: normal; font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); text-align: right; }
     .core-row em.soon { color: var(--text-muted); }
-    .leave-list { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
-    .leave-list li { display: flex; gap: 16px; }
-    .leave-list b { font-family: var(--mono); font-size: var(--fs-label); color: var(--text-muted); padding-top: 4px; }
-    .leave-list h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: var(--fs-h2); }
-    .leave-list h3 a { color: var(--accent); }
-    .leave-list p { margin: 4px 0 0; color: var(--text-sec); line-height: 1.5; max-width: 46ch; }
+    .core-leave { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 24px; align-items: center; padding-top: clamp(12px, 2vh, 22px); border-top: 1px solid var(--border); }
+    .core-leave .sl-stage { min-height: 0; height: 110px; }
+    .core-leave h3 { margin: 0; font-family: var(--display); font-weight: 900; letter-spacing: -0.02em; font-size: clamp(1.3rem, 1rem + 1vw, 1.8rem); }
+    .core-leave h3 .gold { color: var(--accent); }
+    .leave-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .leave-list li { display: flex; gap: 10px; }
+    .leave-list b { font-family: var(--mono); font-size: var(--fs-label); color: var(--text-muted); padding-top: 3px; }
+    .leave-list h4 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 1.05rem; }
+    .leave-list h4 a { color: var(--accent); }
+    .leave-list p { margin: 2px 0 0; color: var(--text-sec); font-size: var(--fs-sec); line-height: 1.45; }
     /* The pager: where you are, and a way to any slide. */
     .pager { position: fixed; right: max(14px, var(--pad-r)); top: 50%; z-index: 5; translate: 0 -50%; display: flex; flex-direction: column; gap: 4px; }
     .pager a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 5px 0; text-decoration: none; color: var(--text-muted);
@@ -287,17 +324,24 @@
     .pager a i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; transition: background .2s, transform .2s; }
     .pager a[aria-current="true"] { color: var(--accent); } .pager a[aria-current="true"] i { background: var(--accent); transform: scale(1.3); }
     .pager:not(:hover) a:not([aria-current="true"]) span { width: 0; overflow: hidden; }
+    /* Narrower than this, the pager's names would sit on the slides: dots only, names on hover. */
+    @media (max-width: 1439px) { .pager:not(:hover) a span { width: 0; overflow: hidden; opacity: 0; } }
+    @media (max-width: 1100px) { .pr-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 900px) {
-      .sl-why, .sl-p, .sl-leave { grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; padding-top: 28px; }
-      .sl-stage { min-height: 0; height: 36svh; order: -1; }
-      .sl-lede, .sl-cap { font-size: var(--fs-sec); margin-top: 10px; }
-      .slide h2 { font-size: clamp(1.9rem, 1.2rem + 4vw, 2.6rem); }
+      .hx-ind { grid-template-columns: minmax(0, 1fr); }
+      .sl-why { grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; padding-top: 18px; }
+      .sl-why .sl-stage { min-height: 0; height: 30svh; order: -1; }
+      .sl-lede, .pr-cap { font-size: var(--fs-sec); }
+      .pr-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 14px; }
+      .pr-t { padding: 8px 8px 11px; } .pr-t span { display: none; } .pr-t strong { font-size: .9rem; }
       .core-cols { grid-template-columns: minmax(0, 1fr); }
+      .core-leave { grid-template-columns: 80px minmax(0, 1fr); }
+      .core-leave .sl-stage { height: 76px; }
+      .leave-list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .hx-chip { padding: 5px 11px 5px 8px; font-size: var(--fs-sm); } .hx-chips { gap: 6px; margin-top: 8px; }
       .pager { display: none; }
     }
-    @media (prefers-reduced-motion: reduce) { html { scroll-snap-stop: normal; } .sl-ring::after { animation: none; } }
-    @media (max-width: 900px) { .why-body, .leave-grid { grid-template-columns: minmax(0, 1fr); } }
-    @media (prefers-reduced-motion: reduce) { .d-flow { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-snap-stop: normal; } .sl-ring::after, .sl-why.auto .pr-t::after { animation: none; } }
     @media (max-width: 900px) {
       .hx { grid-template-columns: minmax(0, 1fr); padding-top: 76px; gap: 18px; }
       .hx-c { order: -1; width: min(60vw, 260px); margin: 0 auto -10px; }
@@ -549,58 +593,48 @@
       <p class="hx-help"><span data-i18n>Need it set up or changed for your work?</span> <a href="#hand"><span data-i18n>Talk to us</span> →</a></p>
     </div>
     <div class="hx-c" aria-hidden="true"><canvas id="cdots"></canvas></div>
+    <nav class="hx-ind" id="hxInd" aria-label="Industries"></nav>
   </section>
-  <section class="slide sl-why wrap" id="why" data-dots="c" aria-labelledby="whyTitle">
+  <section class="slide sl-why wrap" id="why" data-dots="why" data-scene="files" aria-labelledby="whyTitle">
     <div class="sl-text">
       <p class="t-label sl-k" data-i18n>Why Carino</p>
       <h2 id="whyTitle"><span data-i18n>Your code.</span> <span data-i18n>Your files.</span> <span class="gold" data-i18n>Your intranet.</span></h2>
       <p class="sl-lede" data-i18n>AI makes software easy to build. What matters now is who controls it.</p>
+      <div class="pr-tabs" role="tablist" aria-label="Principles" id="prTabs">
+        <button type="button" role="tab" class="pr-t" data-p="files" aria-selected="true" aria-controls="prPanel"><b>01</b><strong data-i18n>Files</strong><span data-i18n>your documents and images</span></button>
+        <button type="button" role="tab" class="pr-t" data-p="intranet" aria-selected="false" aria-controls="prPanel"><b>02</b><strong data-i18n>Intranet</strong><span data-i18n>your private network</span></button>
+        <button type="button" role="tab" class="pr-t" data-p="source" aria-selected="false" aria-controls="prPanel"><b>03</b><strong data-i18n>Source code</strong><span data-i18n>how the software is written</span></button>
+        <button type="button" role="tab" class="pr-t" data-p="ai" aria-selected="false" aria-controls="prPanel"><b>04</b><strong data-i18n>AI</strong><span data-i18n>language models</span></button>
+      </div>
+      <div id="prPanel" role="tabpanel" aria-live="polite">
+        <div class="pr-body" data-p="files">
+          <h3 data-i18n>Your files stay with you.</h3>
+          <p class="pr-cap c" data-i18n>Processed on your device. Nothing uploaded.</p>
+          <p class="pr-cap u" data-i18n>Uploaded to someone else’s server.</p>
+          <p class="pr-num"><span data-i18n>Files sent away</span> <b class="u">3</b><b class="c">0</b></p>
+        </div>
+        <div class="pr-body" data-p="intranet">
+          <h3 data-i18n>Less to attack.</h3>
+          <p class="pr-cap c" data-i18n>Your services stay inside, behind one gate.</p>
+          <p class="pr-cap u" data-i18n>Every service open to the internet.</p>
+          <p class="pr-num"><span data-i18n>Services facing the internet</span> <b class="u">6</b><b class="c">1</b></p>
+        </div>
+        <div class="pr-body" data-p="source">
+          <h3 data-i18n>Yours to read, change and keep.</h3>
+          <p class="pr-cap c" data-i18n>Open source: it keeps working, with or without us.</p>
+          <p class="pr-cap u" data-i18n>Closed: only the vendor can fix it.</p>
+          <p class="pr-num"><span data-i18n>Who can fix it</span> <b class="u" data-i18n>one vendor</b><b class="c" data-i18n>anyone</b></p>
+        </div>
+        <div class="pr-body" data-p="ai">
+          <h3 data-i18n>Only where it helps.</h3>
+          <p class="pr-cap c" data-i18n>On your own computer. Your data stays home.</p>
+          <p class="pr-cap u" data-i18n>Everywhere, sending your data out.</p>
+          <p class="pr-num"><span data-i18n>Prompts sent out</span> <b class="u" data-i18n>all of them</b><b class="c" data-i18n>none</b></p>
+        </div>
+        <button type="button" class="sl-hold"><span class="sl-ring" aria-hidden="true"></span><span data-i18n>Hold to see the usual way</span></button>
+      </div>
     </div>
-    <div class="sl-stage" aria-hidden="true"></div>
-  </section>
-  <section class="slide sl-p wrap" id="files" data-dots="files" aria-labelledby="filesTitle">
-    <div class="sl-text">
-      <p class="t-label sl-k"><span>01</span> · <span data-i18n>Files</span></p>
-      <h2 id="filesTitle" data-i18n>Your files stay with you.</h2>
-      <p class="sl-cap c" data-i18n>Processed on your device. Nothing uploaded.</p>
-      <p class="sl-cap u" data-i18n>Uploaded to someone else’s server.</p>
-      <p class="sl-num"><span data-i18n>Files sent away</span> <b class="u">3</b><b class="c">0</b></p>
-      <button type="button" class="sl-hold"><span class="sl-ring" aria-hidden="true"></span><span data-i18n>Hold to see the usual way</span></button>
-    </div>
-    <div class="sl-stage" role="img" aria-label="Files processed on your device"></div>
-  </section>
-  <section class="slide sl-p wrap" id="intranet" data-dots="intranet" aria-labelledby="intranetTitle">
-    <div class="sl-text">
-      <p class="t-label sl-k"><span>02</span> · <span data-i18n>Intranet</span> · <span class="sl-def" data-i18n>your private network</span></p>
-      <h2 id="intranetTitle" data-i18n>Less to attack.</h2>
-      <p class="sl-cap c" data-i18n>Your services stay inside, behind one gate.</p>
-      <p class="sl-cap u" data-i18n>Every service open to the internet.</p>
-      <p class="sl-num"><span data-i18n>Services facing the internet</span> <b class="u">6</b><b class="c">1</b></p>
-      <button type="button" class="sl-hold"><span class="sl-ring" aria-hidden="true"></span><span data-i18n>Hold to see the usual way</span></button>
-    </div>
-    <div class="sl-stage" role="img" aria-label="Six services behind one gate"></div>
-  </section>
-  <section class="slide sl-p wrap" id="source" data-dots="source" aria-labelledby="sourceTitle">
-    <div class="sl-text">
-      <p class="t-label sl-k"><span>03</span> · <span data-i18n>Source code</span> · <span class="sl-def" data-i18n>how the software is written</span></p>
-      <h2 id="sourceTitle" data-i18n>Yours to read, change and keep.</h2>
-      <p class="sl-cap c" data-i18n>Open source: it keeps working, with or without us.</p>
-      <p class="sl-cap u" data-i18n>Closed: only the vendor can fix it.</p>
-      <p class="sl-num"><span data-i18n>Who can fix it</span> <b class="u" data-i18n>one vendor</b><b class="c" data-i18n>anyone</b></p>
-      <button type="button" class="sl-hold"><span class="sl-ring" aria-hidden="true"></span><span data-i18n>Hold to see the usual way</span></button>
-    </div>
-    <div class="sl-stage" role="img" aria-label="Open code you can read, change and keep"></div>
-  </section>
-  <section class="slide sl-p wrap" id="ai" data-dots="ai" aria-labelledby="aiTitle">
-    <div class="sl-text">
-      <p class="t-label sl-k"><span>04</span> · <span data-i18n>AI</span> · <span class="sl-def" data-i18n>language models</span></p>
-      <h2 id="aiTitle" data-i18n>Only where it helps.</h2>
-      <p class="sl-cap c" data-i18n>On your own computer. Your data stays home.</p>
-      <p class="sl-cap u" data-i18n>Everywhere, sending your data out.</p>
-      <p class="sl-num"><span data-i18n>Prompts sent out</span> <b class="u" data-i18n>all of them</b><b class="c" data-i18n>none</b></p>
-      <button type="button" class="sl-hold"><span class="sl-ring" aria-hidden="true"></span><span data-i18n>Hold to see the usual way</span></button>
-    </div>
-    <div class="sl-stage" role="img" aria-label="One model on your own computer"></div>
+    <div class="sl-stage" role="img" aria-label="The principle, drawn in dots"></div>
   </section>
   <section class="slide sl-core wrap" id="core" data-dots="products" aria-labelledby="coreTitle">
     <div class="sl-head">
@@ -608,18 +642,17 @@
       <h2 id="coreTitle" data-i18n>Products</h2>
     </div>
     <div class="core-cols" id="coreCols"></div>
-  </section>
-  <section class="slide sl-leave wrap" id="leave" data-dots="leave" aria-labelledby="leaveTitle">
-    <div class="sl-text">
-      <p class="t-label sl-k" data-i18n>Support, if you want it</p>
-      <h2 id="leaveTitle"><span data-i18n>Free to leave,</span> <span class="gold" data-i18n>and keep what works.</span></h2>
-      <ol class="leave-list">
-        <li><b>01</b><div><h3 data-i18n>Run it yourself</h3><p data-i18n>Code, install steps and docs are public.</p></div></li>
-        <li><b>02</b><div><h3 data-i18n>Hire anyone</h3><p data-i18n>Any IT person can maintain it.</p></div></li>
-        <li><b>03</b><div><h3><a href="#hand" data-i18n>Work with Carino</a></h3><p data-i18n>Setup, changes and support plans.</p></div></li>
-      </ol>
+    <div class="core-leave" id="leave">
+      <div class="sl-stage" aria-hidden="true"></div>
+      <div>
+        <h3><span data-i18n>Free to leave,</span> <span class="gold" data-i18n>and keep what works.</span></h3>
+        <ol class="leave-list">
+          <li><b>01</b><div><h4 data-i18n>Run it yourself</h4><p data-i18n>Code, install steps and docs are public.</p></div></li>
+          <li><b>02</b><div><h4 data-i18n>Hire anyone</h4><p data-i18n>Any IT person can maintain it.</p></div></li>
+          <li><b>03</b><div><h4><a href="#hand" data-i18n>Work with Carino</a></h4><p data-i18n>Setup, changes and support plans.</p></div></li>
+        </ol>
+      </div>
     </div>
-    <div class="sl-stage" aria-hidden="true"></div>
   </section>
   <section class="ex wrap slide" id="explore" data-dots="none" aria-labelledby="exTitle">
     <div class="ex-head">
@@ -642,12 +675,7 @@
 <nav class="pager" id="pager" aria-label="Sections">
   <a href="#safe" data-s="home"><span data-i18n>Start</span><i></i></a>
   <a href="#why" data-s="why"><span data-i18n>Why Carino</span><i></i></a>
-  <a href="#files" data-s="files"><span data-i18n>Files</span><i></i></a>
-  <a href="#intranet" data-s="intranet"><span data-i18n>Intranet</span><i></i></a>
-  <a href="#source" data-s="source"><span data-i18n>Source code</span><i></i></a>
-  <a href="#ai" data-s="ai"><span data-i18n>AI</span><i></i></a>
   <a href="#products" data-s="core"><span data-i18n>Products</span><i></i></a>
-  <a href="#leave" data-s="leave"><span data-i18n>Your choice</span><i></i></a>
   <a href="#tools" data-s="explore"><span data-i18n>All software</span><i></i></a>
 </nav>
 
@@ -938,20 +966,52 @@ function wire() {
   window.addEventListener('popstate', route);
 }
 
-/* ── the Products slide: the core products, by industry, one row each ── */
+/* ── the industries: in the hero, each with its products; on the Products
+   slide, one row each with a plain line and its technical name ── */
+const INDS = () => TABS.filter(([id]) => id !== 'all' && id !== 'tools');
+const glyphOf = (it) => (it.tool.mark ? it.tool.mark.replace(/\.svg$/, '-glyph.svg') : '');
 function drawCore() {
-  const cols = TABS.filter(([id]) => id !== 'all' && id !== 'tools');
-  $('coreCols').innerHTML = cols.map(([id, label]) => `<div class="core-col"><h3>${esc(T(label))}</h3>` +
-    ITEMS.filter((it) => it.ind === id).map((it) => {
-      const g = it.tool.mark ? it.tool.mark.replace(/\.svg$/, '-glyph.svg') : '';
-      return `<a class="core-row" href="${esc(it.tool.url)}"${newTab(it.tool.url)}><span class="sw-glyph" style="--g:url(${esc(g)})" aria-hidden="true"></span>` +
-        `<span><strong>${esc(it.plain)}<small>${esc(T(it.tech || ''))}</small></strong><span class="l">${esc(it.line)}</span></span>` +
-        `<em class="${it.soon ? 'soon' : ''}">${esc(it.soon ? T('Coming soon') : T(RUNS[it.runs[0]]))}</em></a>`;
-    }).join('') + '</div>').join('');
+  $('hxInd').innerHTML = INDS().map(([id, label]) => `<div><h2>${esc(T(label))} <a href="#products">${esc(T('Products'))} →</a></h2><div class="hx-chips">` +
+    ITEMS.filter((it) => it.ind === id).map((it) => `<a class="hx-chip${it.soon ? ' soon' : ''}" href="${esc(it.tool.url)}"${newTab(it.tool.url)}` +
+      `${it.soon ? ` title="${esc(T('Coming soon'))}"` : ''}><i style="--g:url(${esc(glyphOf(it))})" aria-hidden="true"></i>${esc(it.plain)}</a>`).join('') + '</div></div>').join('');
+  $('hxInd').setAttribute('aria-label', T('Industries'));
+  $('coreCols').innerHTML = INDS().map(([id, label]) => `<div class="core-col"><h3>${esc(T(label))}</h3>` +
+    ITEMS.filter((it) => it.ind === id).map((it) =>
+      `<a class="core-row" href="${esc(it.tool.url)}"${newTab(it.tool.url)}><span class="sw-glyph" style="--g:url(${esc(glyphOf(it))})" aria-hidden="true"></span>` +
+      `<span><strong>${esc(it.plain)}<small>${esc(T(it.tech || ''))}</small></strong><span class="l">${esc(it.line)}</span></span>` +
+      `<em class="${it.soon ? 'soon' : ''}">${esc(it.soon ? T('Coming soon') : T(RUNS[it.runs[0]]))}</em></a>`).join('') + '</div>').join('');
 }
-// The pager follows the slide the dots are on.
+
+/* ── Why Carino: four principles on one slide. They step on by themselves
+   every 7 s while the slide is on screen, until the visitor picks one; the
+   dots redraw each. Not with reduced motion. ── */
+const PR = ['files', 'intranet', 'source', 'ai'], PR_MS = 7000;
+let prAuto = !still(), prTimer = 0;
+function principle(p, byHand) {
+  const why = $('why');
+  if (byHand) { prAuto = false; why.classList.remove('auto'); }
+  why.dataset.scene = p;
+  for (const t of $('prTabs').children) t.setAttribute('aria-selected', String(t.dataset.p === p));
+  if (deck) deck.refresh(true);
+  clearTimeout(prTimer);
+  if (prAuto && why.classList.contains('lit')) {
+    why.classList.remove('auto'); void why.offsetWidth; why.classList.add('auto');   // restart the bar
+    prTimer = setTimeout(() => { if (!document.documentElement.classList.contains('holding')) principle(PR[(PR.indexOf(p) + 1) % PR.length]); else principle(p); }, PR_MS);
+  }
+}
+$('why').style.setProperty('--pr-ms', PR_MS + 'ms');
+$('prTabs').addEventListener('click', (e) => { const t = e.target.closest('.pr-t'); if (t) principle(t.dataset.p, true); });
+$('prTabs').addEventListener('keydown', (e) => {
+  const i = PR.indexOf($('why').dataset.scene), to = { ArrowRight: i + 1, ArrowLeft: i - 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault(); const p = PR[(to + PR.length) % PR.length];
+  principle(p, true); $('prTabs').querySelector(`[data-p="${p}"]`).focus();
+});
+// The pager follows the slide the dots are on; the principles start when theirs is.
 document.addEventListener('carino:slide', (e) => {
   for (const a of $('pager').children) a.setAttribute('aria-current', String(a.dataset.s === e.detail));
+  if (e.detail === 'why') { if (prAuto) principle($('why').dataset.scene); }
+  else { clearTimeout(prTimer); $('why').classList.remove('auto'); }
 });
 let deck = null;
 
