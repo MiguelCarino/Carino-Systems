@@ -554,6 +554,18 @@
       "keywords": "clock timezone utc epoch iso countdown world"
     },
     {
+      "name": "Carino Support",
+      "icon": "🛠️",
+      "mark": "assets/marks/hardware.svg",
+      "url": "https://support.carino.systems/",
+      "desc": "Remote and on-site IT support: monitoring, backups, updates and help when something breaks, under a yearly plan.",
+      "cta": "Get support ↗",
+      "tags": [
+        "network"
+      ],
+      "keywords": "support help desk remote maintenance monitoring backup it mantenimiento soporte"
+    },
+    {
       "name": "Topo",
       "icon": "🕸️",
       "mark": "assets/marks/topo.svg",

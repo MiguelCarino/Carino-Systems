@@ -80,6 +80,9 @@
     .find input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; color: var(--text); font: inherit; font-size: 1.02rem; }
     .find input::placeholder { color: var(--text-muted); }
     .find kbd { flex: none; padding: 3px 9px; border: 1px solid var(--border); border-radius: 6px; font-family: var(--mono); font-size: var(--fs-sm); color: var(--text-sec); }
+    .hx-go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(22px, 4vh, 34px); }
+    .hx-go .btn { text-decoration: none; }
+    .ex-head .find { margin-top: 0; flex: 1 1 300px; height: 52px; max-width: 460px; }
     .hx-help { margin: 14px 0 0; color: var(--text-muted); font-size: var(--fs-sec); }
     .hx-help a { color: var(--accent); font-weight: 600; text-decoration: none; }
     .hx-help a:hover, .hx-help a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
@@ -229,6 +232,171 @@
     .sw-none { grid-column: 1 / -1; padding: 40px 0; color: var(--text-sec); }
     .sw-grid.enter .sw-card { animation: card-in .5s var(--ease-out) both; animation-delay: calc(var(--i) * 25ms); }
     @keyframes card-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    /* ── the deck: four full-screen slides, one gesture each, led by the dots ── */
+    html { scroll-snap-type: y mandatory; scroll-padding-top: var(--nav-h); }
+    .slide { position: relative; z-index: 1; min-height: calc(100svh - var(--nav-h)); box-sizing: border-box;
+      scroll-snap-align: start; scroll-snap-stop: always; }
+    .hx.slide { align-content: center; }
+    .ex.slide { padding-top: 40px; padding-bottom: 60px; }
+    #deckDots { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+    #deckDots.on { opacity: 1; }
+    .slide h2 { margin: 6px 0 0; font-family: var(--display); font-weight: 900; letter-spacing: -0.03em; line-height: 1.02;
+      font-size: clamp(2rem, 1.2rem + 2.4vw, 3.4rem); }
+    .slide h2 .gold { color: var(--accent); }
+    .sl-k { margin: 0; color: var(--accent); }
+    .sl-lede { max-width: 52ch; margin: 12px 0 0; color: var(--text-sec); font-size: var(--fs-lg); line-height: 1.5; }
+    /* The hero's industries: each with its products, one tap from their sites. */
+    .hx-ind { grid-column: 1 / -1; display: grid; grid-template-columns: 1.3fr 1.1fr .6fr; gap: 16px 40px;
+      margin-top: clamp(8px, 2.5vh, 28px); padding-top: clamp(14px, 2.5vh, 24px); border-top: 1px solid var(--border); }
+    .hx-ind h2 { all: unset; display: flex; align-items: baseline; gap: 10px; font-family: var(--mono); font-size: var(--fs-label); font-weight: 700;
+      letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+    .hx-ind h2 a { color: var(--text-muted); text-decoration: none; letter-spacing: .1em; }
+    .hx-ind h2 a:hover, .hx-ind h2 a:focus-visible { color: var(--accent); }
+    .hx-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .hx-chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px 7px 9px; border: 1px solid var(--border); border-radius: 999px;
+      color: var(--text); text-decoration: none; font-weight: 600; font-size: var(--fs-sec); transition: border-color .18s, background .18s; }
+    .hx-chip:hover, .hx-chip:focus-visible { border-color: var(--accent); background: var(--accent-faint); outline: none; }
+    .hx-chip i { width: 18px; height: 18px; background: var(--accent); -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; }
+    .hx-chip.soon { color: var(--text-muted); } .hx-chip.soon i { background: var(--text-muted); }
+    /* Why Carino: the four principles on one slide, the dots drawing each. */
+    .sl-why h2 { font-size: clamp(1.8rem, 1.1rem + 1.9vw, 2.8rem); }
+    .sl-why { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px 48px; align-items: center; padding: 28px 0; }
+    .sl-stage { align-self: stretch; min-height: 340px; }
+    .pr-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 24px; }
+    .pr-t { appearance: none; position: relative; display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; color: var(--text-sec);
+      padding: 10px 12px 14px; background: none; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; overflow: hidden;
+      transition: border-color .18s, background .18s, color .18s; }
+    .pr-t b { font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .1em; color: var(--text-muted); }
+    .pr-t strong { font-family: var(--display); font-weight: 800; font-size: 1.05rem; color: var(--text); line-height: 1.15; }
+    .pr-t span { font-size: var(--fs-label); line-height: 1.3; color: var(--text-muted); }
+    .pr-t:hover, .pr-t:focus-visible { border-color: var(--accent-dim); outline: none; }
+    .pr-t[aria-selected="true"] { border-color: var(--accent); background: var(--accent-faint); }
+    .pr-t[aria-selected="true"] b { color: var(--accent); }
+    .pr-t::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--accent); }
+    .sl-why.auto .pr-t[aria-selected="true"]::after { animation: pr-run var(--pr-ms, 7s) linear forwards; }
+    @keyframes pr-run { to { width: 100%; } }
+    .pr-body { display: none; margin-top: 20px; }
+    .sl-why[data-scene="files"] .pr-body[data-p="files"], .sl-why[data-scene="intranet"] .pr-body[data-p="intranet"],
+    .sl-why[data-scene="source"] .pr-body[data-p="source"], .sl-why[data-scene="ai"] .pr-body[data-p="ai"] { display: block; animation: pr-in .4s var(--ease-out); }
+    @keyframes pr-in { from { opacity: 0; transform: translateY(6px); } }
+    .pr-body h3 { margin: 0; font-family: var(--display); font-weight: 900; letter-spacing: -0.02em; font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.2rem); line-height: 1.1; }
+    .pr-cap { margin: 8px 0 0; color: var(--text-sec); font-size: var(--fs-lg); line-height: 1.5; }
+    .pr-num { margin: 12px 0 0; display: flex; align-items: baseline; gap: 12px; font-family: var(--mono); font-size: var(--fs-label);
+      letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+    .pr-num b { font-family: var(--display); font-size: 2rem; letter-spacing: -0.02em; text-transform: none; color: var(--accent); }
+    .usual-way .pr-num b { color: var(--err); }
+    .sl-why .u, .usual-way .sl-why .c { display: none; }
+    .usual-way .sl-why p.u { display: block; } .usual-way .sl-why b.u, .usual-way .sl-why span.u { display: inline; }
+    /* The two ways, played in turn: the one showing is lit, its bar filling as it plays. */
+    .pr-mode { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--text-muted); }
+    .pr-mode button { appearance: none; position: relative; overflow: hidden; font: inherit; font-weight: 700; font-size: var(--fs-sec); color: var(--text-sec);
+      padding: 9px 16px; background: none; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+    .pr-mode button:hover, .pr-mode button:focus-visible { border-color: var(--accent-dim); outline: none; }
+    .pr-mode button[data-mode="usual"][aria-pressed="true"] { color: var(--err); border-color: var(--err); background: rgba(239,68,68,.08); }
+    .pr-mode button[data-mode="carino"][aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-faint); }
+    .pr-mode button span { position: relative; }
+    .pr-mode button::before { content: ""; position: absolute; inset: 0; width: 0; background: currentColor; opacity: .14; }
+    .pr-mode button.run::before { animation: pr-run var(--run, 4s) linear forwards; }
+    .mode-tag { position: absolute; left: 0; top: 0; margin: 0; padding: 6px 12px; border-radius: 999px; font-family: var(--mono); font-size: var(--fs-label);
+      font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent-dim); background: rgba(11,11,11,.7); }
+    .usual-way .mode-tag { color: var(--err); border-color: rgba(239,68,68,.5); }
+    .sl-why .sl-stage { position: relative; align-self: center; min-height: 0; aspect-ratio: 480 / 300; }
+    .sl-why .mode-tag { top: -6px; left: 50%; translate: -50% -100%; }
+    /* The rings (from 901 px wide): your data, free tools, products by industry, Support, and the way out. */
+    .sl-core { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 20px 40px; align-items: center; align-content: center; padding: 20px 0; }
+    .core-list { display: none; }
+    .rings-key { list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+    .rings-key li { display: grid; grid-template-columns: 20px 1fr; gap: 12px; align-items: start; }
+    .rings-key i { width: 17px; height: 17px; margin-top: 2px; border-radius: 50%; border: 2px dotted var(--accent); box-sizing: border-box; }
+    .rings-key li:nth-child(1) i { background: var(--accent); border-style: solid; }
+    .rings-key li:nth-child(2) i { border: 1.5px dotted var(--text-muted); }
+    .rings-key li:nth-child(3) i { border: 3.5px dotted var(--accent); }
+    .rings-key li:nth-child(4) i { border: 4px double #fde047; }
+    .rings-key li:nth-child(5) i { border-radius: 0; border: 0; border-top: 3px dotted var(--accent); height: 0; margin-top: 10px; }
+    .rings-key b { display: block; font-family: var(--display); font-weight: 800; font-size: 1rem; }
+    .rings-key span { color: var(--text-muted); font-size: var(--fs-sm); }
+    .rings { position: relative; justify-self: center; width: min(100%, calc(100svh - var(--nav-h) - 56px), 760px); aspect-ratio: 1; container-type: inline-size; }
+    .rings svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .rings .band { fill: none; stroke: rgba(234,179,8,.07); }
+    .rings .lab { fill: var(--accent); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    .rings .lab.dim { fill: var(--text-muted); }
+    .rings .lab.tip { font-size: 11px; letter-spacing: .14em; fill: #fde047; }
+    .rings .lab.tip.dim { fill: var(--text-muted); }
+    .rl { position: absolute; translate: -50% -50%; font-family: var(--mono); font-size: clamp(9px, 1.45cqi, 12px); font-weight: 700; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--accent); white-space: nowrap; pointer-events: none; }
+    .rc.svc { border-color: rgba(253,224,71,.55); }
+    .rings-core { position: absolute; left: 50%; top: 50%; width: 20%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      background: radial-gradient(circle, rgba(234,179,8,.32), rgba(234,179,8,.08) 70%, transparent 71%); }
+    .rings-core b { font-family: var(--display); font-weight: 900; font-size: clamp(1rem, 3.2cqi, 1.45rem); letter-spacing: -0.02em; color: var(--accent); }
+    .rings-core span { margin-top: 3px; font-size: clamp(10px, 1.6cqi, 13px); color: var(--text-sec); line-height: 1.3; }
+    .rc { position: absolute; translate: -50% -50%; display: inline-flex; align-items: center; gap: .45em; padding: .4em .8em .4em .55em;
+      border: 1px solid var(--border); border-radius: 999px; background: #0b0b0b; color: var(--text); text-decoration: none; font-weight: 600;
+      font-size: clamp(11px, 1.95cqi, 15px); white-space: nowrap; transition: border-color .18s, background .18s; }
+    .rc:hover, .rc:focus-visible { border-color: var(--accent); background: #1a1708; outline: none; z-index: 1; }
+    .rc i { width: 1.15em; height: 1.15em; background: var(--accent); -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; }
+    .rc.soon { color: var(--text-muted); } .rc.soon i { background: var(--text-muted); }
+    .rc.more { color: var(--accent); border-color: var(--accent-dim); }
+    .rc.big { font-size: clamp(13px, 2.3cqi, 17px); border-color: var(--accent); padding: .5em .95em .5em .65em; }
+    .rings-out { position: absolute; left: 87%; top: 50%; translate: 0 -50%; width: max(170px, 22cqi); }
+    .rings-out b { display: block; font-family: var(--display); font-weight: 900; font-size: clamp(1rem, 2.6cqi, 1.25rem); line-height: 1.1; }
+    .rings-out em { font-style: normal; color: var(--accent); }
+    .rings-out > span { display: block; margin-top: 4px; font-size: var(--fs-sm); color: var(--text-muted); }
+    .rings-out a { display: inline-block; margin-top: 8px; color: var(--accent); font-weight: 700; font-size: var(--fs-sm); text-decoration: none; }
+    .rings-out a:hover, .rings-out a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+    /* Products, and who looks after them. */
+    .core-list { flex-direction: column; justify-content: center; gap: clamp(12px, 2.2vh, 26px); }
+    .core-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 48px; }
+    .core-col h3 { margin: 0 0 2px; font-family: var(--mono); font-size: var(--fs-label); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+    .core-row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: clamp(6px, 1.1vh, 11px) 14px;
+      margin: 0 -14px; border-radius: 12px; color: inherit; text-decoration: none; transition: background .18s; }
+    .core-row:hover, .core-row:focus-visible { background: var(--accent-faint); outline: none; }
+    .core-row .sw-glyph { position: static; translate: none; width: 32px; height: 32px; justify-self: center; }
+    .core-row strong { display: block; font-family: var(--display); font-weight: 800; font-size: 1.2rem; }
+    .core-row strong small { margin-left: 10px; font-family: var(--mono); font-size: var(--fs-label); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+    .core-row span.l { color: var(--text-sec); font-size: var(--fs-sec); }
+    .core-row em { font-style: normal; font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); text-align: right; }
+    .core-row em.soon { color: var(--text-muted); }
+    .core-leave { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 24px; align-items: center; padding-top: clamp(12px, 2vh, 22px); border-top: 1px solid var(--border); }
+    .core-leave .sl-stage { min-height: 0; height: 110px; }
+    .core-leave h3 { margin: 0; font-family: var(--display); font-weight: 900; letter-spacing: -0.02em; font-size: clamp(1.3rem, 1rem + 1vw, 1.8rem); }
+    .core-leave h3 .gold { color: var(--accent); }
+    .leave-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .leave-list li { display: flex; gap: 10px; }
+    .leave-list b { font-family: var(--mono); font-size: var(--fs-label); color: var(--text-muted); padding-top: 3px; }
+    .leave-list h4 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 1.05rem; }
+    .leave-list h4 a { color: var(--accent); }
+    .leave-list p { margin: 2px 0 0; color: var(--text-sec); font-size: var(--fs-sec); line-height: 1.45; }
+    /* The pager: where you are, and a way to any slide. */
+    .pager { position: fixed; right: max(14px, var(--pad-r)); top: 50%; z-index: 5; translate: 0 -50%; display: flex; flex-direction: column; gap: 4px; }
+    .pager a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 5px 0; text-decoration: none; color: var(--text-muted);
+      font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .1em; text-transform: uppercase; }
+    .pager a span { opacity: 0; transform: translateX(6px); transition: opacity .2s, transform .2s; }
+    .pager:hover a span, .pager a[aria-current="true"] span { opacity: 1; transform: none; }
+    .pager a i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; transition: background .2s, transform .2s; }
+    .pager a[aria-current="true"] { color: var(--accent); } .pager a[aria-current="true"] i { background: var(--accent); transform: scale(1.3); }
+    .pager:not(:hover) a:not([aria-current="true"]) span { width: 0; overflow: hidden; }
+    /* Narrower than this, the pager's names would sit on the slides (the rings' way out): dots only, names on hover. */
+    @media (max-width: 1599px) { .pager:not(:hover) a span { width: 0; overflow: hidden; opacity: 0; } }
+    @media (max-width: 1100px) { .pr-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 900px) {
+      .hx-ind { grid-template-columns: minmax(0, 1fr); }
+      .sl-why { grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; padding-top: 18px; }
+      .sl-why .sl-stage { min-height: 0; height: 30svh; aspect-ratio: auto; align-self: stretch; order: -1; margin-top: 30px; }
+      .sl-lede, .pr-cap { font-size: var(--fs-sec); }
+      .pr-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 14px; }
+      .pr-t { padding: 8px 8px 11px; } .pr-t span { display: none; } .pr-t strong { font-size: .9rem; }
+      .core-cols { grid-template-columns: minmax(0, 1fr); }
+      .sl-core { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+      .rings, .rings-key, .core-side .sl-lede { display: none; }
+      .core-list { display: flex; }
+      .core-leave { grid-template-columns: 80px minmax(0, 1fr); }
+      .core-leave .sl-stage { height: 76px; }
+      .leave-list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .hx-chip { padding: 5px 11px 5px 8px; font-size: var(--fs-sm); } .hx-chips { gap: 6px; margin-top: 8px; }
+      .pager { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-snap-stop: normal; } .sl-why.auto .pr-t::after, .pr-mode button.run::before { animation: none; } }
     @media (max-width: 900px) {
       .hx { grid-template-columns: minmax(0, 1fr); padding-top: 76px; gap: 18px; }
       .hx-c { order: -1; width: min(60vw, 260px); margin: 0 auto -10px; }
@@ -273,6 +441,25 @@
     }
     :root[data-carino-theme="color"] #diagBox.diag-dropdown { box-shadow: 0 0 0 100vmax rgba(10, 20, 40, .35), var(--ct-shadow-3, 0 24px 60px rgba(0,0,0,.2)); }
     /* ── the help pane (#hand) ── */
+    /* The mail form in the help pane. */
+    .mail { display: flex; flex-direction: column; gap: 14px; padding: clamp(18px, 3vh, 26px) clamp(20px, 4vw, 48px) 0; }
+    .mail-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+    .mail-kinds legend { width: 100%; margin-bottom: 8px; color: var(--accent); }
+    .mail-kinds label { position: relative; cursor: pointer; }
+    .mail-kinds input { position: absolute; opacity: 0; pointer-events: none; }
+    .mail-kinds span { display: inline-block; padding: 9px 16px; border: 1px solid var(--border); border-radius: 999px; font-weight: 700; font-size: var(--fs-sec);
+      color: var(--text-sec); transition: border-color .18s, background .18s, color .18s; }
+    .mail-kinds input:checked + span { color: var(--accent); border-color: var(--accent); background: var(--accent-faint); }
+    .mail-kinds input:focus-visible + span { box-shadow: 0 0 0 3px var(--accent-faint); border-color: var(--accent); }
+    .mail-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .mail .field { min-width: 0; }
+    .mail .textarea { min-height: 250px; font-family: var(--sans); }
+    .mail-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .mail-go .btn { text-decoration: none; }
+    .mail-to { font-family: var(--mono); font-size: var(--fs-sm); color: var(--text-muted); }
+    .mail-note { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
+    .mail-note.ok { color: var(--ok); }
+    @media (max-width: 640px) { .mail-row { grid-template-columns: minmax(0, 1fr); } }
     .where h1, .where h2, .z-txt h2, .why-card h3, .band h2 { overflow-wrap: break-word; }
     .zoom {
       position: fixed; inset: 60px 0 0 0; z-index: 90; display: flex; align-items: center; justify-content: center;
@@ -466,23 +653,113 @@
   <p class="cn-third"><span data-i18n>JavaScript: every script this page runs is free software, listed with its licence and source for GNU LibreJS.</span> <a href="jslicense.html" rel="jslicense">jslicense.html</a></p>
 </div>
 
+<canvas id="deckDots" aria-hidden="true"></canvas>
 <main>
-  <section class="hx wrap landing-hero" aria-labelledby="hxTitle">
+  <section class="hx wrap landing-hero slide" id="home" data-dots="hero" aria-labelledby="hxTitle">
     <div>
       <h1 id="hxTitle"><span data-i18n>Software you control</span> <span class="gold" data-i18n>with data you own,</span><span class="hx-tag" data-i18n>open for everyone and free for anyone.</span></h1>
       <p class="hx-lede" data-i18n>Run free tools in your browser or on your own hardware. We can help with setup, customization and support.</p>
+      <nav class="hx-go" aria-label="Services">
+        <a class="btn btn-primary" href="#consult"><span data-i18n>Consulting</span></a>
+        <a class="btn" href="https://support.carino.systems/" target="_blank" rel="noopener"><span data-i18n>Support</span></a>
+        <a class="btn" href="https://shop.carino.systems/" target="_blank" rel="noopener"><span data-i18n>Shop</span></a>
+        <a class="btn" href="https://donate.carino.systems/" target="_blank" rel="noopener"><span data-i18n>Donate</span></a>
+      </nav>
+    </div>
+    <div class="hx-c" aria-hidden="true"><canvas id="cdots"></canvas></div>
+    <nav class="hx-ind" id="hxInd" aria-label="Industries"></nav>
+  </section>
+  <section class="slide sl-why wrap" id="why" data-dots="why" data-scene="files" aria-labelledby="whyTitle">
+    <div class="sl-text">
+      <p class="t-label sl-k" data-i18n>Why Carino</p>
+      <h2 id="whyTitle"><span data-i18n>Your software, creating your files,</span> <span class="gold" data-i18n>under your control on your network.</span></h2>
+      <p class="sl-lede" data-i18n>AI makes software easy to build. What matters now is who controls it.</p>
+      <div class="pr-tabs" role="tablist" aria-label="Principles" id="prTabs">
+        <button type="button" role="tab" class="pr-t" data-p="files" aria-selected="true" aria-controls="prPanel"><b>01</b><strong data-i18n>Files</strong><span data-i18n>your documents and images</span></button>
+        <button type="button" role="tab" class="pr-t" data-p="intranet" aria-selected="false" aria-controls="prPanel"><b>02</b><strong data-i18n>Intranet</strong><span data-i18n>your private network</span></button>
+        <button type="button" role="tab" class="pr-t" data-p="source" aria-selected="false" aria-controls="prPanel"><b>03</b><strong data-i18n>Source code</strong><span data-i18n>how the software is written</span></button>
+        <button type="button" role="tab" class="pr-t" data-p="ai" aria-selected="false" aria-controls="prPanel"><b>04</b><strong data-i18n>AI</strong><span data-i18n>language models</span></button>
+      </div>
+      <div id="prPanel" role="tabpanel" aria-live="polite">
+        <div class="pr-body" data-p="files">
+          <h3 data-i18n>Your files stay with you.</h3>
+          <p class="pr-cap c" data-i18n>Processed on your device. Nothing uploaded.</p>
+          <p class="pr-cap u" data-i18n>Uploaded to someone else’s server.</p>
+          <p class="pr-num"><span data-i18n>Files sent away</span> <b class="u">3</b><b class="c">0</b></p>
+        </div>
+        <div class="pr-body" data-p="intranet">
+          <h3 data-i18n>Less to attack.</h3>
+          <p class="pr-cap c" data-i18n>Your services stay inside, behind one gate.</p>
+          <p class="pr-cap u" data-i18n>Every service open to the internet.</p>
+          <p class="pr-num"><span data-i18n>Services facing the internet</span> <b class="u">6</b><b class="c">1</b></p>
+        </div>
+        <div class="pr-body" data-p="source">
+          <h3 data-i18n>Yours to read, change and keep.</h3>
+          <p class="pr-cap c" data-i18n>Open source: it keeps working, with or without us.</p>
+          <p class="pr-cap u" data-i18n>Closed: only the vendor can fix it.</p>
+          <p class="pr-num"><span data-i18n>Who can fix it</span> <b class="u" data-i18n>one vendor</b><b class="c" data-i18n>anyone</b></p>
+        </div>
+        <div class="pr-body" data-p="ai">
+          <h3 data-i18n>No AI just because everyone has it.</h3>
+          <p class="pr-cap c" data-i18n>And if you use it, it runs on your own computer, so your data never leaks.</p>
+          <p class="pr-cap u" data-i18n>Everywhere, sending your data out.</p>
+          <p class="pr-num"><span data-i18n>Prompts sent out</span> <b class="u" data-i18n>all of them</b><b class="c" data-i18n>none</b></p>
+        </div>
+        <div class="pr-mode" role="group" aria-label="Compare" id="prMode">
+          <button type="button" data-mode="usual" aria-pressed="false"><span data-i18n>The usual way</span></button>
+          <span aria-hidden="true">→</span>
+          <button type="button" data-mode="carino" aria-pressed="true"><span data-i18n>With Carino</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="sl-stage" role="img" aria-label="The principle, drawn in dots">
+      <p class="mode-tag" aria-hidden="true"><span class="u" data-i18n>The usual way</span><span class="c" data-i18n>With Carino</span></p>
+    </div>
+  </section>
+  <section class="slide sl-core wrap" id="core" data-dots="products" aria-labelledby="coreTitle">
+    <div class="core-side">
+      <p class="t-label sl-k" data-i18n>What we make</p>
+      <h2 id="coreTitle" data-i18n>Products</h2>
+      <p class="sl-lede" data-i18n>Everything we make is built around your data, and nothing closes the way out.</p>
+      <ul class="rings-key">
+        <li><i></i><div><b data-i18n>Your data</b><span data-i18n>Your files, your network, your code.</span></div></li>
+        <li><i></i><div><b data-i18n>Tools</b><span data-i18n>For anyone, in the browser.</span></div></li>
+        <li><i></i><div><b data-i18n>Specialized products</b><span data-i18n>By industry, side by side. Installed and supported.</span></div></li>
+        <li><i></i><div><b data-i18n>Services</b><span data-i18n>Consulting, support, the shop, and where to donate.</span></div></li>
+        <li><i></i><div><b data-i18n>The opening</b><span><span data-i18n>Free to leave,</span> <span data-i18n>and keep what works.</span></span></div></li>
+      </ul>
+    </div>
+    <!-- The rings: drawn in a 760-unit square, the C's own ring (open from
+         -38° to 38°) at three radii. The page places the chips; the deck's
+         dots draw the rings and the way out (cdeck.js reads data-geom). -->
+    <div class="rings" id="rings" data-geom='{"c":380,"r":[150,262,350],"a":[38,322]}' role="group" aria-label="Products">
+      <svg viewBox="0 0 760 760" aria-hidden="true" id="ringsArt"></svg>
+      <div class="rings-core"><b data-i18n>Your data</b><span data-i18n>files · network · code</span></div>
+      <div class="rings-out"><b><span data-i18n>Free to leave,</span> <em data-i18n>and keep what works.</em></b><span data-i18n>Open code, plain files.</span><a href="#quote"><span data-i18n>Work with Carino</span> →</a></div>
+    </div>
+    <div class="core-list">
+    <div class="core-cols" id="coreCols"></div>
+    <div class="core-leave" id="leave">
+      <div class="sl-stage" aria-hidden="true"></div>
+      <div>
+        <h3><span data-i18n>Free to leave,</span> <span class="gold" data-i18n>and keep what works.</span></h3>
+        <ol class="leave-list">
+          <li><b>01</b><div><h4 data-i18n>Run it yourself</h4><p data-i18n>Code, install steps and docs are public.</p></div></li>
+          <li><b>02</b><div><h4 data-i18n>Hire anyone</h4><p data-i18n>Any IT person can maintain it.</p></div></li>
+          <li><b>03</b><div><h4><a href="#quote" data-i18n>Work with Carino</a></h4><p data-i18n>Setup, changes and support plans.</p></div></li>
+        </ol>
+      </div>
+    </div>
+    </div>
+  </section>
+  <section class="ex wrap slide" id="explore" data-dots="none" aria-labelledby="exTitle">
+    <div class="ex-head">
+      <h2 id="exTitle"><span data-i18n>Explore software</span><span class="ex-n" id="exN"></span></h2>
       <label class="find">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <input type="search" id="find" autocomplete="off" spellcheck="false" placeholder="Search by task or product, e.g. “map my network”" aria-label="Search by task or product" aria-controls="grid">
         <kbd aria-hidden="true">/</kbd>
       </label>
-      <p class="hx-help"><span data-i18n>Need it set up or changed for your work?</span> <a href="#hand"><span data-i18n>Talk to us</span> →</a></p>
-    </div>
-    <div class="hx-c" aria-hidden="true"><canvas id="cdots"></canvas></div>
-  </section>
-  <section class="ex wrap" id="explore" aria-labelledby="exTitle">
-    <div class="ex-head">
-      <h2 id="exTitle"><span data-i18n>Explore software</span><span class="ex-n" id="exN"></span></h2>
       <div class="sw-tabs" role="tablist" aria-label="Industries" id="tabs"></div>
     </div>
     <div class="sw-grid" id="grid" role="tabpanel" aria-labelledby="exTitle">
@@ -498,6 +775,13 @@
     </div>
   </section>
 </main>
+<nav class="pager" id="pager" aria-label="Sections">
+  <a href="#safe" data-s="home"><span data-i18n>Start</span><i></i></a>
+  <a href="#why" data-s="why"><span data-i18n>Why Carino</span><i></i></a>
+  <a href="#products" data-s="core"><span data-i18n>Products</span><i></i></a>
+  <a href="#tools" data-s="explore"><span data-i18n>All software</span><i></i></a>
+</nav>
+
 
 <!-- The help pane. Markup, so i18n.js translates it in place. -->
 <div class="zoom" id="zoom" hidden>
@@ -508,8 +792,30 @@
         <h2 data-i18n>Would you like a hand?</h2>
         <p class="z-line" data-i18n>If you would like one of these set up properly for your clinic or office — or something built for the way you actually work — write to me and we will talk it through.</p>
       </div>
-      <!-- The ways to reach me, each named for what it is. A mail address
-           joins them once there is one meant for this. -->
+      <!-- Mail to info@carino.systems: pick what it is about, and the subject
+           and message are written for you to finish. The visitor's own mail
+           app sends it (a mailto: link); nothing passes through this page. -->
+      <form class="mail" id="mailForm" novalidate>
+        <fieldset class="mail-kinds">
+          <legend class="t-label" data-i18n>What is it about?</legend>
+          <label><input type="radio" name="mailKind" value="consult"><span data-i18n>Consulting</span></label>
+          <label><input type="radio" name="mailKind" value="quote" checked><span data-i18n>Ask for a quote</span></label>
+          <label><input type="radio" name="mailKind" value="product"><span data-i18n>A question about a product</span></label>
+          <label><input type="radio" name="mailKind" value="other"><span data-i18n>Something else</span></label>
+        </fieldset>
+        <div class="mail-row">
+          <div class="field" id="mailProdF"><label for="mailProd" data-i18n>Product</label><select class="select" id="mailProd"></select></div>
+          <div class="field"><label for="mailName" data-i18n>Your name</label><input class="input" id="mailName" autocomplete="name"></div>
+        </div>
+        <div class="field"><label for="mailSubj" data-i18n>Subject</label><input class="input" id="mailSubj"></div>
+        <div class="field"><label for="mailBody" data-i18n>Message</label><textarea class="textarea" id="mailBody" rows="9"></textarea></div>
+        <div class="mail-go">
+          <a class="btn btn-primary" id="mailSend" href="mailto:info@carino.systems"><span data-i18n>Open in your mail app</span></a>
+          <button type="button" class="btn" id="mailCopy"><span data-i18n>Copy the message</span></button>
+          <span class="mail-to">info@carino.systems</span>
+        </div>
+        <p class="mail-note" id="mailNote" data-i18n>Your mail app sends it; nothing goes through this page.</p>
+      </form>
       <div class="z-ways">
         <a class="way" href="https://www.linkedin.com/in/miguelcarino94/" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
@@ -524,6 +830,7 @@
 </div>
 
 <script src="./assets/js/cdots.js"></script>
+<script src="./assets/js/cdeck.js"></script>
 <script src="./assets/js/tops.js"></script>
 <script>
 // @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPL-3.0-or-later
@@ -539,7 +846,9 @@
 
    Addresses: bare = the top; #products and #products/<industry> open the
    grid on that tab; #tools (and the old #services and industry addresses)
-   on More tools; #t/<slug> outlines that one card; #hand opens the help pane.
+   on More tools; #t/<slug> outlines that one card; #hand opens the help pane,
+   #quote and #quote/<slug> with a quote request ready (for that product),
+   #ask/<slug> with a question about one, #consult with a consulting request.
 
    Everything is inside one closure: i18n.js is a classic script sharing the
    global scope and declares its own top-level `t`. Only renderTools is
@@ -560,18 +869,25 @@ const GO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
    picture (a screenshot and where to frame it, or the mark's pictogram), the
    one line, and where it runs. */
 const PRODUCTS = [
-  { ind: 'infrastructure', ref: 'Topo', name: 'Topo', shot: 'topo', pos: '30% 40%', line: 'A network register that checks itself.', runs: ['browser'] },
-  { ind: 'infrastructure', ref: 'Carino Images', name: 'Custom Images', shot: 'images', pos: '50% 20%', line: 'Systems built for one job each.', runs: ['self-hosted'] },
-  { ind: 'infrastructure', ref: 'Carino Offline', name: 'Offline', shot: 'offline', pos: '50% 0%', line: 'Plan for the day the internet goes away.', runs: ['self-hosted'] },
-  { ind: 'health', ref: 'Carino Retina', name: 'Retina', shot: 'retina', pos: '55% 50%', line: 'Eye exams, refraction and dispensing.', runs: ['browser'] },
-  { ind: 'health', ref: 'Carino DICOM', name: 'DICOM', shot: 'dicom', pos: '0% 0%', line: 'Keeps imaging moving when a system goes down.', runs: ['self-hosted'] },
-  { ind: 'health', ref: 'Carino DICOM Editor', name: 'DICOM Editor', shot: 'dcm', pos: '50% 30%', line: 'View, fix and de-identify DICOM files.', runs: ['browser'] },
-  { ind: 'health', ref: 'Carino Clinic', name: 'Clinic', line: 'One record for every patient, whatever they bring.', runs: ['browser', 'desktop'] },
-  { ind: 'multimedia', ref: 'ButterEye', name: 'ButterEye', shot: 'buttereye', pos: '50% 74%', line: 'Make videos play smoother', runs: ['desktop'] },
-  { ind: 'business', ref: 'Quote', name: 'Quote', shot: 'quote', pos: '50% 0%', line: 'Quotes your clients can read in a minute.', runs: ['browser'] },
-  { ind: 'business', ref: 'Desk', name: 'Desk', shot: 'desk', pos: '50% 0%', line: 'Canned replies, filled in and ready to send.', runs: ['browser'] },
+  { ind: 'infrastructure', ref: 'Carino Support', name: 'Support', line: 'Someone to call when IT breaks.', tech: 'Managed IT', runs: ['desktop'] },
+  { ind: 'infrastructure', ref: 'Topo', name: 'Topo', shot: 'topo', pos: '30% 40%', line: 'A map of your network.', tech: 'Network documentation', runs: ['browser'] },
+  { ind: 'infrastructure', ref: 'CVE Database', name: 'CVE Radar', line: 'Alerts when your systems have a known flaw.', tech: 'CVE tracking', runs: ['browser'] },
+  { ind: 'infrastructure', ref: 'Carino Images', name: 'Custom Images', shot: 'images', pos: '50% 20%', line: 'Computers set up for one job.', tech: 'OS images', runs: ['self-hosted'], soon: true },
+  { ind: 'infrastructure', ref: 'Carino Offline', name: 'Offline', shot: 'offline', pos: '50% 0%', line: 'Keep working without the internet.', tech: 'Offline-first intranet', runs: ['self-hosted'], soon: true },
+  { ind: 'health', ref: 'Carino Retina', name: 'Retina', shot: 'retina', pos: '55% 50%', line: 'Software for eye clinics.', tech: 'Optometry EHR', runs: ['browser'] },
+  { ind: 'health', ref: 'Carino DICOM', name: 'DICOM', shot: 'dicom', pos: '0% 0%', line: 'Stores your medical images.', tech: 'PACS', runs: ['self-hosted'] },
+  { ind: 'health', ref: 'Carino DICOM Editor', name: 'DICOM Editor', shot: 'dcm', pos: '50% 30%', line: 'Open and fix medical images.', tech: 'DICOM viewer', runs: ['browser'] },
+  { ind: 'health', ref: 'Carino Clinic', name: 'Clinic', line: 'One record per patient.', tech: 'EHR', runs: ['browser', 'desktop'] },
+  { ind: 'multimedia', ref: 'ButterEye', name: 'ButterEye', line: 'Make videos play smoother.', tech: 'Frame interpolation', runs: ['desktop'] },
 ];
-const TABS = [['all', 'All'], ['infrastructure', 'Infrastructure'], ['health', 'Health'], ['multimedia', 'Multimedia'], ['business', 'Business'], ['tools', 'More tools']];
+const TABS = [['all', 'All'], ['infrastructure', 'Infrastructure'], ['health', 'Health'], ['multimedia', 'Multimedia'], ['tools', 'More tools']];
+/* The services: the rings' outer layer and the hero's buttons. Consulting opens the mail form. */
+const SERVICES = [
+  ['Consulting', '#consult', 'assets/marks/consult-glyph.svg'],
+  ['Support', 'https://support.carino.systems/', 'assets/marks/hardware-glyph.svg'],
+  ['Shop', 'https://shop.carino.systems/', 'assets/marks/shop-glyph.svg'],
+  ['Donate', 'https://donate.carino.systems/', 'assets/marks/donate-glyph.svg'],
+];
 const RUNS = { browser: 'Browser', 'self-hosted': 'Self-hosted', desktop: 'Desktop' };
 /* In the registry but kept off the hub (and out of its search) for now. */
 const HUB_HIDDEN = new Set([]);
@@ -656,7 +972,7 @@ function card(it, i) {
     : `<span class="sw-art" aria-hidden="true">${it.glyph ? `<span class="sw-glyph" style="--g:url(${esc(it.glyph)})"></span>` : `<span class="sw-ico">${esc(it.icon || '')}</span>`}</span>`;
   return `<a class="sw-card${lit === it.ref ? ' hit' : ''}" href="${esc(it.tool.url)}"${newTab(it.tool.url)} style="--i:${i}" data-slug="${esc(SLUGS.get(it.ref))}">${art}` +
     `<span class="sw-body"><span class="sw-name">${esc(it.plain)}${GO}</span><span class="sw-line">${esc(it.line)}</span>` +
-    `<span class="sw-foot"><span class="sw-runs">${it.runs.map((r) => esc(T(RUNS[r]))).join(' · ')}</span>` +
+    `<span class="sw-foot"><span class="sw-runs">${it.soon ? esc(T('Coming soon')) + ' · ' : ''}${it.runs.map((r) => esc(T(RUNS[r]))).join(' · ')}</span>` +
     `${it.real ? `<span class="sw-real">${esc(it.real)}</span>` : ''}</span></span></a>`;
 }
 function draw(animate) {
@@ -702,15 +1018,69 @@ function backOut() {
   else { history.replaceState(null, '', location.pathname + location.search); closePane(); }
 }
 
+/* ── mail: a message to info@carino.systems, from a template ──
+   Four kinds: consulting, a quote, a question about a product, anything else. Each
+   writes the subject and the message, in the visitor's language, for them
+   to finish; changing the product or the name rewrites them unless the
+   visitor has already edited them, and changing the kind always does. The
+   button is a mailto: link, so the visitor's own mail app sends it; Copy
+   puts the same message on the clipboard for webmail. */
+const MAIL_TO = 'info@carino.systems';
+const MAIL = {
+  quote: ['Quote request: {product}', 'Hello Carino,\n\nI would like a quote for {product}.\n\nOrganisation:\nCity:\nHow many people or computers:\nWhat we need it for:\n\nThank you,\n{name}'],
+  product: ['Question about {product}', 'Hello Carino,\n\nI have a question about {product}:\n\n\nThank you,\n{name}'],
+  consult: ['Consulting request', 'Hello Carino,\n\nWe would like help with:\n\n\nOrganisation:\nCity:\nWhen we would like to start:\n\nThank you,\n{name}'],
+  other: ['Hello from carino.systems', 'Hello Carino,\n\n\nThank you,\n{name}'],
+};
+const MAIL_EXTRA = ['Setup or custom work', 'Not sure yet'];
+let mailEdited = false;
+const mailKind = () => document.querySelector('input[name="mailKind"]:checked').value;
+function mailProducts() {
+  const sel = $('mailProd'), was = sel.value;
+  sel.innerHTML = ITEMS.filter((it) => it.ind !== 'tools').map((it) => `<option value="${esc(SLUGS.get(it.ref))}">${esc(it.tool.name === it.plain ? it.plain : `${it.plain} (${it.tool.name})`)}</option>`).join('') +
+    MAIL_EXTRA.map((x) => `<option value="${esc(x)}">${esc(T(x))}</option>`).join('');
+  if (was) sel.value = was;
+}
+function mailWrite(force) {
+  const kind = mailKind(), sel = $('mailProd');
+  $('mailProdF').hidden = kind === 'other' || kind === 'consult';
+  if (force || !mailEdited) {
+    const product = sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : '', name = $('mailName').value.trim();
+    const fill = (x) => T(x).replace(/\{product\}/g, product).replace(/\{name\}/g, name);
+    $('mailSubj').value = fill(MAIL[kind][0]);
+    $('mailBody').value = fill(MAIL[kind][1]);
+    mailEdited = false;
+  }
+  $('mailSend').href = `mailto:${MAIL_TO}?subject=${encodeURIComponent($('mailSubj').value)}&body=${encodeURIComponent($('mailBody').value)}`;
+}
+// Open the pane for an address: #hand, #consult, #quote, #quote/<slug> or #ask/<slug>.
+function mailPane(h) {
+  const [what, slug] = h.split('/');
+  const kind = { quote: 'quote', ask: 'product', consult: 'consult' }[what] || null;
+  if (kind) document.querySelector(`input[name="mailKind"][value="${kind}"]`).checked = true;
+  if (slug && BYSLUG.has(slug)) $('mailProd').value = SLUGS.get(BYSLUG.get(slug));
+  if (kind || slug) mailWrite(true);
+  openPane('hand');
+}
+$('mailForm').addEventListener('change', (e) => { if (e.target.name === 'mailKind') mailWrite(true); else if (e.target.id === 'mailProd') mailWrite(); });
+$('mailName').addEventListener('input', () => mailWrite());
+for (const id of ['mailSubj', 'mailBody']) $(id).addEventListener('input', () => { mailEdited = true; mailWrite(); });
+$('mailForm').addEventListener('submit', (e) => e.preventDefault());
+$('mailCopy').addEventListener('click', async () => {
+  const text = `${T('To')}: ${MAIL_TO}\n${T('Subject')}: ${$('mailSubj').value}\n\n${$('mailBody').value}`, note = $('mailNote');
+  try { await navigator.clipboard.writeText(text); note.textContent = T('Copied. Paste it into a message to info@carino.systems.'); note.classList.add('ok'); }
+  catch (err) { note.textContent = T('Could not copy: select the message and copy it yourself.'); note.classList.remove('ok'); }
+});
+
 /* ── addresses ── */
 const OLD_TOOLS = ['tools', 'services', 'products/personal', 'files', 'media', 'systems', 'network', 'security', 'learn', 'fun', 'medical'];
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (!booted) setTab('all', { hash: false });             // the grid is drawn whatever the address
-  if (h === 'hand') { openPane('hand'); return; }
+  if (/^(hand|quote|ask\/|consult$)/.test(h)) { mailPane(h); return; }
   closePane();
   if (!h || h === 'safe') { if (booted) window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); if (h) history.replaceState(null, '', location.pathname + location.search); return; }
-  if (h === 'products') { setTab('all', { hash: false }); toGrid(true); return; }
+  if (h === 'products') { $('core').scrollIntoView({ behavior: booted && !still() ? 'smooth' : 'auto' }); return; }
   if (h.startsWith('products/') && TABS.some(([x]) => x === h.slice(9))) { setTab(h.slice(9), { hash: false }); toGrid(true); return; }
   if (OLD_TOOLS.includes(h)) { setTab('tools', { hash: false }); toGrid(true); return; }
   if (h.startsWith('t/') && BYSLUG.has(h.slice(2))) {
@@ -736,11 +1106,12 @@ function wire() {
   // #hand is pushed, so Back closes it.
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = e.target.closest('a[href="#hand"]');
+    const a = e.target.closest('a[href^="#hand"], a[href^="#quote"], a[href^="#ask/"], a[href="#consult"]');
     if (a) {
       e.preventDefault();
-      if (location.hash !== '#hand') history.pushState({ pane: true }, '', '#hand');
-      openPane('hand');
+      const to = a.getAttribute('href');
+      if (location.hash !== to) history.pushState({ pane: true }, '', to);
+      mailPane(to.slice(1));
       return;
     }
     if (e.target.closest('[data-close]') || e.target === $('zoom')) { e.preventDefault(); backOut(); }
@@ -785,6 +1156,155 @@ function wire() {
   window.addEventListener('popstate', route);
 }
 
+/* ── the industries: in the hero, each with its products; on the Products
+   slide, one row each with a plain line and its technical name ── */
+const INDS = () => TABS.filter(([id]) => id !== 'all' && id !== 'tools');
+const glyphOf = (it) => (it.tool.mark ? it.tool.mark.replace(/\.svg$/, '-glyph.svg') : '');
+function drawCore() {
+  $('hxInd').innerHTML = INDS().map(([id, label]) => `<div><h2>${esc(T(label))} <a href="#products">${esc(T('Products'))} →</a></h2><div class="hx-chips">` +
+    ITEMS.filter((it) => it.ind === id && it.ref !== 'Carino Support').map((it) => `<a class="hx-chip${it.soon ? ' soon' : ''}" href="${esc(it.tool.url)}"${newTab(it.tool.url)}` +
+      `${it.soon ? ` title="${esc(T('Coming soon'))}"` : ''}><i style="--g:url(${esc(glyphOf(it))})" aria-hidden="true"></i>${esc(it.plain)}</a>`).join('') + '</div></div>').join('');
+  $('hxInd').setAttribute('aria-label', T('Industries'));
+  drawRings();
+  $('coreCols').innerHTML = INDS().map(([id, label]) => `<div class="core-col"><h3>${esc(T(label))}</h3>` +
+    ITEMS.filter((it) => it.ind === id).map((it) =>
+      `<a class="core-row" href="${esc(it.tool.url)}"${newTab(it.tool.url)}><span class="sw-glyph" style="--g:url(${esc(glyphOf(it))})" aria-hidden="true"></span>` +
+      `<span><strong>${esc(it.plain)}<small>${esc(T(it.tech || ''))}</small></strong><span class="l">${esc(it.line)}</span></span>` +
+      `<em class="${it.soon ? 'soon' : ''}">${esc(it.soon ? T('Coming soon') : T(RUNS[it.runs[0]]))}</em></a>`).join('') + '</div>').join('');
+}
+
+/* The rings: chips placed round the C's three radii, in 760-unit space.
+   Inner, the general tools (a few by name, and the way to all of them);
+   middle, the specialized products, an industry to a section, each section
+   as wide as it needs (none ranked); outer, the services. Each ring is
+   named at its tip, by the opening. Labels in the SVG. */
+const RING_TOOLS = ['files', 'password', 'vitae', 'ping', 'kanban'];
+function drawRings() {
+  const box = $('rings'), G = JSON.parse(box.dataset.geom), [R1, R2, R3] = G.r, [A0, A1] = G.a;
+  const P = (r, deg) => [G.c + r * Math.cos(deg * Math.PI / 180), G.c - r * Math.sin(deg * Math.PI / 180)];
+  const pct = (v) => (v / (2 * G.c) * 100).toFixed(2) + '%';
+  const chip = (deg, r, { href, mark = '', label, cls = '', soon = false, sec = '', pref = '' }) => {
+    const [x, y] = P(r, deg);
+    return `<a class="rc ${cls}${soon ? ' soon' : ''}" href="${esc(href)}"${newTab(href)} style="left:${pct(x)};top:${pct(y)}"${sec ? ` data-sec="${sec}"` : ''}${pref !== '' ? ` data-pref="${pref}"` : ''}` +
+      `${soon ? ` title="${esc(T('Coming soon'))}"` : ''}>${mark ? `<i style="--g:url(${esc(mark)})" aria-hidden="true"></i>` : ''}${esc(label)}</a>`;
+  };
+  const ofItem = (it, extra = {}) => ({ href: it.tool.url, mark: glyphOf(it), label: it.plain, soon: !!it.soon, ...extra });
+  const arcD = (r, a0, a1) => { const [x0, y0] = P(r, a0), [x1, y1] = P(r, a1); return `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 0 ${x1} ${y1}`; };
+  const lab = (text, r, deg, cls = '', anchor = 'middle', dx = 0) => { const [x, y] = P(r, deg);
+    return `<text class="lab ${cls}" x="${x + dx}" y="${y}" text-anchor="${anchor}" dominant-baseline="middle">${esc(text)}</text>`; };
+  // the specialized products: each industry's section as wide as its products need
+  const inds = INDS().map(([id, label]) => [label, ITEMS.filter((it) => it.ind === id && it.ref !== 'Carino Support')]).filter(([, l]) => l.length);
+  const units = inds.reduce((n, [, l]) => n + Math.max(2, l.length), 0), dividers = [];
+  let html = '', art = `<path class="band" stroke-width="70" d="${arcD(R2, A0, A1)}"/>`, a0 = A0;
+  inds.forEach(([label, list], i) => {
+    const span = (A1 - A0) * Math.max(2, list.length) / units;
+    if (i) dividers.push(a0);
+    html += `<span class="rl" data-sec="${a0},${span}">${esc(T(label))}</span>`;   // the industry's name, spread with its chips
+    list.forEach((it, j) => { html += chip(a0 + span * (j + 0.5) / list.length, R2, { ...ofItem(it), sec: `${a0},${span}` }); });
+    a0 += span;
+  });
+  // the general tools, and the way to all of them
+  const tools = ITEMS.filter((it) => it.ind === 'tools'), picks = RING_TOOLS.map((sl) => tools.find((it) => SLUGS.get(it.ref) === sl)).filter(Boolean);
+  picks.forEach((it, j) => { html += chip(62 + (298 - 62) * j / picks.length, R1, ofItem(it, { label: it.tool.name.replace(/^Carino /, '') })); });
+  html += chip(298, R1, { href: '#tools', label: `${T('All')} ${tools.length} →`, cls: 'more' });
+  // the services
+  // on the top and bottom of the ring, where it runs flat, clear of the products on the sides
+  SERVICES.forEach(([name, href, mark], j) => { const at = [68, 112, 248, 292][j]; html += chip(at, R3, { href, mark, label: T(name), cls: j ? 'svc' : 'svc big', pref: at }); });
+  // each ring named at its tip, by the opening
+  art += lab(T('Services'), R3, 33, 'tip', 'start', 8) + lab(T('Specialized products'), R2, 31, 'tip', 'start', 8) + lab(T('Tools'), R1, 28, 'tip dim', 'start', 8);
+  art += `<path d="M${G.c + 272} ${G.c - 8} l12 8 l-12 8" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  $('ringsArt').innerHTML = art;
+  box.dataset.dividers = JSON.stringify(dividers);
+  for (const old of box.querySelectorAll('.rc, .rl')) old.remove();
+  box.insertAdjacentHTML('beforeend', html);
+  box.setAttribute('aria-label', T('Products'));
+  spreadRing(box, G, P, pct);
+}
+/* Within each industry's section, space the chips by the room each takes
+   along the ring (a chip's width where the ring runs across, its height
+   where it runs down), so long names never touch. */
+function spreadRing(box, G, P, pct) {
+  const k = box.offsetWidth / (2 * G.c); if (!k) return;
+  const secs = new Map();
+  for (const c of box.querySelectorAll('.rc[data-sec]')) { const key = c.dataset.sec; if (!secs.has(key)) secs.set(key, []); secs.get(key).push(c); }
+  // each section's name goes in the middle of its chips, just outside the ring
+  for (const l of box.querySelectorAll('.rl[data-sec]')) { const list = secs.get(l.dataset.sec) || []; list.splice(Math.floor(list.length / 2), 0, l); secs.set(l.dataset.sec, list); }
+  for (const [key, chips] of secs) {
+    const [a0, span] = key.split(',').map(Number), r = G.r[1];
+    let angles = chips.map((_, j) => a0 + span * (j + 0.5) / chips.length);
+    for (let pass = 0; pass < 3; pass++) {
+      // a label sits outside the ring, clear of the chips where the ring runs across; it needs room
+      // only where the ring runs down the sides, and the chips reach out past it
+      const room = chips.map((c, j) => { const a = angles[j] * Math.PI / 180;
+        if (c.classList.contains('rl')) return (c.offsetHeight + 10) * Math.abs(Math.cos(a)) / k + 4;
+        return (c.offsetWidth * Math.abs(Math.sin(a)) + c.offsetHeight * Math.abs(Math.cos(a))) / k + 14; });
+      const total = room.reduce((x, y) => x + y, 0), free = Math.max(0, span * Math.PI / 180 * r - total) / chips.length;
+      let at = a0 * Math.PI / 180 * r;
+      angles = room.map((w) => { const mid = at + (free + w) / 2; at += free + w; return mid / r * 180 / Math.PI; });
+    }
+    chips.forEach((c, j) => { const [x, y] = P(c.classList.contains('rl') ? r + 50 : r, angles[j]); c.style.left = pct(x); c.style.top = pct(y); c.dataset.at = angles[j]; });
+  }
+  // the services keep 24° from any industry's name
+  const names = [...box.querySelectorAll('.rl')].map((l) => +l.dataset.at);
+  for (const c of box.querySelectorAll('.rc[data-pref]')) {
+    let a = +c.dataset.pref;
+    for (const n of names) if (Math.abs(a - n) < 24) a = n + (a >= n ? 24 : -24);
+    a = Math.min(G.a[1] - 8, Math.max(G.a[0] + 8, a));
+    const [x, y] = P(G.r[2], a); c.style.left = pct(x); c.style.top = pct(y);
+  }
+}
+
+/* ── Why Carino: four principles on one slide, each played as a short story:
+   the usual way first (4.5 s, in red), then Carino's (5.5 s, in gold), then
+   the next. The picture's tag and the two buttons under the text say which
+   way is showing, the lit one filling as it plays. Picking a principle plays
+   it once and stays; picking a way stops on it. Only while the slide is on
+   screen, and not with reduced motion: then it shows Carino's way, still. ── */
+const PR = ['files', 'intranet', 'source', 'ai'], USUAL_MS = 4500, CARINO_MS = 5500;
+let prAuto = !still(), prTimers = [];
+function way(usual, ms) {
+  if (deck) deck.usualWay(usual); else document.documentElement.classList.toggle('usual-way', usual);
+  for (const b of $('prMode').querySelectorAll('button')) {
+    const on = (b.dataset.mode === 'usual') === usual;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.remove('run');
+    if (on && ms) { b.style.setProperty('--run', ms + 'ms'); void b.offsetWidth; b.classList.add('run'); }
+  }
+}
+function stopStory() {
+  prTimers.forEach(clearTimeout); prTimers = [];
+  $('why').classList.remove('auto');
+  for (const b of $('prMode').querySelectorAll('button')) b.classList.remove('run');
+}
+function play(p, onward) {
+  const why = $('why');
+  stopStory();
+  why.dataset.scene = p;
+  for (const t of $('prTabs').children) t.setAttribute('aria-selected', String(t.dataset.p === p));
+  if (deck) deck.refresh(true);
+  if (still() || !why.classList.contains('lit')) { way(false); return; }
+  if (onward) { void why.offsetWidth; why.classList.add('auto'); }          // the tab's bar, for the whole story
+  way(true, USUAL_MS);
+  prTimers.push(setTimeout(() => way(false, CARINO_MS), USUAL_MS));
+  if (onward) prTimers.push(setTimeout(() => play(PR[(PR.indexOf(p) + 1) % PR.length], true), USUAL_MS + CARINO_MS));
+}
+$('why').style.setProperty('--pr-ms', USUAL_MS + CARINO_MS + 'ms');
+$('prTabs').addEventListener('click', (e) => { const t = e.target.closest('.pr-t'); if (t) { prAuto = false; play(t.dataset.p, false); } });
+$('prTabs').addEventListener('keydown', (e) => {
+  const i = PR.indexOf($('why').dataset.scene), to = { ArrowRight: i + 1, ArrowLeft: i - 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault(); const p = PR[(to + PR.length) % PR.length];
+  prAuto = false; play(p, false); $('prTabs').querySelector(`[data-p="${p}"]`).focus();
+});
+$('prMode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { prAuto = false; stopStory(); way(b.dataset.mode === 'usual'); } });
+// The pager follows the slide the dots are on; the story plays while its slide is.
+document.addEventListener('carino:slide', (e) => {
+  for (const a of $('pager').children) a.setAttribute('aria-current', String(a.dataset.s === e.detail));
+  if (e.detail === 'why') { if (prAuto) play($('why').dataset.scene, true); }
+  else { stopStory(); way(false); }
+});
+let deck = null;
+
 function render() {
   if (!DATA) return;
   slugAll();
@@ -797,8 +1317,11 @@ function render() {
   $('find').placeholder = T('Search by task or product, e.g. “map my network”');
   $('find').setAttribute('aria-label', T('Search by task or product'));
   // A language switch redraws everything; a search in progress survives it.
+  drawCore();
+  mailProducts(); mailWrite();
   if (query) draw(false); else route();
   booted = true;
+  if (!deck) deck = window.CDeck.mount($('deckDots'), { t: T }); else deck.refresh(true);
   // Every tool in tools.json should be on the page; missing ones are named in
   // the console, for the person maintaining it.
   const listed = new Set(DATA.groups.flatMap((g) => g.tools).map((e) => e.ref));
@@ -807,13 +1330,14 @@ function render() {
 }
 // i18n.js calls this after a fleet-wide language switch.
 window.renderTools = render;
+addEventListener('resize', () => { if (DATA) drawRings(); });
 
 function broken(err) {
   $('grid').insertAdjacentHTML('afterbegin',
     `<div class="broken"><p>${esc(T('The list of tools could not be loaded.'))}</p><p><code>${esc(err.message)}</code></p></div>`);
 }
 
-/* ── the C: all six of CDots' animations, in random order ──
+/* ── the C: all of CDots' animations, the industries' four included, in random order ──
    One at random on each visit, then a different one every 14 s, the canvas
    fading out and back between them. ?c=<name> holds one (for review). With
    reduced motion: one at random, still. */

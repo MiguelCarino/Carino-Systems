@@ -31,7 +31,10 @@ ROOT = Path(__file__).resolve().parent.parent
 LOCALES = ['es', 'pt-BR', 'ja', 'ru']
 SIZES = {'desktop': (1920, 1080), 'laptop': (1280, 800), 'tablet': (820, 1180), 'phone': (390, 844)}
 TOOLS = json.loads((ROOT / 'assets/json/tools.json').read_text(encoding='utf-8'))['tools']
-TABS = ['all', 'infrastructure', 'health', 'multimedia', 'business', 'tools']
+TABS = ['all', 'infrastructure', 'health', 'multimedia', 'tools']
+# The deck's slides below the hero, in order, and the principles that can be held.
+SLIDES = ['home', 'why', 'core', 'explore']
+HELD = {'files': ('0', '3'), 'intranet': ('1', '6'), 'source': ('anyone', 'one vendor'), 'ai': ('none', 'all of them')}
 # The rows Sys. Status must have, by id.
 STATUS_ROWS = ['lastCheck', 'ipv4', 'ipv6', 'pingVal', 'jitterVal', 'sysSpeed', 'loadPing', 'sysCPU', 'sysGPU', 'sysScreen',
                'sysRefresh', 'sysColour', 'sysVideo', 'sysScreens', 'sysInputs', 'sysDevices', 'topsGPU', 'topsCPU', 'topsMem',
@@ -148,6 +151,9 @@ def search_finds_by_task(b, base):
 @test
 def old_and_new_addresses_land(b, base):
     pg = Page(b, base)
+    pg.go('#products')
+    assert abs(pg.js("document.getElementById('core').getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h'))")) < 4, \
+        '#products does not land on the Products slide'
     for addr, want_tab, want_hit in (('#products', 'all', None), ('#products/health', 'health', None), ('#tools', 'tools', None),
                                      ('#services', 'tools', None), ('#network', 'tools', None), ('#media', 'tools', None),
                                      ('#t/vitae', 'tools', 'vitae'), ('#t/topo', 'infrastructure', 'topo'), ('#t/clinic', 'health', 'clinic'),
@@ -166,13 +172,46 @@ def old_and_new_addresses_land(b, base):
 
 
 @test
-def talk_to_us_opens_the_pane(b, base):
+def consulting_opens_the_pane(b, base):
     pg = Page(b, base).go()
-    pg.p.click('.hx-help a[href="#hand"]')
-    assert pg.js("!document.getElementById('zoom').hidden") and pg.js('location.hash') == '#hand'
+    pg.p.click('.hx-go a[href="#consult"]')
+    assert pg.js("!document.getElementById('zoom').hidden") and pg.js('location.hash') == '#consult'
     pg.p.click('#zoom [data-close]'); pg.p.wait_for_timeout(300)
     assert pg.js("document.getElementById('zoom').hidden"), 'Back does not close the pane'
     pg.clean(); pg.close()
+
+
+@test
+def mail_writes_from_a_template(b, base):
+    from urllib.parse import unquote
+    pg = Page(b, base, perms=('clipboard-read', 'clipboard-write')).go('#quote/retina')
+    val = lambda i: pg.js(f"document.getElementById('{i}').value")
+    href = lambda: unquote(pg.js("document.getElementById('mailSend').getAttribute('href')"))
+    assert pg.js("!document.getElementById('zoom').hidden"), '#quote/retina does not open the pane'
+    assert pg.js("document.querySelector('input[name=mailKind]:checked').value") == 'quote', '#quote does not pick the quote'
+    assert val('mailSubj') == 'Quote request: Retina (Carino Retina)', f'subject: {val("mailSubj")}'
+    assert href().startswith('mailto:info@carino.systems?subject=Quote request: Retina') and 'Organisation:' in href(), f'link: {href()[:80]}'
+    pg.p.fill('#mailName', 'Ana')
+    assert val('mailBody').endswith('Thank you,\nAna') and href().endswith('Ana'), 'the name is not signed'
+    pg.p.click('text=A question about a product')
+    assert val('mailSubj') == 'Question about Retina (Carino Retina)', f'subject after the kind: {val("mailSubj")}'
+    pg.p.fill('#mailBody', 'My own words')
+    pg.p.select_option('#mailProd', label='DICOM (Carino DICOM)')
+    assert val('mailBody') == 'My own words' and 'My own words' in href(), 'changing the product overwrote an edited message'
+    pg.p.click('text=Something else')
+    assert pg.js("document.getElementById('mailProdF').hidden") and val('mailSubj') == 'Hello from carino.systems', 'Something else is wrong'
+    pg.p.click('#mailCopy'); pg.p.wait_for_timeout(200)
+    clip = pg.js('navigator.clipboard.readText()')
+    assert clip.startswith('To: info@carino.systems\nSubject: Hello from carino.systems'), f'copied: {clip[:60]}'
+    pg.clean(); pg.close()
+    pg = Page(b, base).go()
+    pg.p.click('.hx-go a[href="#consult"]'); pg.p.wait_for_timeout(200)
+    assert pg.js("document.querySelector('input[name=mailKind]:checked').value") == 'consult' and pg.js("document.getElementById('mailProdF').hidden"), 'Consulting does not open its template'
+    assert pg.js("document.getElementById('mailSubj').value") == 'Consulting request', 'the consulting subject is wrong'
+    pg.clean(); pg.close()
+    es = Page(b, base, lang='es').go('#ask/dicom')
+    assert es.js("document.getElementById('mailSubj').value") == 'Pregunta sobre DICOM (Carino DICOM)', 'the templates are not translated'
+    es.clean(); es.close()
 
 
 @test
@@ -209,12 +248,97 @@ def the_c_animates(b, base):
     pg = Page(b, base, motion=True)
     pg.p.goto(base + '#tools', wait_until='networkidle')
     styles = pg.js("CDots.styles.map(s => s.id)")
-    assert len(styles) == 6, f'{len(styles)} C animations'
+    assert len(styles) == 22, f'{len(styles)} C animations'
+    themed = set(pg.js("CDots.styles.filter(s => s.industry).map(s => s.industry)"))
+    want = {'health', 'imaging', 'eye care', 'infrastructure', 'space', 'networking', 'graphics', 'bits', 'information', 'multimedia'}
+    assert themed == want, f'themed Cs: {sorted(themed)}'
     for s in styles:
         pg.p.goto(base + f'?c={s}#tools', wait_until='networkidle'); pg.p.wait_for_timeout(300)
         lit = pg.js("(() => { const c = document.getElementById('cdots'), x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;"
                     " let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i]) n++; return n; })()")
         assert lit > 500, f'the {s} animation draws {lit} pixels'
+    pg.clean(); pg.close()
+
+
+def at(pg, sid):
+    """Go to a slide, as the pager does, and let the dots catch up."""
+    pg.js(f"document.getElementById('{sid}').scrollIntoView({{ behavior: 'instant' }})")
+    pg.p.wait_for_timeout(500)
+
+
+def lit(pg, canvas):
+    return pg.js(f"(() => {{ const c = document.getElementById('{canvas}'), x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;"
+                 " let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i]) n++; return n; })()")
+
+
+@test
+def the_deck_has_every_slide(b, base):
+    for size in ('laptop', 'phone'):
+        pg = Page(b, base, size=size, motion=True).go('#why')       # an address with a # skips the intro
+        ids = pg.js("[...document.querySelectorAll('.slide[data-dots]')].map(s => s.id)")
+        assert ids == SLIDES, f'{size}: slides {ids}'
+        assert pg.js("document.querySelectorAll('#hxInd .hx-chip').length") == 9, f'{size}: the hero does not show the 9 products'
+        assert pg.js("[...document.querySelectorAll('#hxInd h2')].length") == 3, f'{size}: the hero does not show 3 industries'
+        go = pg.js("[...document.querySelectorAll('.hx-go a')].map(a => a.getAttribute('href'))")
+        assert go == ['#consult', 'https://support.carino.systems/', 'https://shop.carino.systems/', 'https://donate.carino.systems/'], f'{size}: hero services {go}'
+        assert not pg.js("!!document.querySelector('.hx #find')") and pg.js("!!document.querySelector('#explore #find')"), f'{size}: the search is not with All software'
+        assert pg.js("document.querySelectorAll('#coreCols .core-row').length") == 10, f'{size}: not 10 core products'
+        assert pg.js("[...document.querySelectorAll('#coreCols em.soon')].length") == 2, f'{size}: not 2 coming soon'
+        for sid in SLIDES:
+            at(pg, sid)
+            assert pg.js("document.querySelector('#pager [aria-current=true]')?.dataset.s") == sid, f'{size}: the pager is not on {sid}'
+            on = pg.js("document.getElementById('deckDots').classList.contains('on')")
+            assert on == (sid not in ('home', 'explore')), f'{size}: the dots are {"on" if on else "off"} on {sid}'
+        at(pg, 'why'); pg.p.wait_for_timeout(1200)
+        assert lit(pg, 'deckDots') > 800, 'the dots draw nothing on the Why slide'
+        pg.clean(); pg.close()
+
+
+@test
+def products_sit_on_the_rings(b, base):
+    for size in ('desktop', 'laptop'):
+        pg = Page(b, base, size=size).go('#products')
+        chips = pg.js("[...document.querySelectorAll('#rings .rc')].map(e => e.textContent.trim())")
+        core = pg.js("[...document.querySelectorAll('#coreCols .core-row strong')].map(e => e.firstChild.textContent.trim())")
+        assert [c for c in core if c != 'Support'] == [c for c in chips if c in core and c != 'Support'], f'{size}: the products ring is {chips}'
+        assert chips.count('Support') == 1 and any(c.startswith('All ') for c in chips), f'{size}: rings hold {chips}'
+        assert pg.js("!!document.querySelector('#rings .rings-out a[href=\"#quote\"]')"), f'{size}: no way to ask for a quote by the opening'
+        over = pg.js("""(() => { const r = [...document.querySelectorAll('#rings .rc, #rings .rl, #rings .rings-out, #rings .rings-core')].map(e => [e.textContent.trim(), e.getBoundingClientRect()]), o = [];
+            for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const a = r[i][1], c = r[j][1];
+              if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) o.push(r[i][0] + ' / ' + r[j][0]); } return o; })()""")
+        assert not over, f'{size}: overlapping on the rings: {over}'
+        pg.clean(); pg.close()
+    pg = Page(b, base, size='phone').go('#products')
+    assert pg.js("document.getElementById('rings').offsetWidth") == 0 and pg.js("document.getElementById('coreCols').offsetWidth") > 0, 'phones do not get the list'
+    pg.clean(); pg.close()
+
+
+@test
+def the_principles_play_both_ways(b, base):
+    pg = Page(b, base, motion=True).go('#why')                   # an address with a # skips the intro
+    at(pg, 'why')
+    usual = lambda: pg.js("document.documentElement.classList.contains('usual-way')")
+    scene = lambda: pg.js("document.getElementById('why').dataset.scene")
+    tag = lambda: pg.js("[...document.querySelectorAll('#why .mode-tag span')].find(e => e.offsetParent)?.textContent")
+    # By itself: the usual way first, then Carino's, then the next principle.
+    assert scene() == 'files' and usual() and tag() == 'The usual way', 'the story does not open on the usual way'
+    pg.p.wait_for_timeout(4700)
+    assert scene() == 'files' and not usual() and tag() == 'With Carino', 'the story does not turn to the Carino way'
+    pg.p.wait_for_timeout(5600)
+    assert scene() == 'intranet' and usual(), f'the story does not go on to the next principle ({scene()})'
+    # Each principle's words and number follow the way showing; picking one stops the story.
+    for sid, (ours, theirs) in HELD.items():
+        pg.p.click(f'.pr-t[data-p="{sid}"]'); pg.p.wait_for_timeout(150)
+        assert scene() == sid and not pg.js("document.getElementById('why').classList.contains('auto')"), f'{sid}: picking it does not stop the story'
+        num = f"[...document.querySelectorAll('.pr-body[data-p={sid}] .pr-num b')].find(e => e.offsetParent)?.textContent"
+        pg.p.click('#prMode [data-mode="usual"]'); pg.p.wait_for_timeout(150)
+        assert usual() and pg.js(num) == theirs, f'{sid}: the usual way shows {pg.js(num)}'
+        pg.p.click('#prMode [data-mode="carino"]'); pg.p.wait_for_timeout(150)
+        assert not usual() and pg.js(num) == ours, f'{sid}: the Carino way shows {pg.js(num)}'
+    pg.p.wait_for_timeout(4000)
+    assert scene() == 'ai' and not usual(), 'a picked way does not stay'
+    at(pg, 'core')
+    assert not usual(), 'leaving the slide leaves the usual way on'
     pg.clean(); pg.close()
 
 
@@ -286,7 +410,12 @@ def every_string_is_translated(b, base):
     src = (ROOT / 'index.html').read_text(encoding='utf-8')
     keys |= set(re.findall(r"\bT\('((?:[^'\\]|\\.)+)'\)", src))
     keys |= set(re.findall(r"\[\s*'[a-z-]+'\s*,\s*'([^']+)'\s*\]", src.split('const TABS = ')[1].split(';')[0]))
-    keys |= set(re.findall(r"line: '((?:[^'\\]|\\.)+)'", src))
+    keys |= set(re.findall(r"(?:line|tech): '((?:[^'\\]|\\.)+)'", src))
+    deck = (ROOT / 'assets/js/cdeck.js').read_text(encoding='utf-8')
+    keys |= set(re.findall(r"\bt\('((?:[^'\\]|\\.)+)'\)", deck))
+    # the mail templates, written into the form in the visitor's language
+    mail = src.split('const MAIL = {')[1].split('};')[0] + src.split('const MAIL_EXTRA = [')[1].split('];')[0]
+    keys |= {k.replace('\\n', '\n') for k in re.findall(r"'((?:[^'\\]|\\.)+)'", mail)} - {'quote', 'product', 'other'}
     cn = (ROOT / 'assets/js/clock-network.js').read_text(encoding='utf-8')
     keys |= set(re.findall(r"\btt\('((?:[^'\\]|\\.)+)'\)", cn)) | set(re.findall(r'\btt\("((?:[^"\\]|\\.)+)"\)', cn))
     keys = {k.replace("\\'", "'") for k in keys if re.search('[A-Za-z]', k)}
