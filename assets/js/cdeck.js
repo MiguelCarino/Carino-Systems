@@ -7,13 +7,12 @@
 
    Each slide says what it wants with data-dots="<scene>"; a scene drawn in a
    box marks that box with .sl-stage (480 × 300 units, fitted and centred).
-   A slide with a .sl-hold button shows "the usual way" while it is held
-   (pointer, Enter or Space): the same dots, drawn the way most software
-   does it. Dots follow their box as it scrolls, so the picture travels with
+   The Why slide can also draw its principle "the usual way" (usualWay(true)):
+   the same dots, the way most software does it; the page times the two. Dots follow their box as it scrolls, so the picture travels with
    its slide. With reduced motion the dots jump and the flows stand still.
 
    CDeck.mount(canvas, { t }) starts it, t translating the labels; it
-   returns { hold, refresh }. */
+   returns { usualWay, refresh }. */
 (function () {
   'use strict';
   var N = 480, TAU = Math.PI * 2;
@@ -21,6 +20,7 @@
   var still = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
   var t = function (s) { return s; };                              // the page's translator, given to mount()
+  var isUsual = function () { return document.documentElement.classList.contains('usual-way'); };
 
   /* ── shapes, in stage units ── */
   function line(x1, y1, x2, y2, step) {
@@ -136,7 +136,7 @@
 
   function mount(canvas, opts) {
     if (opts && opts.t) t = opts.t;
-    var cx = canvas.getContext('2d'), W = 0, H = 0, DPR = 1, holding = false, active = null, key = '', t0 = performance.now();
+    var cx = canvas.getContext('2d'), W = 0, H = 0, DPR = 1, active = null, key = '', t0 = performance.now();
     var P = [];
     for (var i = 0; i < N; i++) P.push({ x: rnd(0, innerWidth), y: rnd(0, innerHeight), c: COL.g.slice(), a: 0, s: 1, k: rnd(0.07, 0.13), T: null });
     var labels = [], labelA = 0;
@@ -183,7 +183,7 @@
           D.flows.forEach(function (f) { for (var i = 0; i < f[1]; i++) T.push({ el: door, path: f[0], t0: i / f[1], sp: f[2], c: COL[f[3]], a: 1, s: 1.1 }); });
         }
       } else if (SCENES[scene]) {
-        var stage = slide.querySelector('.sl-stage'), S = SCENES[scene](holding && !!slide.querySelector('.sl-hold'));
+        var stage = slide.querySelector('.sl-stage'), S = SCENES[scene](isUsual() && slide.dataset.dots === 'why');
         S.dots.forEach(function (p) { T.push({ el: stage, u: p[0], v: p[1], c: COL[p[2]], a: 1, s: p[3] || 1 }); });
         (S.flows || []).forEach(function (f) {
           for (var i = 0; i < f[1]; i++) T.push({ el: stage, path: f[0], t0: i / f[1], sp: f[2], c: COL[f[3]], a: 1, s: 1.25 });
@@ -204,11 +204,11 @@
     }
     function refresh(force) {
       var s = pick(); if (!s) return;
-      var k = s.id + ':' + (s.dataset.scene || '') + (holding ? ':u' : ':c'), moved = s !== active;
+      var k = s.id + ':' + (s.dataset.scene || '') + (isUsual() ? ':u' : ':c'), moved = s !== active;
       if (k === key && !force) return;
       if (moved && active) active.classList.remove('lit');
       active = s; key = k; s.classList.add('lit'); build(s);
-      // Only a new slide is news: a redraw of the same one (a principle, a hold) is not.
+      // Only a new slide is news: a redraw of the same one (a principle, the usual way) is not.
       if (moved) document.dispatchEvent(new CustomEvent('carino:slide', { detail: s.id }));
     }
 
@@ -251,25 +251,15 @@
       requestAnimationFrame(frame);
     }
 
-    function hold(on) {
-      if (holding === on) return;
-      holding = on; document.documentElement.classList.toggle('holding', on); refresh(true);
-    }
-    // The hold buttons: press and hold, or hold Enter or Space.
-    document.querySelectorAll('.sl-hold').forEach(function (b) {
-      b.addEventListener('pointerdown', function (e) { e.preventDefault(); b.setPointerCapture(e.pointerId); hold(true); });
-      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { b.addEventListener(ev, function () { hold(false); }); });
-      b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hold(true); } });
-      b.addEventListener('keyup', function (e) { if (e.key === 'Enter' || e.key === ' ') hold(false); });
-      b.addEventListener('blur', function () { hold(false); });
-      b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    });
+    // Which way the Why slide draws its principle: the usual one, or Carino's.
+    // The page's class is the one record of it, so a way set before the dots started still counts.
+    function usualWay(on) { document.documentElement.classList.toggle('usual-way', on); refresh(); }
 
     var queued = false;
-    addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; if (holding && pick() !== active) hold(false); refresh(); }); } }, { passive: true });
+    addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; refresh(); }); } }, { passive: true });
     addEventListener('resize', function () { size(); refresh(true); });
     size(); refresh(true); requestAnimationFrame(frame);
-    return { hold: hold, refresh: refresh };
+    return { usualWay: usualWay, refresh: refresh };
   }
 
   window.CDeck = { mount: mount };

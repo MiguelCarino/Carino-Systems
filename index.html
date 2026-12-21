@@ -280,18 +280,24 @@
     .pr-num { margin: 12px 0 0; display: flex; align-items: baseline; gap: 12px; font-family: var(--mono); font-size: var(--fs-label);
       letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
     .pr-num b { font-family: var(--display); font-size: 2rem; letter-spacing: -0.02em; text-transform: none; color: var(--accent); }
-    .holding .pr-num b { color: var(--err); }
-    .sl-why .u, .holding .sl-why .c { display: none; }
-    .holding .sl-why p.u { display: block; } .holding .sl-why b.u { display: inline; }
-    .sl-hold { appearance: none; margin-top: 18px; display: inline-flex; align-items: center; gap: 12px; padding: 11px 20px 11px 14px; cursor: pointer;
-      font: inherit; font-weight: 700; color: var(--text); background: none; border: 1px solid var(--border); border-radius: 999px;
-      user-select: none; -webkit-user-select: none; touch-action: none; transition: border-color .18s, background .18s; }
-    .sl-hold:hover, .sl-hold:focus-visible { border-color: var(--accent); outline: none; }
-    .holding .sl-hold { border-color: var(--err); background: rgba(239,68,68,.08); }
-    .sl-ring { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--accent); position: relative; }
-    .sl-ring::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent); animation: sl-pulse 1.6s ease-in-out infinite; }
-    .holding .sl-ring { border-color: var(--err); } .holding .sl-ring::after { background: var(--err); animation: none; }
-    @keyframes sl-pulse { 50% { transform: scale(.45); opacity: .5; } }
+    .usual-way .pr-num b { color: var(--err); }
+    .sl-why .u, .usual-way .sl-why .c { display: none; }
+    .usual-way .sl-why p.u { display: block; } .usual-way .sl-why b.u, .usual-way .sl-why span.u { display: inline; }
+    /* The two ways, played in turn: the one showing is lit, its bar filling as it plays. */
+    .pr-mode { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--text-muted); }
+    .pr-mode button { appearance: none; position: relative; overflow: hidden; font: inherit; font-weight: 700; font-size: var(--fs-sec); color: var(--text-sec);
+      padding: 9px 16px; background: none; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+    .pr-mode button:hover, .pr-mode button:focus-visible { border-color: var(--accent-dim); outline: none; }
+    .pr-mode button[data-mode="usual"][aria-pressed="true"] { color: var(--err); border-color: var(--err); background: rgba(239,68,68,.08); }
+    .pr-mode button[data-mode="carino"][aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-faint); }
+    .pr-mode button span { position: relative; }
+    .pr-mode button::before { content: ""; position: absolute; inset: 0; width: 0; background: currentColor; opacity: .14; }
+    .pr-mode button.run::before { animation: pr-run var(--run, 4s) linear forwards; }
+    .mode-tag { position: absolute; left: 0; top: 0; margin: 0; padding: 6px 12px; border-radius: 999px; font-family: var(--mono); font-size: var(--fs-label);
+      font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent-dim); background: rgba(11,11,11,.7); }
+    .usual-way .mode-tag { color: var(--err); border-color: rgba(239,68,68,.5); }
+    .sl-why .sl-stage { position: relative; align-self: center; min-height: 0; aspect-ratio: 480 / 300; }
+    .sl-why .mode-tag { top: -6px; left: 50%; translate: -50% -100%; }
     /* Products, and who looks after them. */
     .sl-core { display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 2.2vh, 26px); padding: clamp(16px, 3vh, 28px) 0; }
     .core-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 48px; }
@@ -330,7 +336,7 @@
     @media (max-width: 900px) {
       .hx-ind { grid-template-columns: minmax(0, 1fr); }
       .sl-why { grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; padding-top: 18px; }
-      .sl-why .sl-stage { min-height: 0; height: 30svh; order: -1; }
+      .sl-why .sl-stage { min-height: 0; height: 30svh; aspect-ratio: auto; align-self: stretch; order: -1; margin-top: 30px; }
       .sl-lede, .pr-cap { font-size: var(--fs-sec); }
       .pr-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 14px; }
       .pr-t { padding: 8px 8px 11px; } .pr-t span { display: none; } .pr-t strong { font-size: .9rem; }
@@ -341,7 +347,7 @@
       .hx-chip { padding: 5px 11px 5px 8px; font-size: var(--fs-sm); } .hx-chips { gap: 6px; margin-top: 8px; }
       .pager { display: none; }
     }
-    @media (prefers-reduced-motion: reduce) { html { scroll-snap-stop: normal; } .sl-ring::after, .sl-why.auto .pr-t::after { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-snap-stop: normal; } .sl-why.auto .pr-t::after, .pr-mode button.run::before { animation: none; } }
     @media (max-width: 900px) {
       .hx { grid-template-columns: minmax(0, 1fr); padding-top: 76px; gap: 18px; }
       .hx-c { order: -1; width: min(60vw, 260px); margin: 0 auto -10px; }
@@ -631,10 +637,16 @@
           <p class="pr-cap u" data-i18n>Everywhere, sending your data out.</p>
           <p class="pr-num"><span data-i18n>Prompts sent out</span> <b class="u" data-i18n>all of them</b><b class="c" data-i18n>none</b></p>
         </div>
-        <button type="button" class="sl-hold"><span class="sl-ring" aria-hidden="true"></span><span data-i18n>Hold to see the usual way</span></button>
+        <div class="pr-mode" role="group" aria-label="Compare" id="prMode">
+          <button type="button" data-mode="usual" aria-pressed="false"><span data-i18n>The usual way</span></button>
+          <span aria-hidden="true">→</span>
+          <button type="button" data-mode="carino" aria-pressed="true"><span data-i18n>With Carino</span></button>
+        </div>
       </div>
     </div>
-    <div class="sl-stage" role="img" aria-label="The principle, drawn in dots"></div>
+    <div class="sl-stage" role="img" aria-label="The principle, drawn in dots">
+      <p class="mode-tag" aria-hidden="true"><span class="u" data-i18n>The usual way</span><span class="c" data-i18n>With Carino</span></p>
+    </div>
   </section>
   <section class="slide sl-core wrap" id="core" data-dots="products" aria-labelledby="coreTitle">
     <div class="sl-head">
@@ -982,36 +994,54 @@ function drawCore() {
       `<em class="${it.soon ? 'soon' : ''}">${esc(it.soon ? T('Coming soon') : T(RUNS[it.runs[0]]))}</em></a>`).join('') + '</div>').join('');
 }
 
-/* ── Why Carino: four principles on one slide. They step on by themselves
-   every 7 s while the slide is on screen, until the visitor picks one; the
-   dots redraw each. Not with reduced motion. ── */
-const PR = ['files', 'intranet', 'source', 'ai'], PR_MS = 7000;
-let prAuto = !still(), prTimer = 0;
-function principle(p, byHand) {
+/* ── Why Carino: four principles on one slide, each played as a short story:
+   the usual way first (3.5 s, in red), then Carino's (4.5 s, in gold), then
+   the next. The picture's tag and the two buttons under the text say which
+   way is showing, the lit one filling as it plays. Picking a principle plays
+   it once and stays; picking a way stops on it. Only while the slide is on
+   screen, and not with reduced motion: then it shows Carino's way, still. ── */
+const PR = ['files', 'intranet', 'source', 'ai'], USUAL_MS = 3500, CARINO_MS = 4500;
+let prAuto = !still(), prTimers = [];
+function way(usual, ms) {
+  if (deck) deck.usualWay(usual); else document.documentElement.classList.toggle('usual-way', usual);
+  for (const b of $('prMode').querySelectorAll('button')) {
+    const on = (b.dataset.mode === 'usual') === usual;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.remove('run');
+    if (on && ms) { b.style.setProperty('--run', ms + 'ms'); void b.offsetWidth; b.classList.add('run'); }
+  }
+}
+function stopStory() {
+  prTimers.forEach(clearTimeout); prTimers = [];
+  $('why').classList.remove('auto');
+  for (const b of $('prMode').querySelectorAll('button')) b.classList.remove('run');
+}
+function play(p, onward) {
   const why = $('why');
-  if (byHand) { prAuto = false; why.classList.remove('auto'); }
+  stopStory();
   why.dataset.scene = p;
   for (const t of $('prTabs').children) t.setAttribute('aria-selected', String(t.dataset.p === p));
   if (deck) deck.refresh(true);
-  clearTimeout(prTimer);
-  if (prAuto && why.classList.contains('lit')) {
-    why.classList.remove('auto'); void why.offsetWidth; why.classList.add('auto');   // restart the bar
-    prTimer = setTimeout(() => { if (!document.documentElement.classList.contains('holding')) principle(PR[(PR.indexOf(p) + 1) % PR.length]); else principle(p); }, PR_MS);
-  }
+  if (still() || !why.classList.contains('lit')) { way(false); return; }
+  if (onward) { void why.offsetWidth; why.classList.add('auto'); }          // the tab's bar, for the whole story
+  way(true, USUAL_MS);
+  prTimers.push(setTimeout(() => way(false, CARINO_MS), USUAL_MS));
+  if (onward) prTimers.push(setTimeout(() => play(PR[(PR.indexOf(p) + 1) % PR.length], true), USUAL_MS + CARINO_MS));
 }
-$('why').style.setProperty('--pr-ms', PR_MS + 'ms');
-$('prTabs').addEventListener('click', (e) => { const t = e.target.closest('.pr-t'); if (t) principle(t.dataset.p, true); });
+$('why').style.setProperty('--pr-ms', USUAL_MS + CARINO_MS + 'ms');
+$('prTabs').addEventListener('click', (e) => { const t = e.target.closest('.pr-t'); if (t) { prAuto = false; play(t.dataset.p, false); } });
 $('prTabs').addEventListener('keydown', (e) => {
   const i = PR.indexOf($('why').dataset.scene), to = { ArrowRight: i + 1, ArrowLeft: i - 1 }[e.key];
   if (to === undefined) return;
   e.preventDefault(); const p = PR[(to + PR.length) % PR.length];
-  principle(p, true); $('prTabs').querySelector(`[data-p="${p}"]`).focus();
+  prAuto = false; play(p, false); $('prTabs').querySelector(`[data-p="${p}"]`).focus();
 });
-// The pager follows the slide the dots are on; the principles start when theirs is.
+$('prMode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { prAuto = false; stopStory(); way(b.dataset.mode === 'usual'); } });
+// The pager follows the slide the dots are on; the story plays while its slide is.
 document.addEventListener('carino:slide', (e) => {
   for (const a of $('pager').children) a.setAttribute('aria-current', String(a.dataset.s === e.detail));
-  if (e.detail === 'why') { if (prAuto) principle($('why').dataset.scene); }
-  else { clearTimeout(prTimer); $('why').classList.remove('auto'); }
+  if (e.detail === 'why') { if (prAuto) play($('why').dataset.scene, true); }
+  else { stopStory(); way(false); }
 });
 let deck = null;
 

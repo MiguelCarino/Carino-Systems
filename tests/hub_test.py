@@ -256,25 +256,31 @@ def the_deck_has_every_slide(b, base):
 
 
 @test
-def the_principles_step_and_hold(b, base):
-    pg = Page(b, base, motion=True).go('#why')
+def the_principles_play_both_ways(b, base):
+    pg = Page(b, base, motion=True).go('#why')                   # an address with a # skips the intro
     at(pg, 'why')
-    assert pg.js("document.getElementById('why').classList.contains('auto')"), 'the principles do not step by themselves'
-    for sid, (ours, usual) in HELD.items():
+    usual = lambda: pg.js("document.documentElement.classList.contains('usual-way')")
+    scene = lambda: pg.js("document.getElementById('why').dataset.scene")
+    tag = lambda: pg.js("[...document.querySelectorAll('#why .mode-tag span')].find(e => e.offsetParent)?.textContent")
+    # By itself: the usual way first, then Carino's, then the next principle.
+    assert scene() == 'files' and usual() and tag() == 'The usual way', 'the story does not open on the usual way'
+    pg.p.wait_for_timeout(3700)
+    assert scene() == 'files' and not usual() and tag() == 'With Carino', 'the story does not turn to the Carino way'
+    pg.p.wait_for_timeout(4600)
+    assert scene() == 'intranet' and usual(), f'the story does not go on to the next principle ({scene()})'
+    # Each principle's words and number follow the way showing; picking one stops the story.
+    for sid, (ours, theirs) in HELD.items():
         pg.p.click(f'.pr-t[data-p="{sid}"]'); pg.p.wait_for_timeout(150)
-        assert pg.js("document.getElementById('why').dataset.scene") == sid, f'{sid}: its tab does not show it'
-        assert not pg.js("document.getElementById('why').classList.contains('auto')"), 'picking one does not stop the stepping'
+        assert scene() == sid and not pg.js("document.getElementById('why').classList.contains('auto')"), f'{sid}: picking it does not stop the story'
         num = f"[...document.querySelectorAll('.pr-body[data-p={sid}] .pr-num b')].find(e => e.offsetParent)?.textContent"
-        assert pg.js(num) == ours and not pg.js("document.documentElement.classList.contains('holding')"), f'{sid}: starts wrong'
-        box = pg.p.locator('#why .sl-hold').bounding_box()
-        pg.p.mouse.move(box['x'] + 20, box['y'] + 10); pg.p.mouse.down(); pg.p.wait_for_timeout(200)
-        assert pg.js("document.documentElement.classList.contains('holding')") and pg.js(num) == usual, f'{sid}: holding shows {pg.js(num)}'
-        pg.p.mouse.up(); pg.p.wait_for_timeout(200)
-        assert pg.js(num) == ours, f'{sid}: letting go leaves {pg.js(num)}'
-    pg.p.locator('#why .sl-hold').focus(); pg.p.keyboard.down('Enter')
-    assert pg.js("document.documentElement.classList.contains('holding')"), 'Enter does not hold'
-    pg.p.keyboard.up('Enter')
-    assert not pg.js("document.documentElement.classList.contains('holding')"), 'releasing Enter does not let go'
+        pg.p.click('#prMode [data-mode="usual"]'); pg.p.wait_for_timeout(150)
+        assert usual() and pg.js(num) == theirs, f'{sid}: the usual way shows {pg.js(num)}'
+        pg.p.click('#prMode [data-mode="carino"]'); pg.p.wait_for_timeout(150)
+        assert not usual() and pg.js(num) == ours, f'{sid}: the Carino way shows {pg.js(num)}'
+    pg.p.wait_for_timeout(4000)
+    assert scene() == 'ai' and not usual(), 'a picked way does not stay'
+    at(pg, 'core')
+    assert not usual(), 'leaving the slide leaves the usual way on'
     pg.clean(); pg.close()
 
 
