@@ -243,9 +243,10 @@ def the_c_animates(b, base):
     pg = Page(b, base, motion=True)
     pg.p.goto(base + '#tools', wait_until='networkidle')
     styles = pg.js("CDots.styles.map(s => s.id)")
-    assert len(styles) == 10, f'{len(styles)} C animations'
-    themed = pg.js("CDots.styles.filter(s => s.industry).map(s => s.industry)")
-    assert sorted(themed) == ['eye care', 'health', 'imaging', 'infrastructure'], f'industry Cs: {themed}'
+    assert len(styles) == 22, f'{len(styles)} C animations'
+    themed = set(pg.js("CDots.styles.filter(s => s.industry).map(s => s.industry)"))
+    want = {'health', 'imaging', 'eye care', 'infrastructure', 'space', 'networking', 'graphics', 'bits', 'information', 'multimedia'}
+    assert themed == want, f'themed Cs: {sorted(themed)}'
     for s in styles:
         pg.p.goto(base + f'?c={s}#tools', wait_until='networkidle'); pg.p.wait_for_timeout(300)
         lit = pg.js("(() => { const c = document.getElementById('cdots'), x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;"
