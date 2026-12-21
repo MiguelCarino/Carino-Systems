@@ -80,6 +80,9 @@
     .find input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; color: var(--text); font: inherit; font-size: 1.02rem; }
     .find input::placeholder { color: var(--text-muted); }
     .find kbd { flex: none; padding: 3px 9px; border: 1px solid var(--border); border-radius: 6px; font-family: var(--mono); font-size: var(--fs-sm); color: var(--text-sec); }
+    .hx-go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(22px, 4vh, 34px); }
+    .hx-go .btn { text-decoration: none; }
+    .ex-head .find { margin-top: 0; flex: 1 1 300px; height: 52px; max-width: 460px; }
     .hx-help { margin: 14px 0 0; color: var(--text-muted); font-size: var(--fs-sec); }
     .hx-help a { color: var(--accent); font-weight: 600; text-decoration: none; }
     .hx-help a:hover, .hx-help a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
@@ -243,7 +246,7 @@
     .sl-k { margin: 0; color: var(--accent); }
     .sl-lede { max-width: 52ch; margin: 12px 0 0; color: var(--text-sec); font-size: var(--fs-lg); line-height: 1.5; }
     /* The hero's industries: each with its products, one tap from their sites. */
-    .hx-ind { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 40px;
+    .hx-ind { grid-column: 1 / -1; display: grid; grid-template-columns: 1.3fr 1.1fr .6fr; gap: 16px 40px;
       margin-top: clamp(8px, 2.5vh, 28px); padding-top: clamp(14px, 2.5vh, 24px); border-top: 1px solid var(--border); }
     .hx-ind h2 { all: unset; display: flex; align-items: baseline; gap: 10px; font-family: var(--mono); font-size: var(--fs-label); font-weight: 700;
       letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
@@ -256,6 +259,7 @@
     .hx-chip i { width: 18px; height: 18px; background: var(--accent); -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; }
     .hx-chip.soon { color: var(--text-muted); } .hx-chip.soon i { background: var(--text-muted); }
     /* Why Carino: the four principles on one slide, the dots drawing each. */
+    .sl-why h2 { font-size: clamp(1.8rem, 1.1rem + 1.9vw, 2.8rem); }
     .sl-why { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px 48px; align-items: center; padding: 28px 0; }
     .sl-stage { align-self: stretch; min-height: 340px; }
     .pr-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 24px; }
@@ -305,8 +309,9 @@
     .rings-key li { display: grid; grid-template-columns: 20px 1fr; gap: 12px; align-items: start; }
     .rings-key i { width: 17px; height: 17px; margin-top: 2px; border-radius: 50%; border: 2px dotted var(--accent); box-sizing: border-box; }
     .rings-key li:nth-child(1) i { background: var(--accent); border-style: solid; }
-    .rings-key li:nth-child(2) i { opacity: .6; }
-    .rings-key li:nth-child(4) i { border-width: 3px; }
+    .rings-key li:nth-child(2) i { border: 1.5px dotted var(--text-muted); }
+    .rings-key li:nth-child(3) i { border: 3.5px dotted var(--accent); }
+    .rings-key li:nth-child(4) i { border: 4px double #fde047; }
     .rings-key li:nth-child(5) i { border-radius: 0; border: 0; border-top: 3px dotted var(--accent); height: 0; margin-top: 10px; }
     .rings-key b { display: block; font-family: var(--display); font-weight: 800; font-size: 1rem; }
     .rings-key span { color: var(--text-muted); font-size: var(--fs-sm); }
@@ -315,6 +320,11 @@
     .rings .band { fill: none; stroke: rgba(234,179,8,.07); }
     .rings .lab { fill: var(--accent); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
     .rings .lab.dim { fill: var(--text-muted); }
+    .rings .lab.tip { font-size: 11px; letter-spacing: .14em; fill: #fde047; }
+    .rings .lab.tip.dim { fill: var(--text-muted); }
+    .rl { position: absolute; translate: -50% -50%; font-family: var(--mono); font-size: clamp(9px, 1.45cqi, 12px); font-weight: 700; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--accent); white-space: nowrap; pointer-events: none; }
+    .rc.svc { border-color: rgba(253,224,71,.55); }
     .rings-core { position: absolute; left: 50%; top: 50%; width: 20%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
       display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
       background: radial-gradient(circle, rgba(234,179,8,.32), rgba(234,179,8,.08) 70%, transparent 71%); }
@@ -649,12 +659,12 @@
     <div>
       <h1 id="hxTitle"><span data-i18n>Software you control</span> <span class="gold" data-i18n>with data you own,</span><span class="hx-tag" data-i18n>open for everyone and free for anyone.</span></h1>
       <p class="hx-lede" data-i18n>Run free tools in your browser or on your own hardware. We can help with setup, customization and support.</p>
-      <label class="find">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input type="search" id="find" autocomplete="off" spellcheck="false" placeholder="Search by task or product, e.g. “map my network”" aria-label="Search by task or product" aria-controls="grid">
-        <kbd aria-hidden="true">/</kbd>
-      </label>
-      <p class="hx-help"><span data-i18n>Need it set up or changed for your work?</span> <a href="#hand"><span data-i18n>Talk to us</span> →</a></p>
+      <nav class="hx-go" aria-label="Services">
+        <a class="btn btn-primary" href="#consult"><span data-i18n>Consulting</span></a>
+        <a class="btn" href="https://support.carino.systems/" target="_blank" rel="noopener"><span data-i18n>Support</span></a>
+        <a class="btn" href="https://shop.carino.systems/" target="_blank" rel="noopener"><span data-i18n>Shop</span></a>
+        <a class="btn" href="https://donate.carino.systems/" target="_blank" rel="noopener"><span data-i18n>Donate</span></a>
+      </nav>
     </div>
     <div class="hx-c" aria-hidden="true"><canvas id="cdots"></canvas></div>
     <nav class="hx-ind" id="hxInd" aria-label="Industries"></nav>
@@ -662,7 +672,7 @@
   <section class="slide sl-why wrap" id="why" data-dots="why" data-scene="files" aria-labelledby="whyTitle">
     <div class="sl-text">
       <p class="t-label sl-k" data-i18n>Why Carino</p>
-      <h2 id="whyTitle"><span data-i18n>Your code.</span> <span data-i18n>Your files.</span> <span class="gold" data-i18n>Your intranet.</span></h2>
+      <h2 id="whyTitle"><span data-i18n>Your software, creating your files,</span> <span class="gold" data-i18n>under your control on your network.</span></h2>
       <p class="sl-lede" data-i18n>AI makes software easy to build. What matters now is who controls it.</p>
       <div class="pr-tabs" role="tablist" aria-label="Principles" id="prTabs">
         <button type="button" role="tab" class="pr-t" data-p="files" aria-selected="true" aria-controls="prPanel"><b>01</b><strong data-i18n>Files</strong><span data-i18n>your documents and images</span></button>
@@ -690,8 +700,8 @@
           <p class="pr-num"><span data-i18n>Who can fix it</span> <b class="u" data-i18n>one vendor</b><b class="c" data-i18n>anyone</b></p>
         </div>
         <div class="pr-body" data-p="ai">
-          <h3 data-i18n>Only where it helps.</h3>
-          <p class="pr-cap c" data-i18n>On your own computer. Your data stays home.</p>
+          <h3 data-i18n>No AI just because everyone has it.</h3>
+          <p class="pr-cap c" data-i18n>And if you use it, it runs on your own computer, so your data never leaks.</p>
           <p class="pr-cap u" data-i18n>Everywhere, sending your data out.</p>
           <p class="pr-num"><span data-i18n>Prompts sent out</span> <b class="u" data-i18n>all of them</b><b class="c" data-i18n>none</b></p>
         </div>
@@ -713,16 +723,16 @@
       <p class="sl-lede" data-i18n>Everything we make is built around your data, and nothing closes the way out.</p>
       <ul class="rings-key">
         <li><i></i><div><b data-i18n>Your data</b><span data-i18n>Your files, your network, your code.</span></div></li>
-        <li><i></i><div><b data-i18n>Free tools</b><span data-i18n>For anyone, in the browser.</span></div></li>
-        <li><i></i><div><b data-i18n>Products</b><span data-i18n>By industry, side by side. Installed and supported.</span></div></li>
-        <li><i></i><div><b data-i18n>Support</b><span data-i18n>A person who looks after all of it.</span></div></li>
+        <li><i></i><div><b data-i18n>Tools</b><span data-i18n>For anyone, in the browser.</span></div></li>
+        <li><i></i><div><b data-i18n>Specialized products</b><span data-i18n>By industry, side by side. Installed and supported.</span></div></li>
+        <li><i></i><div><b data-i18n>Services</b><span data-i18n>Consulting, support, the shop, and where to donate.</span></div></li>
         <li><i></i><div><b data-i18n>The opening</b><span><span data-i18n>Free to leave,</span> <span data-i18n>and keep what works.</span></span></div></li>
       </ul>
     </div>
     <!-- The rings: drawn in a 760-unit square, the C's own ring (open from
          -38° to 38°) at three radii. The page places the chips; the deck's
          dots draw the rings and the way out (cdeck.js reads data-geom). -->
-    <div class="rings" id="rings" data-geom='{"c":380,"r":[160,255,345],"a":[38,322]}' role="group" aria-label="Products">
+    <div class="rings" id="rings" data-geom='{"c":380,"r":[150,262,350],"a":[38,322]}' role="group" aria-label="Products">
       <svg viewBox="0 0 760 760" aria-hidden="true" id="ringsArt"></svg>
       <div class="rings-core"><b data-i18n>Your data</b><span data-i18n>files · network · code</span></div>
       <div class="rings-out"><b><span data-i18n>Free to leave,</span> <em data-i18n>and keep what works.</em></b><span data-i18n>Open code, plain files.</span><a href="#quote"><span data-i18n>Work with Carino</span> →</a></div>
@@ -745,6 +755,11 @@
   <section class="ex wrap slide" id="explore" data-dots="none" aria-labelledby="exTitle">
     <div class="ex-head">
       <h2 id="exTitle"><span data-i18n>Explore software</span><span class="ex-n" id="exN"></span></h2>
+      <label class="find">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="search" id="find" autocomplete="off" spellcheck="false" placeholder="Search by task or product, e.g. “map my network”" aria-label="Search by task or product" aria-controls="grid">
+        <kbd aria-hidden="true">/</kbd>
+      </label>
       <div class="sw-tabs" role="tablist" aria-label="Industries" id="tabs"></div>
     </div>
     <div class="sw-grid" id="grid" role="tabpanel" aria-labelledby="exTitle">
@@ -783,6 +798,7 @@
       <form class="mail" id="mailForm" novalidate>
         <fieldset class="mail-kinds">
           <legend class="t-label" data-i18n>What is it about?</legend>
+          <label><input type="radio" name="mailKind" value="consult"><span data-i18n>Consulting</span></label>
           <label><input type="radio" name="mailKind" value="quote" checked><span data-i18n>Ask for a quote</span></label>
           <label><input type="radio" name="mailKind" value="product"><span data-i18n>A question about a product</span></label>
           <label><input type="radio" name="mailKind" value="other"><span data-i18n>Something else</span></label>
@@ -832,7 +848,7 @@
    grid on that tab; #tools (and the old #services and industry addresses)
    on More tools; #t/<slug> outlines that one card; #hand opens the help pane,
    #quote and #quote/<slug> with a quote request ready (for that product),
-   #ask/<slug> with a question about one.
+   #ask/<slug> with a question about one, #consult with a consulting request.
 
    Everything is inside one closure: i18n.js is a classic script sharing the
    global scope and declares its own top-level `t`. Only renderTools is
@@ -862,8 +878,16 @@ const PRODUCTS = [
   { ind: 'health', ref: 'Carino DICOM', name: 'DICOM', shot: 'dicom', pos: '0% 0%', line: 'Stores your medical images.', tech: 'PACS', runs: ['self-hosted'] },
   { ind: 'health', ref: 'Carino DICOM Editor', name: 'DICOM Editor', shot: 'dcm', pos: '50% 30%', line: 'Open and fix medical images.', tech: 'DICOM viewer', runs: ['browser'] },
   { ind: 'health', ref: 'Carino Clinic', name: 'Clinic', line: 'One record per patient.', tech: 'EHR', runs: ['browser', 'desktop'] },
+  { ind: 'multimedia', ref: 'ButterEye', name: 'ButterEye', line: 'Make videos play smoother.', tech: 'Frame interpolation', runs: ['desktop'] },
 ];
-const TABS = [['all', 'All'], ['infrastructure', 'Infrastructure'], ['health', 'Health'], ['tools', 'More tools']];
+const TABS = [['all', 'All'], ['infrastructure', 'Infrastructure'], ['health', 'Health'], ['multimedia', 'Multimedia'], ['tools', 'More tools']];
+/* The services: the rings' outer layer and the hero's buttons. Consulting opens the mail form. */
+const SERVICES = [
+  ['Consulting', '#consult', 'assets/marks/consult-glyph.svg'],
+  ['Support', 'https://support.carino.systems/', 'assets/marks/hardware-glyph.svg'],
+  ['Shop', 'https://shop.carino.systems/', 'assets/marks/shop-glyph.svg'],
+  ['Donate', 'https://donate.carino.systems/', 'assets/marks/donate-glyph.svg'],
+];
 const RUNS = { browser: 'Browser', 'self-hosted': 'Self-hosted', desktop: 'Desktop' };
 /* In the registry but kept off the hub (and out of its search) for now. */
 const HUB_HIDDEN = new Set([]);
@@ -995,7 +1019,7 @@ function backOut() {
 }
 
 /* ── mail: a message to info@carino.systems, from a template ──
-   Three kinds: a quote, a question about a product, anything else. Each
+   Four kinds: consulting, a quote, a question about a product, anything else. Each
    writes the subject and the message, in the visitor's language, for them
    to finish; changing the product or the name rewrites them unless the
    visitor has already edited them, and changing the kind always does. The
@@ -1005,6 +1029,7 @@ const MAIL_TO = 'info@carino.systems';
 const MAIL = {
   quote: ['Quote request: {product}', 'Hello Carino,\n\nI would like a quote for {product}.\n\nOrganisation:\nCity:\nHow many people or computers:\nWhat we need it for:\n\nThank you,\n{name}'],
   product: ['Question about {product}', 'Hello Carino,\n\nI have a question about {product}:\n\n\nThank you,\n{name}'],
+  consult: ['Consulting request', 'Hello Carino,\n\nWe would like help with:\n\n\nOrganisation:\nCity:\nWhen we would like to start:\n\nThank you,\n{name}'],
   other: ['Hello from carino.systems', 'Hello Carino,\n\n\nThank you,\n{name}'],
 };
 const MAIL_EXTRA = ['Setup or custom work', 'Not sure yet'];
@@ -1018,7 +1043,7 @@ function mailProducts() {
 }
 function mailWrite(force) {
   const kind = mailKind(), sel = $('mailProd');
-  $('mailProdF').hidden = kind === 'other';
+  $('mailProdF').hidden = kind === 'other' || kind === 'consult';
   if (force || !mailEdited) {
     const product = sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : '', name = $('mailName').value.trim();
     const fill = (x) => T(x).replace(/\{product\}/g, product).replace(/\{name\}/g, name);
@@ -1028,10 +1053,10 @@ function mailWrite(force) {
   }
   $('mailSend').href = `mailto:${MAIL_TO}?subject=${encodeURIComponent($('mailSubj').value)}&body=${encodeURIComponent($('mailBody').value)}`;
 }
-// Open the pane for an address: #hand, #quote, #quote/<slug> or #ask/<slug>.
+// Open the pane for an address: #hand, #consult, #quote, #quote/<slug> or #ask/<slug>.
 function mailPane(h) {
   const [what, slug] = h.split('/');
-  const kind = what === 'quote' ? 'quote' : what === 'ask' ? 'product' : null;
+  const kind = { quote: 'quote', ask: 'product', consult: 'consult' }[what] || null;
   if (kind) document.querySelector(`input[name="mailKind"][value="${kind}"]`).checked = true;
   if (slug && BYSLUG.has(slug)) $('mailProd').value = SLUGS.get(BYSLUG.get(slug));
   if (kind || slug) mailWrite(true);
@@ -1052,7 +1077,7 @@ const OLD_TOOLS = ['tools', 'services', 'products/personal', 'files', 'media', '
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (!booted) setTab('all', { hash: false });             // the grid is drawn whatever the address
-  if (/^(hand|quote|ask\/)/.test(h)) { mailPane(h); return; }
+  if (/^(hand|quote|ask\/|consult$)/.test(h)) { mailPane(h); return; }
   closePane();
   if (!h || h === 'safe') { if (booted) window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); if (h) history.replaceState(null, '', location.pathname + location.search); return; }
   if (h === 'products') { $('core').scrollIntoView({ behavior: booted && !still() ? 'smooth' : 'auto' }); return; }
@@ -1081,7 +1106,7 @@ function wire() {
   // #hand is pushed, so Back closes it.
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = e.target.closest('a[href^="#hand"], a[href^="#quote"], a[href^="#ask/"]');
+    const a = e.target.closest('a[href^="#hand"], a[href^="#quote"], a[href^="#ask/"], a[href="#consult"]');
     if (a) {
       e.preventDefault();
       const to = a.getAttribute('href');
@@ -1137,7 +1162,7 @@ const INDS = () => TABS.filter(([id]) => id !== 'all' && id !== 'tools');
 const glyphOf = (it) => (it.tool.mark ? it.tool.mark.replace(/\.svg$/, '-glyph.svg') : '');
 function drawCore() {
   $('hxInd').innerHTML = INDS().map(([id, label]) => `<div><h2>${esc(T(label))} <a href="#products">${esc(T('Products'))} →</a></h2><div class="hx-chips">` +
-    ITEMS.filter((it) => it.ind === id).map((it) => `<a class="hx-chip${it.soon ? ' soon' : ''}" href="${esc(it.tool.url)}"${newTab(it.tool.url)}` +
+    ITEMS.filter((it) => it.ind === id && it.ref !== 'Carino Support').map((it) => `<a class="hx-chip${it.soon ? ' soon' : ''}" href="${esc(it.tool.url)}"${newTab(it.tool.url)}` +
       `${it.soon ? ` title="${esc(T('Coming soon'))}"` : ''}><i style="--g:url(${esc(glyphOf(it))})" aria-hidden="true"></i>${esc(it.plain)}</a>`).join('') + '</div></div>').join('');
   $('hxInd').setAttribute('aria-label', T('Industries'));
   drawRings();
@@ -1149,44 +1174,84 @@ function drawCore() {
 }
 
 /* The rings: chips placed round the C's three radii, in 760-unit space.
-   Inner, a few free tools and the way to all of them; middle, the products,
-   each industry an equal section; outer, Support. Labels in the SVG. */
+   Inner, the general tools (a few by name, and the way to all of them);
+   middle, the specialized products, an industry to a section, each section
+   as wide as it needs (none ranked); outer, the services. Each ring is
+   named at its tip, by the opening. Labels in the SVG. */
 const RING_TOOLS = ['files', 'password', 'vitae', 'ping', 'kanban'];
 function drawRings() {
   const box = $('rings'), G = JSON.parse(box.dataset.geom), [R1, R2, R3] = G.r, [A0, A1] = G.a;
   const P = (r, deg) => [G.c + r * Math.cos(deg * Math.PI / 180), G.c - r * Math.sin(deg * Math.PI / 180)];
   const pct = (v) => (v / (2 * G.c) * 100).toFixed(2) + '%';
-  const chip = (it, deg, r, cls = '', label = null, href = null) => {
-    const [x, y] = P(r, deg), mark = it ? glyphOf(it) : '';
-    return `<a class="rc ${cls}" href="${esc(href || it.tool.url)}"${newTab(href || it.tool.url)} style="left:${pct(x)};top:${pct(y)}"` +
-      `${it && it.soon ? ` title="${esc(T('Coming soon'))}"` : ''}>${mark ? `<i style="--g:url(${esc(mark)})" aria-hidden="true"></i>` : ''}${esc(label || it.plain)}</a>`;
+  const chip = (deg, r, { href, mark = '', label, cls = '', soon = false, sec = '', pref = '' }) => {
+    const [x, y] = P(r, deg);
+    return `<a class="rc ${cls}${soon ? ' soon' : ''}" href="${esc(href)}"${newTab(href)} style="left:${pct(x)};top:${pct(y)}"${sec ? ` data-sec="${sec}"` : ''}${pref !== '' ? ` data-pref="${pref}"` : ''}` +
+      `${soon ? ` title="${esc(T('Coming soon'))}"` : ''}>${mark ? `<i style="--g:url(${esc(mark)})" aria-hidden="true"></i>` : ''}${esc(label)}</a>`;
   };
+  const ofItem = (it, extra = {}) => ({ href: it.tool.url, mark: glyphOf(it), label: it.plain, soon: !!it.soon, ...extra });
   const arcD = (r, a0, a1) => { const [x0, y0] = P(r, a0), [x1, y1] = P(r, a1); return `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 0 ${x1} ${y1}`; };
-  const lab = (text, r, deg, cls = '', rot = 0) => { const [x, y] = P(r, deg);
-    return `<text class="lab ${cls}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${esc(text)}</text>`; };
-  const inds = INDS(), span = (A1 - A0) / inds.length, dividers = [];
-  let html = '', art = `<path class="band" stroke-width="70" d="${arcD(R2, A0, A1)}"/>`;
-  inds.forEach(([id, label], i) => {
-    const a0 = A0 + span * i, list = ITEMS.filter((it) => it.ind === id && it.ref !== 'Carino Support');   // Support has the outer ring
+  const lab = (text, r, deg, cls = '', anchor = 'middle', dx = 0) => { const [x, y] = P(r, deg);
+    return `<text class="lab ${cls}" x="${x + dx}" y="${y}" text-anchor="${anchor}" dominant-baseline="middle">${esc(text)}</text>`; };
+  // the specialized products: each industry's section as wide as its products need
+  const inds = INDS().map(([id, label]) => [label, ITEMS.filter((it) => it.ind === id && it.ref !== 'Carino Support')]).filter(([, l]) => l.length);
+  const units = inds.reduce((n, [, l]) => n + Math.max(2, l.length), 0), dividers = [];
+  let html = '', art = `<path class="band" stroke-width="70" d="${arcD(R2, A0, A1)}"/>`, a0 = A0;
+  inds.forEach(([label, list], i) => {
+    const span = (A1 - A0) * Math.max(2, list.length) / units;
     if (i) dividers.push(a0);
-    art += lab(T(label), R2 + 52, a0 + span / 2);
-    list.forEach((it, j) => { html += chip(it, a0 + span * (j + 0.5) / list.length, R2, it.soon ? 'soon' : ''); });
+    html += `<span class="rl" data-sec="${a0},${span}">${esc(T(label))}</span>`;   // the industry's name, spread with its chips
+    list.forEach((it, j) => { html += chip(a0 + span * (j + 0.5) / list.length, R2, { ...ofItem(it), sec: `${a0},${span}` }); });
+    a0 += span;
   });
+  // the general tools, and the way to all of them
   const tools = ITEMS.filter((it) => it.ind === 'tools'), picks = RING_TOOLS.map((sl) => tools.find((it) => SLUGS.get(it.ref) === sl)).filter(Boolean);
-  const inner = picks.length + 1;
-  // the free tools by their short names (Password, not "Make a strong password")
-  picks.forEach((it, j) => { html += chip(it, 62 + (298 - 62) * j / (inner - 1), R1, '', it.tool.name.replace(/^Carino /, '')); });
-  html += chip(null, 298, R1, 'more', `${T('All')} ${tools.length} →`, '#tools');
-  const sup = ITEMS.find((it) => it.ref === 'Carino Support');
-  if (sup) html += chip(sup, 90, R3, 'big');
-  art += lab(`${T('Support')} · ${T('looks after all of it')}`, R3 + 28, 270);
-  art += lab(T('Free tools'), R1 - 28, 180, 'dim', -90);
+  picks.forEach((it, j) => { html += chip(62 + (298 - 62) * j / picks.length, R1, ofItem(it, { label: it.tool.name.replace(/^Carino /, '') })); });
+  html += chip(298, R1, { href: '#tools', label: `${T('All')} ${tools.length} →`, cls: 'more' });
+  // the services
+  // on the top and bottom of the ring, where it runs flat, clear of the products on the sides
+  SERVICES.forEach(([name, href, mark], j) => { const at = [68, 112, 248, 292][j]; html += chip(at, R3, { href, mark, label: T(name), cls: j ? 'svc' : 'svc big', pref: at }); });
+  // each ring named at its tip, by the opening
+  art += lab(T('Services'), R3, 33, 'tip', 'start', 8) + lab(T('Specialized products'), R2, 31, 'tip', 'start', 8) + lab(T('Tools'), R1, 28, 'tip dim', 'start', 8);
   art += `<path d="M${G.c + 272} ${G.c - 8} l12 8 l-12 8" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
   $('ringsArt').innerHTML = art;
   box.dataset.dividers = JSON.stringify(dividers);
-  for (const old of box.querySelectorAll('.rc')) old.remove();
+  for (const old of box.querySelectorAll('.rc, .rl')) old.remove();
   box.insertAdjacentHTML('beforeend', html);
   box.setAttribute('aria-label', T('Products'));
+  spreadRing(box, G, P, pct);
+}
+/* Within each industry's section, space the chips by the room each takes
+   along the ring (a chip's width where the ring runs across, its height
+   where it runs down), so long names never touch. */
+function spreadRing(box, G, P, pct) {
+  const k = box.offsetWidth / (2 * G.c); if (!k) return;
+  const secs = new Map();
+  for (const c of box.querySelectorAll('.rc[data-sec]')) { const key = c.dataset.sec; if (!secs.has(key)) secs.set(key, []); secs.get(key).push(c); }
+  // each section's name goes in the middle of its chips, just outside the ring
+  for (const l of box.querySelectorAll('.rl[data-sec]')) { const list = secs.get(l.dataset.sec) || []; list.splice(Math.floor(list.length / 2), 0, l); secs.set(l.dataset.sec, list); }
+  for (const [key, chips] of secs) {
+    const [a0, span] = key.split(',').map(Number), r = G.r[1];
+    let angles = chips.map((_, j) => a0 + span * (j + 0.5) / chips.length);
+    for (let pass = 0; pass < 3; pass++) {
+      // a label sits outside the ring, clear of the chips where the ring runs across; it needs room
+      // only where the ring runs down the sides, and the chips reach out past it
+      const room = chips.map((c, j) => { const a = angles[j] * Math.PI / 180;
+        if (c.classList.contains('rl')) return (c.offsetHeight + 10) * Math.abs(Math.cos(a)) / k + 4;
+        return (c.offsetWidth * Math.abs(Math.sin(a)) + c.offsetHeight * Math.abs(Math.cos(a))) / k + 14; });
+      const total = room.reduce((x, y) => x + y, 0), free = Math.max(0, span * Math.PI / 180 * r - total) / chips.length;
+      let at = a0 * Math.PI / 180 * r;
+      angles = room.map((w) => { const mid = at + (free + w) / 2; at += free + w; return mid / r * 180 / Math.PI; });
+    }
+    chips.forEach((c, j) => { const [x, y] = P(c.classList.contains('rl') ? r + 50 : r, angles[j]); c.style.left = pct(x); c.style.top = pct(y); c.dataset.at = angles[j]; });
+  }
+  // the services keep 24° from any industry's name
+  const names = [...box.querySelectorAll('.rl')].map((l) => +l.dataset.at);
+  for (const c of box.querySelectorAll('.rc[data-pref]')) {
+    let a = +c.dataset.pref;
+    for (const n of names) if (Math.abs(a - n) < 24) a = n + (a >= n ? 24 : -24);
+    a = Math.min(G.a[1] - 8, Math.max(G.a[0] + 8, a));
+    const [x, y] = P(G.r[2], a); c.style.left = pct(x); c.style.top = pct(y);
+  }
 }
 
 /* ── Why Carino: four principles on one slide, each played as a short story:
@@ -1265,6 +1330,7 @@ function render() {
 }
 // i18n.js calls this after a fleet-wide language switch.
 window.renderTools = render;
+addEventListener('resize', () => { if (DATA) drawRings(); });
 
 function broken(err) {
   $('grid').insertAdjacentHTML('afterbegin',

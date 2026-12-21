@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LOCALES = ['es', 'pt-BR', 'ja', 'ru']
 SIZES = {'desktop': (1920, 1080), 'laptop': (1280, 800), 'tablet': (820, 1180), 'phone': (390, 844)}
 TOOLS = json.loads((ROOT / 'assets/json/tools.json').read_text(encoding='utf-8'))['tools']
-TABS = ['all', 'infrastructure', 'health', 'tools']
+TABS = ['all', 'infrastructure', 'health', 'multimedia', 'tools']
 # The deck's slides below the hero, in order, and the principles that can be held.
 SLIDES = ['home', 'why', 'core', 'explore']
 HELD = {'files': ('0', '3'), 'intranet': ('1', '6'), 'source': ('anyone', 'one vendor'), 'ai': ('none', 'all of them')}
@@ -172,10 +172,10 @@ def old_and_new_addresses_land(b, base):
 
 
 @test
-def talk_to_us_opens_the_pane(b, base):
+def consulting_opens_the_pane(b, base):
     pg = Page(b, base).go()
-    pg.p.click('.hx-help a[href="#hand"]')
-    assert pg.js("!document.getElementById('zoom').hidden") and pg.js('location.hash') == '#hand'
+    pg.p.click('.hx-go a[href="#consult"]')
+    assert pg.js("!document.getElementById('zoom').hidden") and pg.js('location.hash') == '#consult'
     pg.p.click('#zoom [data-close]'); pg.p.wait_for_timeout(300)
     assert pg.js("document.getElementById('zoom').hidden"), 'Back does not close the pane'
     pg.clean(); pg.close()
@@ -203,6 +203,11 @@ def mail_writes_from_a_template(b, base):
     pg.p.click('#mailCopy'); pg.p.wait_for_timeout(200)
     clip = pg.js('navigator.clipboard.readText()')
     assert clip.startswith('To: info@carino.systems\nSubject: Hello from carino.systems'), f'copied: {clip[:60]}'
+    pg.clean(); pg.close()
+    pg = Page(b, base).go()
+    pg.p.click('.hx-go a[href="#consult"]'); pg.p.wait_for_timeout(200)
+    assert pg.js("document.querySelector('input[name=mailKind]:checked').value") == 'consult' and pg.js("document.getElementById('mailProdF').hidden"), 'Consulting does not open its template'
+    assert pg.js("document.getElementById('mailSubj').value") == 'Consulting request', 'the consulting subject is wrong'
     pg.clean(); pg.close()
     es = Page(b, base, lang='es').go('#ask/dicom')
     assert es.js("document.getElementById('mailSubj').value") == 'Pregunta sobre DICOM (Carino DICOM)', 'the templates are not translated'
@@ -273,8 +278,11 @@ def the_deck_has_every_slide(b, base):
         ids = pg.js("[...document.querySelectorAll('.slide[data-dots]')].map(s => s.id)")
         assert ids == SLIDES, f'{size}: slides {ids}'
         assert pg.js("document.querySelectorAll('#hxInd .hx-chip').length") == 9, f'{size}: the hero does not show the 9 products'
-        assert pg.js("[...document.querySelectorAll('#hxInd h2')].length") == 2, f'{size}: the hero does not show 2 industries'
-        assert pg.js("document.querySelectorAll('#coreCols .core-row').length") == 9, f'{size}: not 9 core products'
+        assert pg.js("[...document.querySelectorAll('#hxInd h2')].length") == 3, f'{size}: the hero does not show 3 industries'
+        go = pg.js("[...document.querySelectorAll('.hx-go a')].map(a => a.getAttribute('href'))")
+        assert go == ['#consult', 'https://support.carino.systems/', 'https://shop.carino.systems/', 'https://donate.carino.systems/'], f'{size}: hero services {go}'
+        assert not pg.js("!!document.querySelector('.hx #find')") and pg.js("!!document.querySelector('#explore #find')"), f'{size}: the search is not with All software'
+        assert pg.js("document.querySelectorAll('#coreCols .core-row').length") == 10, f'{size}: not 10 core products'
         assert pg.js("[...document.querySelectorAll('#coreCols em.soon')].length") == 2, f'{size}: not 2 coming soon'
         for sid in SLIDES:
             at(pg, sid)
@@ -295,7 +303,7 @@ def products_sit_on_the_rings(b, base):
         assert [c for c in core if c != 'Support'] == [c for c in chips if c in core and c != 'Support'], f'{size}: the products ring is {chips}'
         assert chips.count('Support') == 1 and any(c.startswith('All ') for c in chips), f'{size}: rings hold {chips}'
         assert pg.js("!!document.querySelector('#rings .rings-out a[href=\"#quote\"]')"), f'{size}: no way to ask for a quote by the opening'
-        over = pg.js("""(() => { const r = [...document.querySelectorAll('#rings .rc, #rings .rings-out, #rings .rings-core')].map(e => [e.textContent.trim(), e.getBoundingClientRect()]), o = [];
+        over = pg.js("""(() => { const r = [...document.querySelectorAll('#rings .rc, #rings .rl, #rings .rings-out, #rings .rings-core')].map(e => [e.textContent.trim(), e.getBoundingClientRect()]), o = [];
             for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const a = r[i][1], c = r[j][1];
               if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) o.push(r[i][0] + ' / ' + r[j][0]); } return o; })()""")
         assert not over, f'{size}: overlapping on the rings: {over}'

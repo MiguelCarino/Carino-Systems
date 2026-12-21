@@ -15,7 +15,7 @@
    returns { usualWay, refresh }. */
 (function () {
   'use strict';
-  var N = 480, TAU = Math.PI * 2;
+  var N = 560, TAU = Math.PI * 2;
   var COL = { g: [234, 179, 8], h: [253, 224, 71], r: [239, 68, 68], d: [120, 98, 30], m: [70, 70, 70] };
   var still = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
@@ -173,7 +173,9 @@
         // The rings: the C at three radii, a divider between industries, and dots leaving through the opening.
         var box = slide.querySelector('.rings'), G = JSON.parse(box.dataset.geom), D = JSON.parse(box.dataset.dividers || '[]'), S2 = 2 * G.c;
         var at = function (r, deg) { var q = deg * Math.PI / 180; return [(G.c + r * Math.cos(q)) / S2, (G.c - r * Math.sin(q)) / S2]; };
-        [[G.r[0], 13, COL.d, 0.9], [G.r[1], 11, COL.g, 1], [G.r[2], 12, COL.g, 1.35]].forEach(function (ring) {
+        // Each ring its own line, so the layers tell apart: tools in fine dim dots, products in
+        // large gold beads, services as a bright double line.
+        [[G.r[0], 8, COL.d, 0.6], [G.r[1], 17, COL.g, 1.9], [G.r[2] - 5, 14, COL.h, 0.95], [G.r[2] + 5, 14, COL.h, 0.95]].forEach(function (ring) {
           var n = Math.round((G.a[1] - G.a[0]) * Math.PI / 180 * ring[0] / ring[1]);
           for (var i = 0; i <= n; i++) { var q = at(ring[0], G.a[0] + (G.a[1] - G.a[0]) * i / n); T.push({ el: box, norm: true, u: q[0], v: q[1], c: ring[2], a: 1, s: ring[3] }); }
         });
