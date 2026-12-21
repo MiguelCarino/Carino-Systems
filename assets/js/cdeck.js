@@ -2,7 +2,7 @@
 /* The deck's dots: one swarm of golden dots that leads the visitor down the
    page. It starts as the hero's C and, on each slide, re-forms into that
    slide's picture: files on a device, a network behind one gate, open code,
-   a model at home, rings round the products' marks, the C opening like a door.
+   a model at home, the Products rings with dots leaving through the opening.
    The Why slide names its principle in data-scene, which the page changes.
 
    Each slide says what it wants with data-dots="<scene>"; a scene drawn in a
@@ -20,6 +20,8 @@
   var still = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
   var t = function (s) { return s; };                              // the page's translator, given to mount()
+  // The Products slide draws rings where there is room for them (the page hides them on phones).
+  var ringsOn = function (slide) { var r = slide.querySelector('.rings'); return !!(r && r.offsetWidth && r.dataset.geom); };
   var isUsual = function () { return document.documentElement.classList.contains('usual-way'); };
 
   /* ── shapes, in stage units ── */
@@ -167,8 +169,19 @@
         var hc = document.getElementById('cdots');
         // The hero's own canvas draws the C there; these dots wait on it, unseen.
         cRing(0.5, 0.5, 0.42, 38, 322, 5, 0.02).forEach(function (p) { T.push({ el: hc, norm: true, u: p[0], v: p[1], c: COL.g, a: 0, s: 1 }); });
+      } else if (scene === 'products' && ringsOn(slide)) {
+        // The rings: the C at three radii, a divider between industries, and dots leaving through the opening.
+        var box = slide.querySelector('.rings'), G = JSON.parse(box.dataset.geom), D = JSON.parse(box.dataset.dividers || '[]'), S2 = 2 * G.c;
+        var at = function (r, deg) { var q = deg * Math.PI / 180; return [(G.c + r * Math.cos(q)) / S2, (G.c - r * Math.sin(q)) / S2]; };
+        [[G.r[0], 13, COL.d, 0.9], [G.r[1], 11, COL.g, 1], [G.r[2], 12, COL.g, 1.35]].forEach(function (ring) {
+          var n = Math.round((G.a[1] - G.a[0]) * Math.PI / 180 * ring[0] / ring[1]);
+          for (var i = 0; i <= n; i++) { var q = at(ring[0], G.a[0] + (G.a[1] - G.a[0]) * i / n); T.push({ el: box, norm: true, u: q[0], v: q[1], c: ring[2], a: 1, s: ring[3] }); }
+        });
+        D.forEach(function (deg) { for (var r = G.r[1] - 36; r <= G.r[1] + 36; r += 9) { var q = at(r, deg); T.push({ el: box, norm: true, u: q[0], v: q[1], c: COL.g, a: 1, s: 1.1 }); } });
+        var out = function (k) { return [(G.c + 85 + 185 * k) / S2, G.c / S2]; };
+        for (var i = 0; i < 14; i++) T.push({ el: box, norm: true, path: out, t0: i / 14, sp: 0.22, c: COL.h, a: 1, s: 1.3 });
       } else if (scene === 'products') {
-        // A ring of dots round each product's mark.
+        // On phones, the list: a ring of dots round each product's mark.
         slide.querySelectorAll('.core-row .sw-glyph').forEach(function (g) {
           for (var i = 0; i < 22; i++) {
             var a = i / 22 * TAU;

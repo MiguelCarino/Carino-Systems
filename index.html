@@ -298,8 +298,44 @@
     .usual-way .mode-tag { color: var(--err); border-color: rgba(239,68,68,.5); }
     .sl-why .sl-stage { position: relative; align-self: center; min-height: 0; aspect-ratio: 480 / 300; }
     .sl-why .mode-tag { top: -6px; left: 50%; translate: -50% -100%; }
+    /* The rings (from 901 px wide): your data, free tools, products by industry, Support, and the way out. */
+    .sl-core { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 20px 40px; align-items: center; align-content: center; padding: 20px 0; }
+    .core-list { display: none; }
+    .rings-key { list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+    .rings-key li { display: grid; grid-template-columns: 20px 1fr; gap: 12px; align-items: start; }
+    .rings-key i { width: 17px; height: 17px; margin-top: 2px; border-radius: 50%; border: 2px dotted var(--accent); box-sizing: border-box; }
+    .rings-key li:nth-child(1) i { background: var(--accent); border-style: solid; }
+    .rings-key li:nth-child(2) i { opacity: .6; }
+    .rings-key li:nth-child(4) i { border-width: 3px; }
+    .rings-key li:nth-child(5) i { border-radius: 0; border: 0; border-top: 3px dotted var(--accent); height: 0; margin-top: 10px; }
+    .rings-key b { display: block; font-family: var(--display); font-weight: 800; font-size: 1rem; }
+    .rings-key span { color: var(--text-muted); font-size: var(--fs-sm); }
+    .rings { position: relative; justify-self: center; width: min(100%, calc(100svh - var(--nav-h) - 56px), 760px); aspect-ratio: 1; container-type: inline-size; }
+    .rings svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .rings .band { fill: none; stroke: rgba(234,179,8,.07); }
+    .rings .lab { fill: var(--accent); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    .rings .lab.dim { fill: var(--text-muted); }
+    .rings-core { position: absolute; left: 50%; top: 50%; width: 20%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      background: radial-gradient(circle, rgba(234,179,8,.32), rgba(234,179,8,.08) 70%, transparent 71%); }
+    .rings-core b { font-family: var(--display); font-weight: 900; font-size: clamp(1rem, 3.2cqi, 1.45rem); letter-spacing: -0.02em; color: var(--accent); }
+    .rings-core span { margin-top: 3px; font-size: clamp(10px, 1.6cqi, 13px); color: var(--text-sec); line-height: 1.3; }
+    .rc { position: absolute; translate: -50% -50%; display: inline-flex; align-items: center; gap: .45em; padding: .4em .8em .4em .55em;
+      border: 1px solid var(--border); border-radius: 999px; background: #0b0b0b; color: var(--text); text-decoration: none; font-weight: 600;
+      font-size: clamp(11px, 1.95cqi, 15px); white-space: nowrap; transition: border-color .18s, background .18s; }
+    .rc:hover, .rc:focus-visible { border-color: var(--accent); background: #1a1708; outline: none; z-index: 1; }
+    .rc i { width: 1.15em; height: 1.15em; background: var(--accent); -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; }
+    .rc.soon { color: var(--text-muted); } .rc.soon i { background: var(--text-muted); }
+    .rc.more { color: var(--accent); border-color: var(--accent-dim); }
+    .rc.big { font-size: clamp(13px, 2.3cqi, 17px); border-color: var(--accent); padding: .5em .95em .5em .65em; }
+    .rings-out { position: absolute; left: 87%; top: 50%; translate: 0 -50%; width: max(170px, 22cqi); }
+    .rings-out b { display: block; font-family: var(--display); font-weight: 900; font-size: clamp(1rem, 2.6cqi, 1.25rem); line-height: 1.1; }
+    .rings-out em { font-style: normal; color: var(--accent); }
+    .rings-out > span { display: block; margin-top: 4px; font-size: var(--fs-sm); color: var(--text-muted); }
+    .rings-out a { display: inline-block; margin-top: 8px; color: var(--accent); font-weight: 700; font-size: var(--fs-sm); text-decoration: none; }
+    .rings-out a:hover, .rings-out a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
     /* Products, and who looks after them. */
-    .sl-core { display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 2.2vh, 26px); padding: clamp(16px, 3vh, 28px) 0; }
+    .core-list { flex-direction: column; justify-content: center; gap: clamp(12px, 2.2vh, 26px); }
     .core-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 48px; }
     .core-col h3 { margin: 0 0 2px; font-family: var(--mono); font-size: var(--fs-label); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
     .core-row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: clamp(6px, 1.1vh, 11px) 14px;
@@ -330,8 +366,8 @@
     .pager a i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; transition: background .2s, transform .2s; }
     .pager a[aria-current="true"] { color: var(--accent); } .pager a[aria-current="true"] i { background: var(--accent); transform: scale(1.3); }
     .pager:not(:hover) a:not([aria-current="true"]) span { width: 0; overflow: hidden; }
-    /* Narrower than this, the pager's names would sit on the slides: dots only, names on hover. */
-    @media (max-width: 1439px) { .pager:not(:hover) a span { width: 0; overflow: hidden; opacity: 0; } }
+    /* Narrower than this, the pager's names would sit on the slides (the rings' way out): dots only, names on hover. */
+    @media (max-width: 1599px) { .pager:not(:hover) a span { width: 0; overflow: hidden; opacity: 0; } }
     @media (max-width: 1100px) { .pr-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 900px) {
       .hx-ind { grid-template-columns: minmax(0, 1fr); }
@@ -341,6 +377,9 @@
       .pr-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 14px; }
       .pr-t { padding: 8px 8px 11px; } .pr-t span { display: none; } .pr-t strong { font-size: .9rem; }
       .core-cols { grid-template-columns: minmax(0, 1fr); }
+      .sl-core { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+      .rings, .rings-key, .core-side .sl-lede { display: none; }
+      .core-list { display: flex; }
       .core-leave { grid-template-columns: 80px minmax(0, 1fr); }
       .core-leave .sl-stage { height: 76px; }
       .leave-list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -668,10 +707,27 @@
     </div>
   </section>
   <section class="slide sl-core wrap" id="core" data-dots="products" aria-labelledby="coreTitle">
-    <div class="sl-head">
+    <div class="core-side">
       <p class="t-label sl-k" data-i18n>What we make</p>
       <h2 id="coreTitle" data-i18n>Products</h2>
+      <p class="sl-lede" data-i18n>Everything we make is built around your data, and nothing closes the way out.</p>
+      <ul class="rings-key">
+        <li><i></i><div><b data-i18n>Your data</b><span data-i18n>Your files, your network, your code.</span></div></li>
+        <li><i></i><div><b data-i18n>Free tools</b><span data-i18n>For anyone, in the browser.</span></div></li>
+        <li><i></i><div><b data-i18n>Products</b><span data-i18n>By industry, side by side. Installed and supported.</span></div></li>
+        <li><i></i><div><b data-i18n>Support</b><span data-i18n>A person who looks after all of it.</span></div></li>
+        <li><i></i><div><b data-i18n>The opening</b><span><span data-i18n>Free to leave,</span> <span data-i18n>and keep what works.</span></span></div></li>
+      </ul>
     </div>
+    <!-- The rings: drawn in a 760-unit square, the C's own ring (open from
+         -38° to 38°) at three radii. The page places the chips; the deck's
+         dots draw the rings and the way out (cdeck.js reads data-geom). -->
+    <div class="rings" id="rings" data-geom='{"c":380,"r":[160,255,345],"a":[38,322]}' role="group" aria-label="Products">
+      <svg viewBox="0 0 760 760" aria-hidden="true" id="ringsArt"></svg>
+      <div class="rings-core"><b data-i18n>Your data</b><span data-i18n>files · network · code</span></div>
+      <div class="rings-out"><b><span data-i18n>Free to leave,</span> <em data-i18n>and keep what works.</em></b><span data-i18n>Open code, plain files.</span><a href="#quote"><span data-i18n>Work with Carino</span> →</a></div>
+    </div>
+    <div class="core-list">
     <div class="core-cols" id="coreCols"></div>
     <div class="core-leave" id="leave">
       <div class="sl-stage" aria-hidden="true"></div>
@@ -683,6 +739,7 @@
           <li><b>03</b><div><h4><a href="#quote" data-i18n>Work with Carino</a></h4><p data-i18n>Setup, changes and support plans.</p></div></li>
         </ol>
       </div>
+    </div>
     </div>
   </section>
   <section class="ex wrap slide" id="explore" data-dots="none" aria-labelledby="exTitle">
@@ -1083,11 +1140,53 @@ function drawCore() {
     ITEMS.filter((it) => it.ind === id).map((it) => `<a class="hx-chip${it.soon ? ' soon' : ''}" href="${esc(it.tool.url)}"${newTab(it.tool.url)}` +
       `${it.soon ? ` title="${esc(T('Coming soon'))}"` : ''}><i style="--g:url(${esc(glyphOf(it))})" aria-hidden="true"></i>${esc(it.plain)}</a>`).join('') + '</div></div>').join('');
   $('hxInd').setAttribute('aria-label', T('Industries'));
+  drawRings();
   $('coreCols').innerHTML = INDS().map(([id, label]) => `<div class="core-col"><h3>${esc(T(label))}</h3>` +
     ITEMS.filter((it) => it.ind === id).map((it) =>
       `<a class="core-row" href="${esc(it.tool.url)}"${newTab(it.tool.url)}><span class="sw-glyph" style="--g:url(${esc(glyphOf(it))})" aria-hidden="true"></span>` +
       `<span><strong>${esc(it.plain)}<small>${esc(T(it.tech || ''))}</small></strong><span class="l">${esc(it.line)}</span></span>` +
       `<em class="${it.soon ? 'soon' : ''}">${esc(it.soon ? T('Coming soon') : T(RUNS[it.runs[0]]))}</em></a>`).join('') + '</div>').join('');
+}
+
+/* The rings: chips placed round the C's three radii, in 760-unit space.
+   Inner, a few free tools and the way to all of them; middle, the products,
+   each industry an equal section; outer, Support. Labels in the SVG. */
+const RING_TOOLS = ['files', 'password', 'vitae', 'ping', 'kanban'];
+function drawRings() {
+  const box = $('rings'), G = JSON.parse(box.dataset.geom), [R1, R2, R3] = G.r, [A0, A1] = G.a;
+  const P = (r, deg) => [G.c + r * Math.cos(deg * Math.PI / 180), G.c - r * Math.sin(deg * Math.PI / 180)];
+  const pct = (v) => (v / (2 * G.c) * 100).toFixed(2) + '%';
+  const chip = (it, deg, r, cls = '', label = null, href = null) => {
+    const [x, y] = P(r, deg), mark = it ? glyphOf(it) : '';
+    return `<a class="rc ${cls}" href="${esc(href || it.tool.url)}"${newTab(href || it.tool.url)} style="left:${pct(x)};top:${pct(y)}"` +
+      `${it && it.soon ? ` title="${esc(T('Coming soon'))}"` : ''}>${mark ? `<i style="--g:url(${esc(mark)})" aria-hidden="true"></i>` : ''}${esc(label || it.plain)}</a>`;
+  };
+  const arcD = (r, a0, a1) => { const [x0, y0] = P(r, a0), [x1, y1] = P(r, a1); return `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 0 ${x1} ${y1}`; };
+  const lab = (text, r, deg, cls = '', rot = 0) => { const [x, y] = P(r, deg);
+    return `<text class="lab ${cls}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${esc(text)}</text>`; };
+  const inds = INDS(), span = (A1 - A0) / inds.length, dividers = [];
+  let html = '', art = `<path class="band" stroke-width="70" d="${arcD(R2, A0, A1)}"/>`;
+  inds.forEach(([id, label], i) => {
+    const a0 = A0 + span * i, list = ITEMS.filter((it) => it.ind === id && it.ref !== 'Carino Support');   // Support has the outer ring
+    if (i) dividers.push(a0);
+    art += lab(T(label), R2 + 52, a0 + span / 2);
+    list.forEach((it, j) => { html += chip(it, a0 + span * (j + 0.5) / list.length, R2, it.soon ? 'soon' : ''); });
+  });
+  const tools = ITEMS.filter((it) => it.ind === 'tools'), picks = RING_TOOLS.map((sl) => tools.find((it) => SLUGS.get(it.ref) === sl)).filter(Boolean);
+  const inner = picks.length + 1;
+  // the free tools by their short names (Password, not "Make a strong password")
+  picks.forEach((it, j) => { html += chip(it, 62 + (298 - 62) * j / (inner - 1), R1, '', it.tool.name.replace(/^Carino /, '')); });
+  html += chip(null, 298, R1, 'more', `${T('All')} ${tools.length} →`, '#tools');
+  const sup = ITEMS.find((it) => it.ref === 'Carino Support');
+  if (sup) html += chip(sup, 90, R3, 'big');
+  art += lab(`${T('Support')} · ${T('looks after all of it')}`, R3 + 28, 270);
+  art += lab(T('Free tools'), R1 - 28, 180, 'dim', -90);
+  art += `<path d="M${G.c + 272} ${G.c - 8} l12 8 l-12 8" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  $('ringsArt').innerHTML = art;
+  box.dataset.dividers = JSON.stringify(dividers);
+  for (const old of box.querySelectorAll('.rc')) old.remove();
+  box.insertAdjacentHTML('beforeend', html);
+  box.setAttribute('aria-label', T('Products'));
 }
 
 /* ── Why Carino: four principles on one slide, each played as a short story:

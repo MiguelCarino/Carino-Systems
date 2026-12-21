@@ -416,6 +416,18 @@ const I18N = {
         "Patient register and single record that adapts to any workflow where staff register patients or patients register themselves; each organisation adds its own fields and forms, with no custom development. Offline-first, syncs peer to peer with end-to-end encrypted changes.": "Registro de pacientes y expediente único que se adapta a cualquier flujo de trabajo en el que el personal registra pacientes o los pacientes se registran solos; cada organización agrega sus propios campos y formularios, sin desarrollo a la medida. Funciona sin conexión y sincroniza de equipo a equipo con cambios cifrados de extremo a extremo.",
         // ---- the deck: Why Carino, the four principles, Products, Free to leave ----
         // ---- the mail form (help pane) ----
+        // ---- the Products rings ----
+        "Everything we make is built around your data, and nothing closes the way out.": "Todo lo que hacemos gira en torno a tus datos, y nada cierra la salida.",
+        "Your data": "Tus datos",
+        "Your files, your network, your code.": "Tus archivos, tu red, tu código.",
+        "Free tools": "Herramientas gratuitas",
+        "For anyone, in the browser.": "Para cualquiera, en el navegador.",
+        "By industry, side by side. Installed and supported.": "Por industria, lado a lado. Instalados y con soporte.",
+        "A person who looks after all of it.": "Una persona que cuida de todo.",
+        "The opening": "La salida",
+        "Open code, plain files.": "Código abierto, archivos comunes.",
+        "files · network · code": "archivos · red · código",
+        "looks after all of it": "cuida de todo",
         "What is it about?": "¿De qué se trata?",
         "Ask for a quote": "Pedir una cotización",
         "A question about a product": "Una pregunta sobre un producto",
@@ -919,6 +931,18 @@ const I18N = {
         "Patient register and single record that adapts to any workflow where staff register patients or patients register themselves; each organisation adds its own fields and forms, with no custom development. Offline-first, syncs peer to peer with end-to-end encrypted changes.": "Cadastro de pacientes e prontuário único que se adapta a qualquer fluxo de trabalho em que a equipe cadastra pacientes ou os pacientes se cadastram sozinhos; cada organização adiciona seus próprios campos e formulários, sem desenvolvimento sob medida. Funciona offline e sincroniza de computador a computador com alterações criptografadas de ponta a ponta.",
         // ---- the deck: Why Carino, the four principles, Products, Free to leave ----
         // ---- the mail form (help pane) ----
+        // ---- the Products rings ----
+        "Everything we make is built around your data, and nothing closes the way out.": "Tudo o que fazemos gira em torno dos seus dados, e nada fecha a saída.",
+        "Your data": "Seus dados",
+        "Your files, your network, your code.": "Seus arquivos, sua rede, seu código.",
+        "Free tools": "Ferramentas gratuitas",
+        "For anyone, in the browser.": "Para qualquer pessoa, no navegador.",
+        "By industry, side by side. Installed and supported.": "Por setor, lado a lado. Instalados e com suporte.",
+        "A person who looks after all of it.": "Uma pessoa que cuida de tudo.",
+        "The opening": "A saída",
+        "Open code, plain files.": "Código aberto, arquivos comuns.",
+        "files · network · code": "arquivos · rede · código",
+        "looks after all of it": "cuida de tudo",
         "What is it about?": "Sobre o que é?",
         "Ask for a quote": "Pedir um orçamento",
         "A question about a product": "Uma pergunta sobre um produto",
@@ -1422,6 +1446,18 @@ const I18N = {
         "Patient register and single record that adapts to any workflow where staff register patients or patients register themselves; each organisation adds its own fields and forms, with no custom development. Offline-first, syncs peer to peer with end-to-end encrypted changes.": "スタッフが患者を登録する場合にも、患者自身が登録する場合にも、どんな業務の流れにも合わせられる患者登録と一つの電子カルテ。組織ごとに独自の項目とフォームを追加でき、個別開発は不要。オフライン優先で、エンドツーエンド暗号化した変更をPC同士で同期。",
         // ---- the deck: Why Carino, the four principles, Products, Free to leave ----
         // ---- the mail form (help pane) ----
+        // ---- the Products rings ----
+        "Everything we make is built around your data, and nothing closes the way out.": "私たちがつくるものはすべて、あなたのデータを中心にしています。出口をふさぐものはありません。",
+        "Your data": "あなたのデータ",
+        "Your files, your network, your code.": "ファイル、ネットワーク、コード。",
+        "Free tools": "無料ツール",
+        "For anyone, in the browser.": "誰でも、ブラウザで。",
+        "By industry, side by side. Installed and supported.": "業種ごとに横並び。導入とサポート付き。",
+        "A person who looks after all of it.": "すべてを見守る担当者。",
+        "The opening": "出口",
+        "Open code, plain files.": "オープンなコード、普通のファイル。",
+        "files · network · code": "ファイル・ネットワーク・コード",
+        "looks after all of it": "すべてを見守る",
         "What is it about?": "ご用件",
         "Ask for a quote": "見積もりを依頼",
         "A question about a product": "製品についての質問",
@@ -1925,6 +1961,18 @@ const I18N = {
         "Patient register and single record that adapts to any workflow where staff register patients or patients register themselves; each organisation adds its own fields and forms, with no custom development. Offline-first, syncs peer to peer with end-to-end encrypted changes.": "Регистр пациентов и единая карта, которые подстраиваются под любой порядок работы, где пациентов регистрирует персонал или они регистрируются сами; каждая организация добавляет свои поля и формы без доработки под заказ. Работает без сети и синхронизирует изменения напрямую между компьютерами со сквозным шифрованием.",
         // ---- the deck: Why Carino, the four principles, Products, Free to leave ----
         // ---- the mail form (help pane) ----
+        // ---- the Products rings ----
+        "Everything we make is built around your data, and nothing closes the way out.": "Всё, что мы делаем, построено вокруг ваших данных, и ничто не закрывает выход.",
+        "Your data": "Ваши данные",
+        "Your files, your network, your code.": "Ваши файлы, ваша сеть, ваш код.",
+        "Free tools": "Бесплатные инструменты",
+        "For anyone, in the browser.": "Для всех, прямо в браузере.",
+        "By industry, side by side. Installed and supported.": "По отраслям, рядом друг с другом. С установкой и поддержкой.",
+        "A person who looks after all of it.": "Человек, который следит за всем.",
+        "The opening": "Выход",
+        "Open code, plain files.": "Открытый код, обычные файлы.",
+        "files · network · code": "файлы · сеть · код",
+        "looks after all of it": "следит за всем",
         "What is it about?": "О чём письмо?",
         "Ask for a quote": "Запросить расчёт стоимости",
         "A question about a product": "Вопрос о продукте",

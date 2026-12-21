@@ -287,6 +287,25 @@ def the_deck_has_every_slide(b, base):
 
 
 @test
+def products_sit_on_the_rings(b, base):
+    for size in ('desktop', 'laptop'):
+        pg = Page(b, base, size=size).go('#products')
+        chips = pg.js("[...document.querySelectorAll('#rings .rc')].map(e => e.textContent.trim())")
+        core = pg.js("[...document.querySelectorAll('#coreCols .core-row strong')].map(e => e.firstChild.textContent.trim())")
+        assert [c for c in core if c != 'Support'] == [c for c in chips if c in core and c != 'Support'], f'{size}: the products ring is {chips}'
+        assert chips.count('Support') == 1 and any(c.startswith('All ') for c in chips), f'{size}: rings hold {chips}'
+        assert pg.js("!!document.querySelector('#rings .rings-out a[href=\"#quote\"]')"), f'{size}: no way to ask for a quote by the opening'
+        over = pg.js("""(() => { const r = [...document.querySelectorAll('#rings .rc, #rings .rings-out, #rings .rings-core')].map(e => [e.textContent.trim(), e.getBoundingClientRect()]), o = [];
+            for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const a = r[i][1], c = r[j][1];
+              if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) o.push(r[i][0] + ' / ' + r[j][0]); } return o; })()""")
+        assert not over, f'{size}: overlapping on the rings: {over}'
+        pg.clean(); pg.close()
+    pg = Page(b, base, size='phone').go('#products')
+    assert pg.js("document.getElementById('rings').offsetWidth") == 0 and pg.js("document.getElementById('coreCols').offsetWidth") > 0, 'phones do not get the list'
+    pg.clean(); pg.close()
+
+
+@test
 def the_principles_play_both_ways(b, base):
     pg = Page(b, base, motion=True).go('#why')                   # an address with a # skips the intro
     at(pg, 'why')
