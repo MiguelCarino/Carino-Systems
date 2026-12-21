@@ -2,7 +2,7 @@
 /* The deck's dots: one swarm of golden dots that leads the visitor down the
    page. It starts as the hero's C and, on each slide, re-forms into that
    slide's picture: files on a device, a network behind one gate, open code,
-   a model at home, the Products rings with dots leaving through the opening.
+   a model at home, the Products levels with dots going up, down and out.
    The Why slide names its principle in data-scene, which the page changes.
 
    Each slide says what it wants with data-dots="<scene>"; a scene drawn in a
@@ -16,11 +16,11 @@
 (function () {
   'use strict';
   var N = 560, TAU = Math.PI * 2;
-  var COL = { g: [234, 179, 8], h: [253, 224, 71], r: [239, 68, 68], d: [120, 98, 30], m: [70, 70, 70] };
+  var COL = { g: [234, 179, 8], h: [253, 224, 71], r: [239, 68, 68], d: [120, 98, 30], m: [70, 70, 70], w: [232, 232, 232] };
   var still = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
   var t = function (s) { return s; };                              // the page's translator, given to mount()
-  // The Products slide draws rings where there is room for them (the page hides them on phones).
+  // The Products slide draws its levels where there is room for them (the page hides them on phones).
   var ringsOn = function (slide) { var r = slide.querySelector('.rings'); return !!(r && r.offsetWidth && r.dataset.geom); };
   var isUsual = function () { return document.documentElement.classList.contains('usual-way'); };
 
@@ -141,7 +141,7 @@
     var cx = canvas.getContext('2d'), W = 0, H = 0, DPR = 1, active = null, key = '', t0 = performance.now();
     var P = [];
     for (var i = 0; i < N; i++) P.push({ x: rnd(0, innerWidth), y: rnd(0, innerHeight), c: COL.g.slice(), a: 0, s: 1, k: rnd(0.07, 0.13), T: null });
-    var labels = [], labelA = 0;
+    var labels = [], labelA = 0, floater = null;   // floater: the page's DATA, floating with its circle
 
     function size() {
       DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
@@ -165,23 +165,56 @@
     function build(slide) {
       var scene = slide.dataset.scene || slide.dataset.dots, T = [];
       labels = [];
+      if (floater) floater.style.transform = '';
+      floater = null;
       if (scene === 'hero') {
         var hc = document.getElementById('cdots');
         // The hero's own canvas draws the C there; these dots wait on it, unseen.
         cRing(0.5, 0.5, 0.42, 38, 322, 5, 0.02).forEach(function (p) { T.push({ el: hc, norm: true, u: p[0], v: p[1], c: COL.g, a: 0, s: 1 }); });
       } else if (scene === 'products' && ringsOn(slide)) {
-        // The rings: the C at three radii, a divider between industries, and dots leaving through the opening.
-        var box = slide.querySelector('.rings'), G = JSON.parse(box.dataset.geom), D = JSON.parse(box.dataset.dividers || '[]'), S2 = 2 * G.c;
-        var at = function (r, deg) { var q = deg * Math.PI / 180; return [(G.c + r * Math.cos(q)) / S2, (G.c - r * Math.sin(q)) / S2]; };
-        // Each ring its own line, so the layers tell apart: tools in fine dim dots, products in
-        // large gold beads, services as a bright double line.
-        [[G.r[0], 8, COL.d, 0.6], [G.r[1], 17, COL.g, 1.9], [G.r[2] - 5, 14, COL.h, 0.95], [G.r[2] + 5, 14, COL.h, 0.95]].forEach(function (ring) {
-          var n = Math.round((G.a[1] - G.a[0]) * Math.PI / 180 * ring[0] / ring[1]);
-          for (var i = 0; i <= n; i++) { var q = at(ring[0], G.a[0] + (G.a[1] - G.a[0]) * i / n); T.push({ el: box, norm: true, u: q[0], v: q[1], c: ring[2], a: 1, s: ring[3] }); }
+        // The levels: the products' dotted gold line and the tools' white dashed one (the activities' solid
+        // line is the page's SVG); your data below them, a circle of dots; streams of dots rising from it to
+        // every level and coming back down; dots running along the levels, and leaving by the open side.
+        var box = slide.querySelector('.rings'), G = JSON.parse(box.dataset.geom);
+        var X0 = G.x[0], X1 = G.x[1], Y = G.y, R = G.data[0], CX = (X0 + X1) / 2, at = function (x, y) { return [x / G.w, y / G.h]; };
+        floater = box.querySelector('.rings-core');
+        var nd = Math.round((X1 - X0) / 13);
+        for (var i = 0; i <= nd; i++) { var q = at(X0 + (X1 - X0) * i / nd, Y[1]); T.push({ el: box, norm: true, u: q[0], v: q[1], c: COL.g, a: 1, s: 1.5 }); }
+        for (var x = X0; x + 16 <= X1; x += 27) for (var d = 0; d <= 16; d += 2.5) { var q = at(x + d, Y[2]); T.push({ el: box, norm: true, u: q[0], v: q[1], c: COL.w, a: 0.9, s: 0.75 }); }
+        // Your data: three rings of dots turning, the middle one the other way, floating together.
+        [[R, 7.5, 1, COL.h, 1, 0.012], [R - 10, 8, -1, COL.g, 0.9, 0.016], [R - 20, 11, 1, COL.d, 0.8, 0.006]].forEach(function (c) {
+          var r = c[0], dir = c[2], n = Math.round(TAU * r / c[1]);
+          var ring = function (k) { var a = TAU * k * dir; return at(CX + r * Math.cos(a), Y[3] - r * Math.sin(a)); };
+          for (var i = 0; i < n; i++) T.push({ el: box, norm: true, path: ring, t0: i / n, sp: c[5], c: c[3], a: c[4], s: 0.85, f: 6 });
         });
-        D.forEach(function (deg) { for (var r = G.r[1] - 36; r <= G.r[1] + 36; r += 9) { var q = at(r, deg); T.push({ el: box, norm: true, u: q[0], v: q[1], c: COL.g, a: 1, s: 1.1 }); } });
-        var out = function (k) { return [(G.c + 85 + 185 * k) / S2, G.c / S2]; };
-        for (var i = 0; i < 14; i++) T.push({ el: box, norm: true, path: out, t0: i / 14, sp: 0.22, c: COL.h, a: 1, s: 1.3 });
+        // A stream: a short trail of dots, brightest at its head.
+        var trail = function (path, t0, sp, len) {
+          for (var m = 0; m < len; m++) T.push({ el: box, norm: true, path: path, t0: (t0 - m * 0.014 + 2) % 1, sp: sp, c: COL.h, a: 1 - m * 0.75 / len, s: 1.35 - m * 0.7 / len });
+        };
+        // From the top of the circle, curving out to a level: to the tools' line, and between the industries
+        // up through the products to the activities. Every other one runs down, back into your data.
+        var rim = function (deg) { var q = deg * Math.PI / 180; return [CX + R * Math.cos(q), Y[3] - R * Math.sin(q)]; };
+        var gap = function (i) { return X0 + (X1 - X0) * i / 3; };
+        var streams = [
+          [150, X0 + 40, Y[2]], [120, gap(1), Y[0]], [100, CX - 80, Y[2]], [80, CX + 80, Y[2]], [60, gap(2), Y[0]], [30, X1 - 40, Y[2]]
+        ];
+        streams.forEach(function (st, j) {
+          var a = rim(st[0]), tx = st[1], ty = st[2], mid = Math.max(ty, Y[2]);
+          var curve = bez(a, [a[0], a[1] - 70], [tx, mid + 70], [tx, mid]), share = (mid - ty) / ((a[1] - mid) * 1.3 + (mid - ty) || 1);
+          var go = function (k) {
+            var p = k < 1 - share ? curve(k / (1 - share)) : [tx, mid - (mid - ty) * (k - (1 - share)) / share];
+            return at(p[0], p[1]);
+          };
+          var path = j % 2 ? function (k) { return go(1 - k); } : go;
+          for (var i = 0; i < 2; i++) trail(path, i / 2 + j * 0.13, ty === Y[0] ? 0.075 : 0.11, 5);
+        });
+        // Dots running along each level, the way out.
+        [Y[0], Y[1], Y[2]].forEach(function (y, j) {
+          var along = function (k) { return at(X0 + (X1 - X0) * k, y); };
+          for (var i = 0; i < 3; i++) trail(along, i / 3 + j * 0.17, 0.045 - j * 0.006, 3);
+        });
+        var out = function (k) { return at(X1 + 16 + 70 * k, G.h * 0.53); };
+        for (var i = 0; i < 8; i++) T.push({ el: box, norm: true, path: out, t0: i / 8, sp: 0.3, c: COL.h, a: 1, s: 1.3 });
       } else if (scene === 'products') {
         // On phones, the list: a ring of dots round each product's mark.
         slide.querySelectorAll('.core-row .sw-glyph').forEach(function (g) {
@@ -242,6 +275,8 @@
           }
           var u = T.u, v = T.v;
           if (T.path) { var q = T.path(jump ? T.t0 : (T.t0 + t * T.sp) % 1); u = q[0]; v = q[1]; }
+          // f: it floats, up and down with the data circle on the page (same period as its CSS, 6 s)
+          if (T.f && !jump) v += Math.sin(t * TAU / 6) * T.f / 660;
           if (T.norm) { x = b.x + u * b.w; y = b.y + v * b.h; }
           else if (T.px) { x = b.x + u; y = b.y + v; }
           else { x = b.x + u * b.s; y = b.y + v * b.s; s = b.s; }
@@ -254,6 +289,8 @@
         cx.globalAlpha = p.a; cx.fillStyle = 'rgb(' + (p.c[0] | 0) + ',' + (p.c[1] | 0) + ',' + (p.c[2] | 0) + ')';
         cx.beginPath(); cx.arc(p.x, p.y, p.s, 0, TAU); cx.fill();
       });
+      // The page's DATA floats with its circle of dots.
+      if (floater) { var fb = floater.parentNode.getBoundingClientRect(); floater.style.transform = jump ? '' : 'translateY(' + (Math.sin(t * TAU / 6) * 6 / 660 * fb.height).toFixed(2) + 'px)'; }
       // The labels come in once the dots have mostly arrived.
       labelA = Math.min(1, labelA + (jump ? 1 : 0.03));
       labels.forEach(function (l) {
