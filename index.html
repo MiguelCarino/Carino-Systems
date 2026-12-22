@@ -1013,7 +1013,6 @@ function card(it, i) {
     `<span class="sw-foot"><span class="sw-runs">${it.soon ? esc(T('Coming soon')) + ' · ' : ''}${it.runs.map((r) => esc(T(RUNS[r]))).join(' · ')}</span>` +
     `${it.real ? `<span class="sw-real">${esc(it.real)}</span>` : ''}</span></span></a>`;
 }
-const NEAR = 'nearest';
 function grouped(list) {
   const head = (text, i) => `<h3 class="sw-head" style="--i:${i}">${esc(text)}</h3>`;
   const products = list.filter((it) => it.ind !== 'tools'), tools = list.filter((it) => it.ind === 'tools');
@@ -1031,9 +1030,14 @@ function grouped(list) {
 }
 function draw(animate) {
   const list = query ? matches(query) : ITEMS.filter((it) => tab === 'all' || it.ind === tab);
-  for (const b of $('tabs').children) {
+  const strip = $('tabs');
+  for (const b of strip.children) {
     b.setAttribute('aria-selected', String(!query && b.dataset.tab === tab));
-    if (!query && b.dataset.tab === tab && b.scrollIntoView) b.scrollIntoView({ block: NEAR, inline: NEAR });   // the strip scrolls to it on a phone
+    // On a phone the strip scrolls to the chosen tab: sideways only, never the page (scrollIntoView would).
+    if (!query && b.dataset.tab === tab && strip.scrollWidth > strip.clientWidth + 1) {
+      const at = b.getBoundingClientRect().left - strip.getBoundingClientRect().left + strip.scrollLeft;
+      strip.scrollLeft = Math.max(0, at - (strip.clientWidth - b.offsetWidth) / 2);
+    }
   }
   $('exN').textContent = query ? T('{n} found').replace('{n}', list.length) : String(list.length);
   $('grid').innerHTML = list.length ? (query ? list.map(card).join('') : grouped(list))
