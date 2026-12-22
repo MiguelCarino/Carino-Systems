@@ -289,8 +289,9 @@ def the_deck_has_every_slide(b, base):
         for sid in SLIDES:
             at(pg, sid)
             assert pg.js("document.querySelector('#pager [aria-current=true]')?.dataset.s") == sid, f'{size}: the pager is not on {sid}'
+            # On What we do the swarm forms the layers, then hands over to layers.js (at once with reduced motion)
+            if sid == 'core': pg.p.wait_for_timeout(150)
             on = pg.js("document.getElementById('deckDots').classList.contains('on')")
-            # What we do draws its own layers, so the deck's dots step aside there too
             assert on == (sid not in ('home', 'core', 'explore')), f'{size}: the dots are {"on" if on else "off"} on {sid}'
         at(pg, 'why'); pg.p.wait_for_timeout(1200)
         assert lit(pg, 'deckDots') > 800, 'the dots draw nothing on the Why slide'
