@@ -3,10 +3,10 @@
    industry below them, your data at the heart, and the tools at the bottom,
    moving along the front of their layer. Hovering or focusing anything lights
    what it works with and draws a vertical stream from each down (or, for
-   the tools, up) to your data; the readout says what
-   it is and where it leads. Dots run between the layers.
+   the tools, up) to your data, through the planes between; dots ride the
+   streams. The readout says what it is and where it leads.
 
-   Desktop (wider than 960 px): an isometric stack in a 1200 x 895 box, the
+   Desktop (wider than 960 px): an isometric stack in a 1200 x 827 box, the
    chips placed by percentages. Narrower: the same layers, stacked flat.
 
    CarinoLayers.render(root, data) draws it (again, after a language switch):
@@ -28,7 +28,7 @@
   var GOLD = '#eab308', HOT = '#fde047';
 
   // The stack: four planes, each a rhombus seen from above.
-  var YS = [192, 340, 479, 688], RADIUS = 576, DEPTH = 181, M = DEPTH / RADIUS;
+  var YS = [192, 340, 479, 620], RADIUS = 576, DEPTH = 181, M = DEPTH / RADIUS, H = 827;
 
   var S = null;            // everything about the drawing on the page
   var wired = false;
@@ -120,7 +120,7 @@
     a.addEventListener('blur', deferClear);
     return a;
   }
-  function place(a, x, y) { a.style.setProperty('--x', 50 + x / 12 + '%'); a.style.setProperty('--y', y / 8.95 + '%'); }
+  function place(a, x, y) { a.style.setProperty('--x', 50 + x / 12 + '%'); a.style.setProperty('--y', y / H * 100 + '%'); }
 
   /* ── the tools' track ── */
   function measureTrack() {
@@ -140,7 +140,7 @@
     var X = (p - 0.5) * 1044, D = Math.abs(X), nose = 82, turn = 336, tip = 490;
     var proj = D < nose ? (D * D / nose + nose) / 2 : D, t = clamp((D - turn) / (tip - turn), 0, 1);
     var inset = D < turn ? proj : turn + (tip - turn) * (t - t * t / 2);
-    return { x: X, y: 814 - inset * M, angle: Math.atan(-M * clamp(X / nose, -1, 1) * (1 - t)) };
+    return { x: X, y: 764 - inset * M, angle: Math.atan(-M * clamp(X / nose, -1, 1) * (1 - t)) };
   }
   function nextTool() {
     if (!S.deck.length) {
@@ -254,30 +254,6 @@
       }
     }
   }
-  // A column of dots between two planes, with three brighter ones travelling it.
-  function particles(root, x, top, bottom, offset, hot) {
-    var dist = bottom - top;
-    if (dist < 6) return;
-    var spacing = hot ? 9 : 10, count = Math.max(1, Math.round(dist / spacing)), step = dist / count;
-    for (var j = 0; j < count; j++) el(root, 'circle', { cx: x, cy: top + (j + 0.5) * step, r: hot ? 1.45 : 1.15, fill: GOLD, opacity: hot ? 0.72 : 0.47 });
-    if (S.paused) return;
-    var delay = (offset * 0.371) % 1, duration = 1.65 + dist / 125, down = offset % 2 === 0;
-    for (j = 0; j < 3; j++) {
-      var n = el(root, 'circle', { cx: x, cy: down ? top : bottom, r: [2.35, 1.75, 1.25][j], fill: j ? GOLD : HOT, opacity: 0 });
-      var props = { dur: duration + 's', begin: -(duration * delay - j * 0.075 + duration) + 's', repeatCount: 'indefinite' };
-      el(n, 'animate', Object.assign({ attributeName: 'cy', from: down ? top : bottom, to: down ? bottom : top }, props));
-      el(n, 'animate', Object.assign({ attributeName: 'opacity', values: '0;1;1;0', keyTimes: '0;.12;.88;1' }, props));
-    }
-  }
-  function gaps(i) {
-    var g = el(S.planes, 'g', { class: 'ww-gap', 'data-gap': i });
-    [-1, 1].forEach(function (side) {
-      for (var j = 0; j < 5; j++) {
-        var x = 450 + j * 21, dy = (RADIUS - x) * M;
-        particles(g, 600 + x * side, YS[i] + dy + (i === 1 ? 29 : 14), YS[i + 1] - dy - 3, i * 5 + j + (side > 0 ? 1 : 0));
-      }
-    });
-  }
   function build() {
     if (!S) return;
     measureTrack();
@@ -285,80 +261,113 @@
     var box = S.stage.getBoundingClientRect();
     S.planes.replaceChildren();
     if (!S.compact) {
-      S.art.setAttribute('viewBox', '0 0 1200 895');
-      for (var i = 3; i >= 0; i--) { diamond(i); if (i > 0) gaps(i - 1); }
+      S.art.setAttribute('viewBox', '0 0 1200 ' + H);
+      for (var i = 3; i >= 0; i--) diamond(i);
     } else {
-      var w = box.width, last = 0;
+      var w = box.width;
       S.art.setAttribute('viewBox', '0 0 ' + w + ' ' + box.height);
-      [S.acts, S.products, S.core, S.toolsSec].forEach(function (sec, i) {
+      [S.acts, S.products, S.core, S.toolsSec].forEach(function (sec) {
         var r = sec.getBoundingClientRect(), y = r.y - box.y, b = r.bottom - box.y;
         var p = [[w * 0.5, y - 12], [w * 0.94, y + 14], [w * 0.99, b - 17], [w * 0.5, b + 11], [w * 0.01, b - 17], [w * 0.06, y + 14]];
         surface(p, p.slice(2, 5));
-        if (i) {
-          var g = el(S.planes, 'g', { class: 'ww-gap', 'data-gap': i - 1 });
-          [0.11, 0.15, 0.85, 0.89].forEach(function (x) { particles(g, x * w, last + 4, y + 7, Math.round(x * 100) + i + (x === 0.15 || x === 0.89 ? 1 : 0)); });
-        }
-        last = b;
       });
     }
     draw();
   }
 
   /* ── the streams between what is lit ── */
-  function trace(d) {
-    var dotted = { 'stroke-dasharray': '0.1 6', 'stroke-linecap': 'round' };
-    path(S.links, d, '#563000', 'none', 3.25, Object.assign({ opacity: 0.55 }, dotted));
-    path(S.links, d, HOT, 'none', 1.95, dotted);
-    if (S.paused) return;
-    [0, 1].forEach(function (dir) {
-      for (var j = 0; j < 3; j++) {
-        var dot = el(S.links, 'circle', { r: 3.1 - 0.6 * j, stroke: '#6b4204', 'stroke-width': 1, opacity: 1 - j * 0.2, fill: dir ? '#fff2bc' : GOLD });
-        var mo = el(dot, 'animateMotion', { path: d, dur: '2.8s', repeatCount: 'indefinite', keyPoints: dir ? '1;0' : '0;1', keyTimes: '0;1', calcMode: 'linear', begin: 'indefinite' });
-        if (mo.beginElementAt) mo.beginElementAt(-0.65 + j * 0.065);
-      }
-    });
+  // Where a plane's front edge is, below x (x from the middle of the 1200 box).
+  function front(k, x) { return YS[k] + (RADIUS - Math.abs(x)) * M + (k === 1 ? 26 : 12); }
+  // A stream: one vertical line from what is lit (from) to your data (to). Where it runs inside a plane it is
+  // faint (seen through the plane); between the planes it shines; where it goes through a plane there is a
+  // ring, and where it reaches your data a landing that pulses. Dots ride it, to your data and back.
+  function stream(vias) {
+    var g = el(S.links, 'g', {}), th = { g: g, vias: [], dots: [] };
+    th.under = path(g, 'M0,0', '#c9a24a', 'none', 1.2, { 'stroke-dasharray': '2 4', opacity: 0.55 });
+    th.glow = path(g, 'M0,0', GOLD, 'none', 7, { opacity: 0.16, 'stroke-linecap': 'round' });
+    th.casing = path(g, 'M0,0', '#3a2400', 'none', 3.6, { opacity: 0.7, 'stroke-linecap': 'round' });
+    th.core = path(g, 'M0,0', HOT, 'none', 1.7, { 'stroke-linecap': 'round' });
+    var ring = function (rx, extra) { return el(g, 'ellipse', Object.assign({ rx: rx, ry: rx * M, fill: 'rgba(234,179,8,.22)', stroke: HOT, 'stroke-width': 1.3 }, extra || {})); };
+    for (var j = 0; j < vias; j++) th.vias.push(ring(9));
+    th.land = el(g, 'g', {});
+    var pad = function (rx, extra) { return el(th.land, 'ellipse', Object.assign({ rx: rx, ry: rx * M }, extra)); };
+    pad(17, { fill: 'rgba(234,179,8,.14)', stroke: '#d2a438', 'stroke-width': 1.2 });
+    pad(5.5, { fill: HOT });
+    if (!S.paused) {
+      var pulse = pad(6, { fill: 'none', stroke: HOT, 'stroke-width': 1.4 });
+      [['rx', '6;26'], ['ry', 6 * M + ';' + 26 * M], ['opacity', '.95;0']].forEach(function (v) {
+        el(pulse, 'animate', { attributeName: v[0], values: v[1], dur: '1.7s', repeatCount: 'indefinite' });
+      });
+    }
+    // two dots to your data, one back; each a head and a short tail
+    for (var c = 0; c < 3; c++) for (var k = 0; k < 3; k++) {
+      th.dots.push(el(g, 'circle', { r: [2.9, 2.1, 1.4][k], fill: c < 2 ? (k ? GOLD : HOT) : '#fff2bc', stroke: k ? 'none' : '#6b4204', 'stroke-width': 0.8, opacity: 0 }));
+    }
+    S.threads.push(th);
+    return th;
   }
+  // geo: { x, from, to, hidden: [[y, y]], vias: [y] }, all in the drawing's units
+  function paint(th, geo) {
+    th.geo = geo;
+    var lo = Math.min(geo.from, geo.to), hi = Math.max(geo.from, geo.to), cut = geo.hidden.slice().sort(function (a, b) { return a[0] - b[0]; });
+    var seen = [], under = [], at = lo, line = function (a, b) { return 'M' + [geo.x, +a.toFixed(1)] + ' V' + (+b.toFixed(1)); };
+    cut.forEach(function (h) {
+      var a = Math.max(h[0], at), b = Math.min(h[1], hi);
+      if (b <= a) return;
+      if (a > at) seen.push(line(at, a));
+      under.push(line(a, b)); at = b;
+    });
+    if (hi > at) seen.push(line(at, hi));
+    var d = seen.join(' ') || 'M0,0';
+    th.glow.setAttribute('d', d); th.casing.setAttribute('d', d); th.core.setAttribute('d', d);
+    th.under.setAttribute('d', under.join(' ') || 'M0,0');
+    th.vias.forEach(function (v, j) { v.setAttribute('cx', geo.x); v.setAttribute('cy', geo.vias[j]); });
+    th.land.setAttribute('transform', 'translate(' + geo.x + ',' + geo.to + ')');
+  }
+  function inside(geo, y) { return geo.hidden.some(function (h) { return y > h[0] && y < h[1]; }); }
   // A tool's stream follows it along the track, straight up to your data.
   function connectTool(id, metrics) {
     var slot = S.slots.find(function (s) { return s.id === id; });
     if (!slot) return;
-    var height = S.nodes.get(id).offsetHeight / (2 * metrics.scale) + 2;
-    var g = el(S.links, 'g', { opacity: 0 }), dots = [];
-    var stroke = path(g, 'M0,0', HOT, 'none', S.compact ? 1.6 : 2.15, { 'stroke-dasharray': S.compact ? '0.1 4.4' : '0.1 6', 'stroke-linecap': 'round' });
-    for (var j = 0; j < 6; j++) {
-      var k = j % 3;
-      dots.push(el(g, 'circle', { r: (S.compact ? 0.78 : 1) * (3.25 - 0.66 * k), fill: j < 3 ? '#fff5bb' : GOLD, stroke: '#84500b', 'stroke-width': 0.7, opacity: 1 - 0.21 * k }));
-    }
-    S.threads.push({ slot: slot, g: g, stroke: stroke, dots: dots, center: metrics.center, base: metrics.base, bar: metrics.bar, height: height });
+    var th = stream(0);
+    th.slot = slot; th.metrics = metrics; th.height = S.nodes.get(id).offsetHeight / (2 * metrics.scale) + 2;
+  }
+  function toolGeo(th) {
+    var p = th.slot.point, m = th.metrics, x = m.center + p.x, from = m.bar + p.y - th.height;
+    if (S.compact) return { x: x, from: from, to: m.base, hidden: [], vias: [] };
+    var to = p.y - (YS[3] - YS[2]);
+    return { x: x, from: from, to: to, hidden: [[to, Math.min(from, front(2, p.x))]], vias: [] };
   }
   function updateThreads() {
+    var speed = S.compact ? 0.06 : 0.085;
     S.threads.forEach(function (th) {
-      var p = th.slot.point;
-      if (!p) return;
-      th.g.setAttribute('opacity', p.alpha);
-      if (p.alpha < 0.004) return;
-      // only vertical: from the top of the tool straight up to your data
-      var x = th.center + p.x, from = th.bar + p.y - th.height;
-      var to = S.compact ? th.base : p.y - (YS[3] - YS[2]);
-      if (from - to < 4) return;
-      th.stroke.setAttribute('d', 'M' + [x, from] + ' V' + to);
-      var length = from - to;
-      for (var j = 0; j < 6; j++) {
-        var t = ((S.elapsed / 2550 + 0.23 - (j % 3) * 0.023) % 1);
-        th.dots[j].setAttribute('cx', x); th.dots[j].setAttribute('cy', from - (j < 3 ? t : 1 - t) * length);
+      if (th.slot) {
+        var p = th.slot.point;
+        if (!p) return;
+        th.g.setAttribute('opacity', p.alpha);
+        if (p.alpha < 0.004) return;
+        var geo = toolGeo(th);
+        th.g.style.display = Math.abs(geo.from - geo.to) < 4 ? 'none' : '';
+        paint(th, geo);
       }
+      var g = th.geo;
+      if (!g) return;
+      var length = Math.abs(g.to - g.from), dir = g.to > g.from ? 1 : -1;
+      th.dots.forEach(function (dot, n) {
+        var c = Math.floor(n / 3), k = n % 3;
+        if (S.paused || length < 8) { dot.setAttribute('opacity', 0); return; }
+        var t = ((S.elapsed * speed / length + [0, 0.5, 0.27][c]) % 1), back = c === 2;
+        var y = back ? g.to - dir * (t * length - k * 4.5) : g.from + dir * (t * length - k * 4.5);
+        var edge = smooth(Math.min(t, 1 - t) / 0.08);
+        dot.setAttribute('cx', g.x); dot.setAttribute('cy', y);
+        dot.setAttribute('opacity', (inside(g, y) ? 0.35 : 1) * edge * (1 - k * 0.25));
+      });
     });
   }
   function draw() {
     S.threads = []; S.links.replaceChildren();
     var chosen = S.current ? [S.current].concat(S.graph.get(S.current) || []) : [];
     var visible = chosen.filter(function (k) { return S.nodes.has(k) && !S.noData.has(k) && !S.noData.has(S.current); });
-    var types = visible.map(function (id) { return S.nodes.get(id).classList; });
-    S.root.querySelectorAll('.ww-gap').forEach(function (g) {
-      var i = +g.dataset.gap;
-      var related = types.some(function (c) { return i === 0 ? c.contains('activity') : i === 1 ? !c.contains('tool') : c.contains('tool'); });
-      g.style.opacity = !S.current || related ? 1 : 0.13;
-    });
     if (!visible.length) return;
     var rect = S.stage.getBoundingClientRect(), s = rect.width / 1200;
     if (S.compact) {
@@ -367,15 +376,21 @@
       visible.forEach(function (id) { if (S.toolIds.indexOf(id) >= 0) connectTool(id, opts); });
       updateThreads(); return;
     }
-    S.links.setAttribute('viewBox', '0 0 1200 895');
+    S.links.setAttribute('viewBox', '0 0 1200 ' + H);
     var pos = function (e) { var r = e.getBoundingClientRect(); return { x: (r.x + r.width * 0.5 - rect.left) / s - 600, y: (r.y + r.height * 0.5 - rect.top) / s, h: r.height / s, w: r.width / s }; };
-    // Only vertical: each one straight down to your data, the point of the data layer under it.
+    // Each one straight down to your data, through every plane between.
     visible.forEach(function (id) {
       var a = S.nodes.get(id), r = pos(a);
       if (a.classList.contains('tool')) { connectTool(id, { center: 600, base: 0, bar: 0, scale: s }); return; }
       var layer = a.classList.contains('activity') ? 0 : 1, from = r.y + r.h / 2 + (a.classList.contains('pending') ? 13 : 0);
-      var to = r.y + (YS[2] - YS[layer]);
-      if (to - from > 4) trace('M' + [600 + r.x, from] + ' V' + to);
+      var to = r.y + (YS[2] - YS[layer]), hidden = [], vias = [];
+      if (to - from <= 4) return;
+      for (var k = layer; k < 2; k++) {
+        var surf = r.y + (YS[k] - YS[layer]);
+        if (k > layer) vias.push(surf);
+        hidden.push([Math.max(from, surf), Math.min(front(k, r.x), to)]);
+      }
+      paint(stream(vias.length), { x: 600 + r.x, from: from, to: to, hidden: hidden, vias: vias });
     });
     updateThreads();
   }

@@ -324,8 +324,8 @@ def what_we_do_is_layered(b, base):
         assert pg.js("document.querySelector('#core .ww-caption').textContent.length") > 20, f'{size}: no caption'
         assert pg.js("document.querySelector('#core .ww-action').getAttribute('href')") == '#consult', f'{size}: the readout does not lead to the form'
         assert pg.js("document.querySelectorAll('#core .ww-links path').length") > 0, f'{size}: no streams drawn'
-        # the streams are vertical only: every path is a move and one vertical line
-        bent = pg.js("[...document.querySelectorAll('#core .ww-links path')].map(p => p.getAttribute('d')).filter(d => !/^M[-\\d.]+,[-\\d.]+ V[-\\d.]+$/.test(d))")
+        # the streams are vertical only: every path is made of moves each followed by one vertical line
+        bent = pg.js("[...document.querySelectorAll('#core .ww-links path')].map(p => p.getAttribute('d')).filter(d => !/^(M[-\\d.]+,[-\\d.]+ V[-\\d.]+ ?)+$/.test(d))")
         assert not bent, f'{size}: streams that are not vertical: {bent[:2]}'
         pg.p.keyboard.press('Escape'); pg.p.wait_for_timeout(200)
         assert not pg.js("document.querySelector('#core .origin')"), f'{size}: Escape does not clear the light'

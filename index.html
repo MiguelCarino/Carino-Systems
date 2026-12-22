@@ -303,10 +303,10 @@
     .sl-why .sl-stage { position: relative; align-self: center; min-height: 0; aspect-ratio: 480 / 300; }
     .sl-why .mode-tag { top: -6px; left: 50%; translate: -50% -100%; }
     /* ── What we do: a stack of layers (layers.js). The activities on top, the products by industry, your data
-       at the heart, the tools along the front of the bottom layer. Desktop: an isometric stack in a 1200 × 895
+       at the heart, the tools along the front of the bottom layer. Desktop: an isometric stack in a 1200 × 827
        box, chips placed by percentages; 960 px and narrower: the same layers, stacked flat. ── */
     .sl-core { display: flex; flex-direction: column; justify-content: center; padding: 10px 0; }
-    .ww { position: relative; width: min(100%, 1380px, calc((100svh - var(--nav-h) - 60px) * 1200 / 895)); margin: 0 auto; }
+    .ww { position: relative; width: min(100%, 1380px, calc((100svh - var(--nav-h) - 60px) * 1200 / 827)); margin: 0 auto; }
     .ww-head { position: absolute; inset: 12px 2.6% auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; pointer-events: none; z-index: 3; }
     .ww-head > div { max-width: 30%; }
     .ww-head h2 { margin: 0; font: 900 clamp(1.8rem, 2.6vw, 2.8rem)/1.08 var(--display); letter-spacing: -.035em; color: var(--accent); }
@@ -314,13 +314,14 @@
     .ww-readout { display: flex; flex-direction: column; align-items: flex-end; text-align: right; font-size: var(--fs-sec); color: var(--text-sec); pointer-events: auto; min-height: 3em; }
     .ww-action { margin-top: 5px; color: var(--accent); font-weight: 700; font-size: var(--fs-sm); text-decoration: none; }
     .ww-action:hover, .ww-action:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
-    .ww-stage { position: relative; aspect-ratio: 1200 / 895; container-type: inline-size; isolation: isolate; }
+    .ww-stage { position: relative; aspect-ratio: 1200 / 827; container-type: inline-size; isolation: isolate; }
     .ww-silicon, .ww-links { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; overflow: visible; pointer-events: none; }
     .ww-links { z-index: -1; clip-path: inset(6px); }
     .ww section, .ww-core { display: contents; }
     .ww h3.ww-l, .ww-row a, .ww-core > div, .ww-core > span { position: absolute; left: 50%; top: var(--y); transform: translate(-50%, -50%); text-align: center; }
-    .ww h3.ww-l { margin: 0; font: 700 1.32cqw/1.3 var(--mono); letter-spacing: .19em; text-transform: uppercase; color: var(--accent); text-shadow: 0 1px 2px #000; }
-    .ww-acts h3.ww-l { --y: 15.6%; } .ww-products h3.ww-l { --y: 42.2%; } .ww-tools h3.ww-l { --y: 77.5%; }
+    .ww h3.ww-l { margin: 0; font: 700 1.32cqw/1.3 var(--mono); letter-spacing: .19em; text-transform: uppercase; color: var(--accent);
+      text-shadow: 0 1px 2px #000, 0 0 5px #17191c, 0 0 9px #17191c, 0 0 14px #17191c; }
+    .ww-acts h3.ww-l { --y: 16.88%; } .ww-products h3.ww-l { --y: 45.67%; } .ww-tools h3.ww-l { --y: 83.8%; }
     .ww-row { display: contents; }
     .ww-row a { left: var(--x); display: flex; align-items: center; justify-content: center; gap: .54em; line-height: 1.2; color: var(--text);
       border-radius: .55cqw; white-space: nowrap; cursor: pointer; border: 1px solid transparent; text-decoration: none; }
@@ -334,9 +335,9 @@
     .ww .product i { height: 2.12cqw; width: 2.12cqw; }
     .ww .product.pending { color: var(--text-muted); } .ww .pending i { background: var(--text-muted); }
     .ww .product span { position: absolute; top: 99%; font: 500 .89cqw var(--mono); letter-spacing: .06em; color: #c8b995; text-transform: uppercase; }
-    .ww-data { --y: 64.45%; font: 900 2.88cqw/1 var(--display); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: #ffed99;
+    .ww-data { --y: 69.75%; font: 900 2.88cqw/1 var(--display); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: #ffed99;
       text-shadow: 0 0 4px rgba(234,179,8,.6), 0 0 13px rgba(234,179,8,.6), 0 0 28px rgba(234,179,8,.55), 0 0 45px rgba(234,179,8,.3); }
-    .ww-core > span { --y: 68%; font: 500 1.26cqw/1.3 var(--sans); color: #e2d9c2; white-space: nowrap; }
+    .ww-core > span { --y: 73.6%; font: 500 1.26cqw/1.3 var(--sans); color: #e2d9c2; white-space: nowrap; text-shadow: 0 0 5px #17191c, 0 0 9px #17191c; }
     .ww .row-hidden, .ww-gliders a[hidden] { display: none; }
     .ww-row a.related { background: #392e10; border-color: #d2a438; color: #ffe082; }
     .ww-row a.origin { color: #100e05; background: var(--accent); border-color: var(--accent-hover, #fde047); box-shadow: 0 0 19px rgba(234,179,8,.2); }
@@ -351,9 +352,9 @@
     .ww-gliders a.tool { position: absolute; left: 50%; top: 0; width: max-content; font-size: max(13px, 1.53cqw); font-weight: 600; gap: .4em; padding: .42em .48em;
       line-height: 1.12; white-space: nowrap; transform-origin: 50% 50%; will-change: transform, opacity; backface-visibility: hidden; }
     .ww-gliders i { height: 1.22em; width: 1.22em; }
-    .ww-all { position: absolute; top: 81.6%; left: 50%; transform: translate(-50%, -50%); display: flex; gap: .55em; align-items: center; color: var(--accent);
-      background: #171715; border: 1px solid #957331; border-radius: 2em; font: 600 max(13px, 1.36cqw) var(--sans); padding: .27em .8em; text-decoration: none; }
-    .ww-all:hover, .ww-all:focus-visible { background: #352b12; border-color: var(--accent); outline: none; }
+    .ww-foot .ww-all { display: flex; gap: .55em; align-items: center; color: var(--accent);
+      background: #171715; border: 1px solid #957331; border-radius: 2em; font: 600 var(--fs-sm) var(--sans); padding: .27em .8em; text-decoration: none; }
+    .ww-foot .ww-all:hover, .ww-foot .ww-all:focus-visible { background: #352b12; border-color: var(--accent); outline: none; text-decoration: none; }
     .ww-foot { display: flex; gap: 24px; align-items: center; margin: -28px 2.6% 0; position: relative; color: var(--text-muted); font-size: var(--fs-sm); }
     .ww-foot button { margin-right: auto; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 4px 0; }
     .ww-foot button:hover { color: var(--text); }
@@ -391,7 +392,7 @@
       .ww-tools .ww-gliders { position: relative; width: 94%; height: 77px; overflow: hidden; margin: 0 auto 5px;
         -webkit-mask-image: linear-gradient(to right, transparent, black 9%, black 91%, transparent); mask-image: linear-gradient(to right, transparent, black 9%, black 91%, transparent); }
       .ww-gliders a.tool { padding: .5em .35em; font-size: clamp(12px, 3.55vw, 15px); }
-      .ww-all { position: static; transform: none; margin: 0 auto; width: max-content; font-size: 14px; }
+      .ww-foot .ww-all { font-size: 12px; }
       .ww-foot { margin: 18px 3% 0; font-size: 11px; gap: 8px; } .ww-foot .ww-hint { display: none; }
     }
     @media (max-width: 703px) { .ww-tools .ww-gliders { height: 126px; } }
@@ -747,7 +748,7 @@
         <div class="ww-readout"><span class="ww-caption" aria-live="polite"></span><a class="ww-action"></a></div>
       </header>
       <div class="ww-stage">
-        <svg class="ww-silicon" aria-hidden="true" viewBox="0 0 1200 895">
+        <svg class="ww-silicon" aria-hidden="true" viewBox="0 0 1200 827">
           <defs>
             <linearGradient id="wwSurface" x1="0" x2="0.25" y1="0" y2="1"><stop stop-color="#2e3034"/><stop offset=".7" stop-color="#181a1d"/><stop offset="1" stop-color="#121417"/></linearGradient>
             <linearGradient id="wwEdge"><stop stop-color="#4a4640"/><stop offset=".46" stop-color="#242425"/><stop offset=".495" stop-color="#46413a"/><stop offset=".5" stop-color="#968368"/><stop offset=".505" stop-color="#18191c"/><stop offset=".97" stop-color="#111315"/><stop offset="1" stop-color="#524937"/></linearGradient>
@@ -760,9 +761,9 @@
         <section class="ww-acts"><h3 class="ww-l" data-i18n>Activities</h3><div class="ww-row ww-alist"></div></section>
         <section class="ww-products"><h3 class="ww-l" data-i18n>Products</h3><div class="ww-row ww-plist"></div></section>
         <div class="ww-core"><div class="ww-data" data-i18n>Your data</div><span><span data-i18n>Source code</span> · <span data-i18n>Files</span> · <span data-i18n>Intranet</span></span></div>
-        <section class="ww-tools"><h3 class="ww-l" data-i18n>Tools</h3><div class="ww-row ww-gliders"></div><a class="ww-all" href="#tools" id="wwAll"></a></section>
+        <section class="ww-tools"><h3 class="ww-l" data-i18n>Tools</h3><div class="ww-row ww-gliders"></div></section>
       </div>
-      <footer class="ww-foot"><span class="ww-hint" data-i18n>Hover or focus to explore connections.</span><button type="button" class="ww-pause"></button><a href="#quote"><span data-i18n>Work with Carino</span> →</a></footer>
+      <footer class="ww-foot"><span class="ww-hint" data-i18n>Hover or focus to explore connections.</span><button type="button" class="ww-pause"></button><a class="ww-all" href="#tools" id="wwAll"></a><a href="#quote"><span data-i18n>Work with Carino</span> →</a></footer>
     </div>
   </section>
   <section class="ex wrap slide" id="explore" data-dots="none" aria-labelledby="exTitle">
