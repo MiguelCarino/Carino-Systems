@@ -312,6 +312,11 @@ def what_we_do_is_layered(b, base):
         every = int(re.search(r'\d+', pg.js("document.getElementById('wwAll').textContent")).group())
         assert tools == every and pg.js("document.getElementById('wwAll').getAttribute('href')") == '#tools', f'{size}: {tools} tools on the track, the chip says {every}'
         assert pg.js("!!document.querySelector('#core .ww-foot a[href=\"#quote\"]')"), f'{size}: no way to ask for a quote'
+        # nothing lights more than one activity: an activity lights no other, a product or tool at most one
+        many = pg.js("""(() => { const ids = [...document.querySelectorAll('#core .activity, #core .product, #core .tool')].map(a => a.dataset.id), out = [];
+          ids.forEach(id => { CarinoLayers.show(id); if (document.querySelectorAll('#core .activity.origin, #core .activity.related').length > 1) out.push(id); });
+          CarinoLayers.show(null); return out; })()""")
+        assert not many, f'{size}: these light more than one activity: {many}'
         # the deck's swarm forms the layers (their rims and the C), then hands over to the full drawing
         assert pg.js("CarinoLayers.outline().length") > 500, f'{size}: too few dots for the swarm to form'
         pg.p.wait_for_timeout(300)
