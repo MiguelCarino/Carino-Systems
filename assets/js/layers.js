@@ -283,27 +283,29 @@
   // ring, and where it reaches your data a landing that pulses. Dots ride it, to your data and back.
   function stream(vias) {
     var g = el(S.links, 'g', {}), th = { g: g, vias: [], dots: [] };
-    // beads: a round-capped stroke dashed almost to nothing, bright between the planes, faint inside them
-    var beads = function (step) { return { 'stroke-dasharray': '0.1 ' + step, 'stroke-linecap': 'round' }; };
-    th.under = path(g, 'M0,0', '#c9a24a', 'none', 1.6, Object.assign({ opacity: 0.5 }, beads(5)));
-    th.glow = path(g, 'M0,0', GOLD, 'none', 7, { opacity: 0.14, 'stroke-linecap': 'round' });
-    th.casing = path(g, 'M0,0', '#563000', 'none', 3.4, Object.assign({ opacity: 0.6 }, beads(6)));
-    th.core = path(g, 'M0,0', HOT, 'none', 2.05, beads(6));
-    var ring = function (rx, extra) { return el(g, 'ellipse', Object.assign({ rx: rx, ry: rx * M, fill: 'rgba(234,179,8,.22)', stroke: HOT, 'stroke-width': 1.3 }, extra || {})); };
-    for (var j = 0; j < vias; j++) th.vias.push(ring(9));
+    // The deck's kind of dots: chunky round ones on a grid, no outline. A round-capped stroke dashed almost to
+    // nothing draws a row of them; bright between the planes, smaller and faint inside them.
+    var dots = function (r, step, extra) { return Object.assign({ 'stroke-dasharray': '0.1 ' + step, 'stroke-linecap': 'round', 'stroke-width': 2 * r }, extra || {}); };
+    th.under = path(g, 'M0,0', '#b8933f', 'none', 0, dots(1.5, 6, { opacity: 0.45 }));
+    th.glow = path(g, 'M0,0', GOLD, 'none', 9, { opacity: 0.12, 'stroke-linecap': 'round' });
+    th.casing = path(g, 'M0,0', 'none', 'none', 0);
+    th.core = path(g, 'M0,0', HOT, 'none', 0, dots(2.2, 6.2));
+    // a ring of dots where the stream goes through a plane
+    var ring = function (root, rx, r, step, extra) { return el(root, 'ellipse', Object.assign({ rx: rx, ry: rx * M, fill: 'none', stroke: HOT }, dots(r, step, extra))); };
+    for (var j = 0; j < vias; j++) th.vias.push(ring(g, 12, 1.8, 6.4, { opacity: 0.9 }));
+    // the landing on your data: a dot at the centre, a ring of dots round it, and one that spreads out
     th.land = el(g, 'g', {});
-    var pad = function (rx, extra) { return el(th.land, 'ellipse', Object.assign({ rx: rx, ry: rx * M }, extra)); };
-    pad(17, { fill: 'rgba(234,179,8,.14)', stroke: '#d2a438', 'stroke-width': 1.2 });
-    pad(5.5, { fill: HOT });
+    ring(th.land, 18, 1.9, 7.2, { stroke: '#e3b43a', opacity: 0.85 });
+    el(th.land, 'circle', { r: 3, fill: HOT });
     if (!S.paused) {
-      var pulse = pad(6, { fill: 'none', stroke: HOT, 'stroke-width': 1.4 });
-      [['rx', '6;26'], ['ry', 6 * M + ';' + 26 * M], ['opacity', '.95;0']].forEach(function (v) {
-        el(pulse, 'animate', { attributeName: v[0], values: v[1], dur: '1.7s', repeatCount: 'indefinite' });
+      var pulse = ring(th.land, 6, 1.6, 5, {});
+      [['rx', '6;30'], ['ry', 6 * M + ';' + 30 * M], ['opacity', '.95;0']].forEach(function (v) {
+        el(pulse, 'animate', { attributeName: v[0], values: v[1], dur: '1.9s', repeatCount: 'indefinite' });
       });
     }
     // two dots to your data, one back; each a head and a short tail
     for (var c = 0; c < 3; c++) for (var k = 0; k < 3; k++) {
-      th.dots.push(el(g, 'circle', { r: [2.9, 2.1, 1.4][k], fill: c < 2 ? (k ? GOLD : HOT) : '#fff2bc', stroke: k ? 'none' : '#6b4204', 'stroke-width': 0.8, opacity: 0 }));
+      th.dots.push(el(g, 'circle', { r: [3.4, 2.7, 2][k], fill: c < 2 ? (k ? GOLD : HOT) : '#fff2bc', opacity: 0 }));
     }
     S.threads.push(th);
     return th;
@@ -359,7 +361,7 @@
         var c = Math.floor(n / 3), k = n % 3;
         if (S.paused || length < 8) { dot.setAttribute('opacity', 0); return; }
         var t = ((S.elapsed * speed / length + [0, 0.5, 0.27][c]) % 1), back = c === 2;
-        var y = back ? g.to - dir * (t * length - k * 4.5) : g.from + dir * (t * length - k * 4.5);
+        var y = back ? g.to - dir * (t * length - k * 6.2) : g.from + dir * (t * length - k * 6.2);
         var edge = smooth(Math.min(t, 1 - t) / 0.08);
         dot.setAttribute('cx', g.x); dot.setAttribute('cy', y);
         dot.setAttribute('opacity', (inside(g, y) ? 0.35 : 1) * edge * (1 - k * 0.25));
