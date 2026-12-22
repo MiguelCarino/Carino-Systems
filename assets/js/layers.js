@@ -213,20 +213,31 @@
   function path(g, d, stroke, fill, width, more) { var a = { d: d, stroke: stroke, fill: fill, 'stroke-width': width || 1 }; for (var k in more || {}) a[k] = more[k]; return el(g, 'path', a); }
   // The deck's kind of drawing: everything is made of chunky round dots on a grid.
   function dot(g, x, y, r, fill, opacity) { return el(g, 'circle', { cx: +x.toFixed(1), cy: +y.toFixed(1), r: r, fill: fill, opacity: opacity }); }
-  function dotLine(g, a, b, step, r, fill, opacity, skipFirst) {
+  // tone: [r, fill, opacity], or a function of the point giving one (so a row can fade with depth)
+  function dotLine(g, a, b, step, tone, skipFirst) {
     var n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
-    for (var i = skipFirst ? 1 : 0; i <= n; i++) dot(g, a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, r, fill, opacity);
+    for (var i = skipFirst ? 1 : 0; i <= n; i++) {
+      var x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n, t = typeof tone === 'function' ? tone([x, y]) : tone;
+      dot(g, x, y, t[0], t[1], t[2]);
+    }
   }
-  function dotRing(g, pts, step, r, fill, opacity) {
-    pts.forEach(function (p, i) { dotLine(g, p, pts[(i + 1) % pts.length], step, r, fill, opacity, true); });
+  function dotRing(g, pts, step, tone) {
+    pts.forEach(function (p, i) { dotLine(g, p, pts[(i + 1) % pts.length], step, tone, true); });
   }
-  // A plane: its rim, a row of dots; its thickness, a dimmer row under the front edges, tied to the rim at the corners.
+  // A plane: a near-black face that hides what is behind it, its rim a row of dots that grow and brighten from
+  // the back corner to the front one, its thickness a dimmer row under the front edges, tied at the corners.
   function surface(back, front, product) {
     var g = el(S.planes, 'g', {}), thick = product ? 26 : 12, step = S.compact ? 7 : 8.4;
     var low = function (p) { return [p[0], p[1] + thick]; };
-    dotRing(g, back, step, 2.1, GOLD, 0.82);
-    for (var i = 0; i < front.length - 1; i++) dotLine(g, low(front[i]), low(front[i + 1]), step, 1.6, '#b8933f', 0.5, true);
-    front.forEach(function (p) { dotLine(g, p, low(p), thick / Math.max(1, Math.round(thick / 6)), 1.4, '#b8933f', 0.5, true); });
+    var ys = back.map(function (p) { return p[1]; }), top = Math.min.apply(null, ys), bottom = Math.max.apply(null, ys);
+    var depth = function (p) { return smooth((p[1] - top) / (bottom - top)); };
+    var rim = function (p) { var d = depth(p); return [1.3 + 1.1 * d, d > 0.5 ? GOLD : '#d4a32c', 0.42 + 0.56 * d]; };
+    var face = 'M' + back.join('L') + 'Z', side = 'M' + front.join('L') + 'L' + front.slice().reverse().map(low).join('L') + 'Z';
+    path(g, side, 'none', '#050504', 0);
+    path(g, face, 'none', '#0c0c0b', 0);
+    dotRing(g, back, step, rim);
+    for (var i = 0; i < front.length - 1; i++) dotLine(g, low(front[i]), low(front[i + 1]), step, [1.6, '#a3812f', 0.55], true);
+    front.forEach(function (p) { dotLine(g, p, low(p), thick / Math.max(1, Math.round(thick / 6)), [1.4, '#a3812f', 0.55], true); });
     return g;
   }
   // The industries are engraved along the products plane's thickness, a notch between them.
@@ -235,11 +246,11 @@
     S.families.forEach(function (f) {
       var line = function (a, b) {
         if (b - a < 4) return;
-        if (a < 0 && b > 0) { dotLine(g, point(a), point(0, -2), 6.5, 1.5, HOT, 0.9); dotLine(g, point(0, -2), point(b), 6.5, 1.5, HOT, 0.9, true); }
-        else dotLine(g, point(a), point(b), 6.5, 1.5, HOT, 0.9);
+        if (a < 0 && b > 0) { dotLine(g, point(a), point(0, -2), 6.5, [1.5, HOT, 0.9]); dotLine(g, point(0, -2), point(b), 6.5, [1.5, HOT, 0.9], true); }
+        else dotLine(g, point(a), point(b), 6.5, [1.5, HOT, 0.9]);
       };
       line(f.edge[0], f.label - f.space); line(f.label + f.space, f.edge[1]);
-      f.edge.forEach(function (x) { dotLine(g, point(x, -5), point(x, 5), 5, 1.5, HOT, 1); });
+      f.edge.forEach(function (x) { dotLine(g, point(x, -5), point(x, 5), 5, [1.5, HOT, 1]); });
     });
   }
   function diamond(i) {
