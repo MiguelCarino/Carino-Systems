@@ -106,6 +106,18 @@ def loads_clean_at_every_size_and_theme(b, base):
 
 
 @test
+def the_page_opens_on_the_hero(b, base):
+    """A plain address lands at the top, on the hero, whatever the size and whether or not things move."""
+    for size in SIZES:
+        for motion in (False, True):
+            pg = Page(b, base, size=size, motion=motion).go()
+            pg.p.wait_for_timeout(600)
+            at = pg.js("[Math.round(scrollY), document.querySelector('#pager [aria-current=true]')?.dataset.s || null]")
+            assert at[0] == 0 and at[1] in ('home', None), f'{size}, motion {motion}: the page opened at {at}'
+            pg.clean(); pg.close()
+
+
+@test
 def every_tool_has_one_card(b, base):
     pg = Page(b, base).go()
     cs = cards(pg)
