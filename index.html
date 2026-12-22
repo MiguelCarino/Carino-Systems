@@ -302,86 +302,101 @@
     .usual-way .mode-tag { color: var(--err); border-color: rgba(239,68,68,.5); }
     .sl-why .sl-stage { position: relative; align-self: center; min-height: 0; aspect-ratio: 480 / 300; }
     .sl-why .mode-tag { top: -6px; left: 50%; translate: -50% -100%; }
-    /* The levels (from 901 px wide): the activities, the products by industry, the tools, your data, and the way out. */
-    .sl-core { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; justify-items: center; align-content: center; padding: 20px 0; }
-    /* the heading on top, across the levels' width: the title on the left, its lede beside it */
-    .sl-core .core-side { width: min(100%, 1040px); display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 48px; align-items: center; }
-    .core-k { margin: 0; font-family: var(--mono); font-weight: 700; font-size: clamp(1.15rem, 2.1vw, 1.75rem); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
-    .sl-core .core-side .sl-lede { margin: 0; }
-    .core-list { display: none; }
-    /* The levels: drawn in a 940 × 660-unit box (data-geom), from the core products on top down to your data. */
-    .rings { position: relative; justify-self: center; width: min(100%, calc((100svh - var(--nav-h) - 140px) * 940 / 660), 1040px); aspect-ratio: 940 / 660; container-type: inline-size; }
-    .rings svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-    .rings .band { fill: none; stroke: rgba(234,179,8,.07); }
-    .rings .solid { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; }
-    .rings .lab { fill: var(--accent); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
-    .rings .lab.dim { fill: var(--text-muted); }
-    .rings .lab.tip { font-family: var(--display); font-size: 19px; font-weight: 900; letter-spacing: .06em; fill: #fde047; }
-    .rings .lab.tip.dim { fill: var(--text-muted); }
-    .rings .lab.tip.white { fill: #e8e8e8; }
-    .rl { position: absolute; translate: -50% -50%; font-family: var(--mono); font-size: clamp(9px, 1.45cqi, 12px); font-weight: 700; letter-spacing: .16em;
-      text-transform: uppercase; color: var(--accent); white-space: nowrap; pointer-events: none; }
-    .rc.svc { border-color: rgba(253,224,71,.55); }
-    .rings-core { position: absolute; translate: -50% -50%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-    /* your data: one word, in the mono face, inside its circle of dots (cdeck.js draws the dots and floats both) */
-    .rings-core b { max-width: 72%; line-height: 1.35; text-align: center; font-family: var(--mono); font-weight: 700; font-size: clamp(10px, 1.6cqi, 13px); letter-spacing: .22em; padding-left: .22em;
-      text-transform: uppercase; color: #fde047; text-shadow: 0 0 12px rgba(234,179,8,.55); }
-    .rc { position: absolute; translate: -50% -50%; display: inline-flex; align-items: center; gap: .45em; padding: .4em .8em .4em .55em;
-      border: 1px solid var(--border); border-radius: 999px; background: #0b0b0b; color: var(--text); text-decoration: none; font-weight: 600;
-      font-size: clamp(11px, 1.95cqi, 15px); white-space: nowrap; transition: border-color .18s, background .18s; }
-    .rc:hover, .rc:focus-visible { border-color: var(--accent); background: #1a1708; outline: none; z-index: 1; }
-    .rc i { width: 1.15em; height: 1.15em; background: var(--accent); -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; }
-    .rc.soon { color: var(--text-muted); } .rc.soon i { background: var(--text-muted); }
-    .rc.more { color: var(--accent); border-color: var(--accent-dim); }
-    .rc.big { font-size: clamp(13px, 2.3cqi, 17px); border-color: var(--accent); padding: .5em .95em .5em .65em; }
-    /* Products: an industry to a section on the line, its products listed below its name; the section lights up on hover or focus. */
-    .ind { position: absolute; translate: -50% -50%; z-index: 2; }
-    .ind .rl { position: static; translate: none; pointer-events: auto; cursor: default; display: inline-flex; align-items: center; padding: .62em 1.1em;
-      border: 1px solid var(--accent-dim); border-radius: 999px; background: #0b0b0b; font: inherit; font-family: var(--mono); font-weight: 700;
-      font-size: clamp(10px, 1.5cqi, 13px); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); transition: border-color .18s, background .18s, color .18s; }
-    .ind:hover .rl, .ind:focus-within .rl { border-color: var(--accent); background: #1a1708; color: #fde047; outline: none; }
-    .ind-list { position: absolute; left: 50%; top: calc(100% + 8px); translate: -50% 0; display: flex; flex-direction: column; align-items: stretch; gap: 5px;
-      padding: 7px; border: 1px dashed rgba(234,179,8,.22); border-radius: 14px; background: rgba(11,11,11,.85); transition: border-color .18s, background .18s; }
-    .ind:hover .ind-list, .ind:focus-within .ind-list { border-color: var(--accent); border-style: solid; background: #120f05; }
-    .ind-list .rc { position: static; translate: none; font-size: clamp(10px, 1.75cqi, 14px); }
-    /* Tools: every one of them, in a new order on each visit, moving left to right along their line. */
-    .tools-strip { position: absolute; translate: 0 -50%; overflow: hidden; padding: 4px 0;
-      -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-    .tools-run { display: flex; gap: 14px; width: max-content; animation: tools-run var(--run, 90s) linear infinite; }
-    .tools-strip:hover .tools-run, .tools-strip:focus-within .tools-run { animation-play-state: paused; }
-    .tools-run .rc { position: static; translate: none; }
-    @keyframes tools-run { from { transform: translateX(-50%); } to { transform: none; } }
-    @media (prefers-reduced-motion: reduce) { .tools-run { animation: none; } }
-    /* the way out, beside the heading: what the open side of the levels means */
-    .rings-out { justify-self: end; text-align: right; max-width: 30ch; }
-    .rings-out b { display: block; font-family: var(--display); font-weight: 900; font-size: clamp(1rem, 1.6vw, 1.3rem); line-height: 1.15; }
-    .rings-out em { font-style: normal; color: var(--accent); }
-    .rings-out > span { display: block; margin-top: 4px; font-size: var(--fs-sm); color: var(--text-muted); }
-    .rings-out a { display: inline-block; margin-top: 8px; color: var(--accent); font-weight: 700; font-size: var(--fs-sm); text-decoration: none; }
-    .rings-out a:hover, .rings-out a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
-    /* Products, and who looks after them. */
-    .core-list { flex-direction: column; justify-content: center; gap: clamp(12px, 2.2vh, 26px); }
-    .core-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 48px; }
-    .core-col h3 { margin: 0 0 2px; font-family: var(--mono); font-size: var(--fs-label); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
-    .core-row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: clamp(6px, 1.1vh, 11px) 14px;
-      margin: 0 -14px; border-radius: 12px; color: inherit; text-decoration: none; transition: background .18s; }
-    .core-row:hover, .core-row:focus-visible { background: var(--accent-faint); outline: none; }
-    .core-row .sw-glyph { position: static; translate: none; width: 32px; height: 32px; justify-self: center; }
-    .core-row strong { display: block; font-family: var(--display); font-weight: 800; font-size: 1.2rem; }
-    .core-row strong small { margin-left: 10px; font-family: var(--mono); font-size: var(--fs-label); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
-    .core-row span.l { color: var(--text-sec); font-size: var(--fs-sec); }
-    .core-row em { font-style: normal; font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); text-align: right; }
-    .core-row em.soon { color: var(--text-muted); }
-    .core-leave { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 24px; align-items: center; padding-top: clamp(12px, 2vh, 22px); border-top: 1px solid var(--border); }
-    .core-leave .sl-stage { min-height: 0; height: 110px; }
-    .core-leave h3 { margin: 0; font-family: var(--display); font-weight: 900; letter-spacing: -0.02em; font-size: clamp(1.3rem, 1rem + 1vw, 1.8rem); }
-    .core-leave h3 .gold { color: var(--accent); }
-    .leave-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-    .leave-list li { display: flex; gap: 10px; }
-    .leave-list b { font-family: var(--mono); font-size: var(--fs-label); color: var(--text-muted); padding-top: 3px; }
-    .leave-list h4 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 1.05rem; }
-    .leave-list h4 a { color: var(--accent); }
-    .leave-list p { margin: 2px 0 0; color: var(--text-sec); font-size: var(--fs-sec); line-height: 1.45; }
+    /* ── What we do: a stack of layers (layers.js). The activities on top, the products by industry, your data
+       at the heart, the tools along the front of the bottom layer. Desktop: an isometric stack in a 1200 × 895
+       box, chips placed by percentages; 960 px and narrower: the same layers, stacked flat. ── */
+    .sl-core { display: flex; flex-direction: column; justify-content: center; padding: 10px 0; }
+    .ww { position: relative; width: min(100%, 1380px, calc((100svh - var(--nav-h) - 60px) * 1200 / 895)); margin: 0 auto; }
+    .ww-head { position: absolute; inset: 12px 2.6% auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; pointer-events: none; z-index: 3; }
+    .ww-head > div { max-width: 30%; }
+    .ww-head h2 { margin: 0; font: 900 clamp(1.8rem, 2.6vw, 2.8rem)/1.08 var(--display); letter-spacing: -.035em; color: var(--accent); }
+    .ww-head p { margin: 6px 0 0; color: var(--text-sec); font-size: var(--fs-sec); text-wrap: balance; }
+    .ww-readout { display: flex; flex-direction: column; align-items: flex-end; text-align: right; font-size: var(--fs-sec); color: var(--text-sec); pointer-events: auto; min-height: 3em; }
+    .ww-action { margin-top: 5px; color: var(--accent); font-weight: 700; font-size: var(--fs-sm); text-decoration: none; }
+    .ww-action:hover, .ww-action:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+    .ww-stage { position: relative; aspect-ratio: 1200 / 895; container-type: inline-size; isolation: isolate; }
+    .ww-silicon, .ww-links { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; overflow: visible; pointer-events: none; }
+    .ww-links { z-index: -1; clip-path: inset(6px); }
+    .ww section, .ww-core { display: contents; }
+    .ww h3.ww-l, .ww-row a, .ww-core > div, .ww-core > span { position: absolute; left: 50%; top: var(--y); transform: translate(-50%, -50%); text-align: center; }
+    .ww h3.ww-l { margin: 0; font: 700 1.32cqw/1.3 var(--mono); letter-spacing: .19em; text-transform: uppercase; color: var(--accent); text-shadow: 0 1px 2px #000; }
+    .ww-acts h3.ww-l { --y: 15.6%; } .ww-products h3.ww-l { --y: 45.45%; } .ww-tools h3.ww-l { --y: 77.5%; }
+    .ww-row { display: contents; }
+    .ww-row a { left: var(--x); display: flex; align-items: center; justify-content: center; gap: .54em; line-height: 1.2; color: var(--text);
+      border-radius: .55cqw; white-space: nowrap; cursor: pointer; border: 1px solid transparent; text-decoration: none; }
+    .ww-row a:focus-visible, .ww button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .ww-row i { width: 1.42em; height: 1.42em; background: var(--accent); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; flex: none; }
+    .ww-row b { font: 800 1.78cqw/1.12 var(--display); letter-spacing: -.016em; }
+    .ww-row span { display: block; font: 400 1.29cqw/1.2 var(--sans); margin-top: .27em; color: var(--text-sec); }
+    .ww .activity { padding: .56cqw .9cqw; text-align: left; font-size: 1.61cqw; }
+    .ww .product { flex-direction: column; gap: .43cqw; padding: .32cqw .43cqw; font-size: 1.59cqw; }
+    .ww .product b { font-size: 1.38cqw; }
+    .ww .product i { height: 2.12cqw; width: 2.12cqw; }
+    .ww .product.pending { color: var(--text-muted); } .ww .pending i { background: var(--text-muted); }
+    .ww .product span { position: absolute; top: 99%; font: 500 .89cqw var(--mono); letter-spacing: .06em; color: #c8b995; text-transform: uppercase; }
+    .ww-data { --y: 64.45%; font: 900 2.88cqw/1 var(--display); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: #ffed99;
+      text-shadow: 0 0 4px rgba(234,179,8,.6), 0 0 13px rgba(234,179,8,.6), 0 0 28px rgba(234,179,8,.55), 0 0 45px rgba(234,179,8,.3); }
+    .ww-core > span { --y: 68%; font: 500 1.26cqw/1.3 var(--sans); color: #e2d9c2; white-space: nowrap; }
+    .ww .row-hidden, .ww-gliders a[hidden] { display: none; }
+    .ww-row a.related { background: #392e10; border-color: #d2a438; color: #ffe082; }
+    .ww-row a.origin { color: #100e05; background: var(--accent); border-color: var(--accent-hover, #fde047); box-shadow: 0 0 19px rgba(234,179,8,.2); }
+    .ww .origin i { background: #100e05; } .ww .origin span { color: #2b220c; } .ww .pending.origin span { color: var(--accent); }
+    /* the industries, engraved along the products layer's rim */
+    .ww-zone { display: contents; }
+    .ww-zone h4 { position: absolute; top: var(--y); left: var(--x); margin: 0; transform: translate(-50%, -50%) rotate(var(--a)); font: 600 1.075cqw/1 var(--mono);
+      color: #f2d580; letter-spacing: .115em; text-transform: uppercase; white-space: nowrap; pointer-events: none; text-shadow: 0 1px 3px #000; }
+    .ww-zone:has(.origin, .related) h4 { color: #fff1b8; text-shadow: 0 0 10px rgba(234,179,8,.6); }
+    /* the tools: four at a time, moving along the front of the bottom layer */
+    .ww-tools .ww-gliders { display: block; pointer-events: none; }
+    .ww-gliders a.tool { position: absolute; left: 50%; top: 0; width: max-content; font-size: max(13px, 1.53cqw); font-weight: 600; gap: .4em; padding: .42em .48em;
+      line-height: 1.12; white-space: nowrap; transform-origin: 50% 50%; will-change: transform, opacity; backface-visibility: hidden; }
+    .ww-gliders i { height: 1.22em; width: 1.22em; }
+    .ww-all { position: absolute; top: 81.6%; left: 50%; transform: translate(-50%, -50%); display: flex; gap: .55em; align-items: center; color: var(--accent);
+      background: #171715; border: 1px solid #957331; border-radius: 2em; font: 600 max(13px, 1.36cqw) var(--sans); padding: .27em .8em; text-decoration: none; }
+    .ww-all:hover, .ww-all:focus-visible { background: #352b12; border-color: var(--accent); outline: none; }
+    .ww-foot { display: flex; gap: 24px; align-items: center; margin: -28px 2.6% 0; position: relative; color: var(--text-muted); font-size: var(--fs-sm); }
+    .ww-foot button { margin-right: auto; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 4px 0; }
+    .ww-foot button:hover { color: var(--text); }
+    .ww-foot a { color: var(--accent); font-weight: 700; text-decoration: none; }
+    .ww-foot a:hover, .ww-foot a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+    @media (min-width: 961px) {
+      .ww-tools .ww-gliders { position: absolute; inset: 0; margin: 0; -webkit-mask-image: linear-gradient(to right, transparent 4%, black 14%, black 86%, transparent 96%);
+        mask-image: linear-gradient(to right, transparent 4%, black 14%, black 86%, transparent 96%); }
+    }
+    @media (max-width: 960px) {
+      .ww { width: 100%; }
+      .ww-head { position: relative; inset: auto; margin: 0 3% 8px; align-items: center; }
+      .ww-head > div { max-width: 44%; } .ww-head h2 { font-size: 1.75rem; }
+      .ww-readout { max-width: 51%; font-size: var(--fs-sm); min-height: 5em; justify-content: center; }
+      .ww-stage { aspect-ratio: auto; display: flex; flex-direction: column; gap: 47px; padding: 14px 0 23px; }
+      .ww section, .ww-core { display: block; position: relative; text-align: center; width: 100%; padding: 18px 8% 20px; }
+      .ww h3.ww-l, .ww-row a, .ww-core > div, .ww-core > span { position: relative; top: 0; left: 0; transform: none; }
+      .ww-core { padding: 13px 0 16px; } .ww-data { font-size: 25px; } .ww-core > span { font-size: 13px; margin-top: 6px; }
+      .ww h3.ww-l { font-size: 12px; margin-bottom: 9px; }
+      .ww-row a { border-radius: 5px; white-space: normal; }
+      .ww-alist { width: 100%; display: grid; gap: 5px; grid-template-columns: repeat(4, 1fr); }
+      .ww-row b { font-size: 15px; } .ww-row span { font-size: 12px; }
+      .ww .activity { font-size: 14px; justify-content: center; padding: 6px; }
+      .ww-products { padding: 16px 5% 22px; }
+      .ww-plist { display: flex; flex-direction: column; gap: 10px; }
+      .ww-zone { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 4px 2px; }
+      .ww-zone h4 { position: static; display: flex; align-items: center; gap: 10px; grid-column: 1 / -1; transform: none; font-size: 11px; letter-spacing: .12em; }
+      .ww-zone h4::before, .ww-zone h4::after { content: ""; flex: 1; height: 1px; background: #7a6434; }
+      .ww-zone a.product { font-size: 12px; min-height: 48px; justify-content: flex-start; padding: 4px 1px; }
+      .ww-zone a.product:only-of-type { grid-column: 1 / -1; justify-self: center; }
+      .ww-zone a.product b { font-size: clamp(11px, 2.95vw, 14px); } .ww .product i { width: 18px; height: 18px; }
+      .ww .product span { position: static; font-size: 9px; } .ww-zone a.product span:empty { display: none; }
+      .ww-tools { padding-inline: 0; }
+      .ww-tools h3.ww-l { display: table; margin-inline: auto; margin-bottom: 2px; background: #1a1b1d; border-radius: 5px; padding: 2px 5px; }
+      .ww-tools .ww-gliders { position: relative; width: 94%; height: 77px; overflow: hidden; margin: 0 auto 5px;
+        -webkit-mask-image: linear-gradient(to right, transparent, black 9%, black 91%, transparent); mask-image: linear-gradient(to right, transparent, black 9%, black 91%, transparent); }
+      .ww-gliders a.tool { padding: .5em .35em; font-size: clamp(12px, 3.55vw, 15px); }
+      .ww-all { position: static; transform: none; margin: 0 auto; width: max-content; font-size: 14px; }
+      .ww-foot { margin: 18px 3% 0; font-size: 11px; gap: 8px; } .ww-foot .ww-hint { display: none; }
+    }
+    @media (max-width: 703px) { .ww-tools .ww-gliders { height: 126px; } }
+    @media (max-width: 610px) { .ww-alist { grid-template-columns: repeat(2, 1fr); } .ww .activity { justify-content: flex-start; padding-left: 4px; }
+      .ww-head { display: block; } .ww-head p { display: none; } .ww-readout { max-width: none; align-items: flex-start; text-align: left; margin-top: 4px; } .ww-head > div { max-width: none; } }
     /* The pager: where you are, and a way to any slide. */
     .pager { position: fixed; right: max(14px, var(--pad-r)); top: 50%; z-index: 5; translate: 0 -50%; display: flex; flex-direction: column; gap: 4px; }
     .pager a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 5px 0; text-decoration: none; color: var(--text-muted);
@@ -391,7 +406,7 @@
     .pager a i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; transition: background .2s, transform .2s; }
     .pager a[aria-current="true"] { color: var(--accent); } .pager a[aria-current="true"] i { background: var(--accent); transform: scale(1.3); }
     .pager:not(:hover) a:not([aria-current="true"]) span { width: 0; overflow: hidden; }
-    /* Narrower than this, the pager's names would sit on the slides (the rings' way out): dots only, names on hover. */
+    /* Narrower than this, the pager's names would sit on the slides (the What we do readout): dots only, names on hover. */
     @media (max-width: 1599px) { .pager:not(:hover) a span { width: 0; overflow: hidden; opacity: 0; } }
     @media (max-width: 1100px) { .pr-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 900px) {
@@ -401,15 +416,6 @@
       .sl-lede, .pr-cap { font-size: var(--fs-sec); }
       .pr-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 14px; }
       .pr-t { padding: 8px 8px 11px; } .pr-t span { display: none; } .pr-t strong { font-size: .9rem; }
-      .core-cols { grid-template-columns: minmax(0, 1fr); }
-      .sl-core { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
-      .sl-core .core-side { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
-      .rings-out { justify-self: start; text-align: left; }
-      .rings, .core-side .sl-lede { display: none; }
-      .core-list { display: flex; }
-      .core-leave { grid-template-columns: 80px minmax(0, 1fr); }
-      .core-leave .sl-stage { height: 76px; }
-      .leave-list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
       .hx-chip { padding: 5px 11px 5px 8px; font-size: var(--fs-sm); } .hx-chips { gap: 6px; margin-top: 8px; }
       .pager { display: none; }
     }
@@ -733,31 +739,30 @@
       <p class="mode-tag" aria-hidden="true"><span class="u" data-i18n>The usual way</span><span class="c" data-i18n>With Carino</span></p>
     </div>
   </section>
-  <section class="slide sl-core wrap" id="core" data-dots="products" aria-labelledby="coreTitle">
-    <div class="core-side">
-      <h2 id="coreTitle" class="sl-k core-k" data-i18n>What we do</h2>
-      <div class="rings-out"><b><span data-i18n>Free to leave,</span> <em data-i18n>and keep what works.</em></b><span data-i18n>Open code, plain files.</span><a href="#quote"><span data-i18n>Work with Carino</span> →</a></div>
-    </div>
-    <!-- The levels: four lines in a 940 × 660-unit box, named on the left, open on the right, the activities on
-         top and your data at the bottom. The page places the chips; the deck's dots draw the
-         lines, your data and the dots going up, down and out (cdeck.js reads data-geom). -->
-    <div class="rings" id="rings" data-geom='{"w":940,"h":660,"x":[180,830],"y":[62,168,462,596],"data":[60]}' role="group" aria-label="Products">
-      <svg viewBox="0 0 940 660" aria-hidden="true" id="ringsArt"></svg>
-      <div class="rings-core"><b data-i18n>Your data</b></div>
-    </div>
-    <div class="core-list">
-    <div class="core-cols" id="coreCols"></div>
-    <div class="core-leave" id="leave">
-      <div class="sl-stage" aria-hidden="true"></div>
-      <div>
-        <h3><span data-i18n>Free to leave,</span> <span class="gold" data-i18n>and keep what works.</span></h3>
-        <ol class="leave-list">
-          <li><b>01</b><div><h4 data-i18n>Run it yourself</h4><p data-i18n>Code, install steps and docs are public.</p></div></li>
-          <li><b>02</b><div><h4 data-i18n>Hire anyone</h4><p data-i18n>Any IT person can maintain it.</p></div></li>
-          <li><b>03</b><div><h4><a href="#quote" data-i18n>Work with Carino</a></h4><p data-i18n>Setup, changes and support plans.</p></div></li>
-        </ol>
+  <section class="slide sl-core wrap" id="core" data-dots="layers" aria-labelledby="coreTitle">
+    <!-- What we do, as a stack of layers; layers.js draws it from the page's own lists (drawLayers below). -->
+    <div class="ww">
+      <header class="ww-head">
+        <div><h2 id="coreTitle" data-i18n>What we do</h2><p data-i18n>Open-source software for networks you control.</p></div>
+        <div class="ww-readout"><span class="ww-caption" aria-live="polite"></span><a class="ww-action"></a></div>
+      </header>
+      <div class="ww-stage">
+        <svg class="ww-silicon" aria-hidden="true" viewBox="0 0 1200 895">
+          <defs>
+            <linearGradient id="wwSurface" x1="0" x2="0.25" y1="0" y2="1"><stop stop-color="#2e3034"/><stop offset=".7" stop-color="#181a1d"/><stop offset="1" stop-color="#121417"/></linearGradient>
+            <linearGradient id="wwEdge"><stop stop-color="#4a4640"/><stop offset=".46" stop-color="#242425"/><stop offset=".495" stop-color="#46413a"/><stop offset=".5" stop-color="#968368"/><stop offset=".505" stop-color="#18191c"/><stop offset=".97" stop-color="#111315"/><stop offset="1" stop-color="#524937"/></linearGradient>
+            <linearGradient id="wwRim"><stop stop-color="#bda476"/><stop offset=".12" stop-color="#625642"/><stop offset=".5" stop-color="#cdaf73"/><stop offset=".88" stop-color="#70624a"/><stop offset="1" stop-color="#bda476"/></linearGradient>
+            <filter id="wwGlow" x="-35%" y="-65%" width="170%" height="230%"><feGaussianBlur stdDeviation="14"/></filter>
+          </defs>
+          <g class="ww-planes"></g>
+        </svg>
+        <svg class="ww-links" aria-hidden="true"></svg>
+        <section class="ww-acts"><h3 class="ww-l" data-i18n>Activities</h3><div class="ww-row ww-alist"></div></section>
+        <section class="ww-products"><h3 class="ww-l" data-i18n>Products</h3><div class="ww-row ww-plist"></div></section>
+        <div class="ww-core"><div class="ww-data" data-i18n>Your data</div><span><span data-i18n>Source code</span> · <span data-i18n>Files</span> · <span data-i18n>Intranet</span></span></div>
+        <section class="ww-tools"><h3 class="ww-l" data-i18n>Tools</h3><div class="ww-row ww-gliders"></div><a class="ww-all" href="#tools" id="wwAll"></a></section>
       </div>
-    </div>
+      <footer class="ww-foot"><span class="ww-hint" data-i18n>Hover or focus to explore connections.</span><button type="button" class="ww-pause"></button><a href="#quote"><span data-i18n>Work with Carino</span> →</a></footer>
     </div>
   </section>
   <section class="ex wrap slide" id="explore" data-dots="none" aria-labelledby="exTitle">
@@ -839,6 +844,7 @@
 
 <script src="./assets/js/cdots.js"></script>
 <script src="./assets/js/cdeck.js"></script>
+<script src="./assets/js/layers.js"></script>
 <script src="./assets/js/tops.js"></script>
 <script>
 // @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPL-3.0-or-later
@@ -889,7 +895,7 @@ const PRODUCTS = [
   { ind: 'multimedia', ref: 'ButterEye', name: 'ButterEye', line: 'Make videos play smoother.', tech: 'Frame interpolation', runs: ['desktop'] },
 ];
 const TABS = [['all', 'All'], ['infrastructure', 'Infrastructure'], ['health', 'Health'], ['multimedia', 'Multimedia'], ['tools', 'More tools']];
-/* The services: the rings' outer layer and the hero's buttons. Consulting opens the mail form. */
+/* The services: the top layer of What we do, and the hero's buttons. Consulting opens the mail form. */
 const SERVICES = [
   ['Consulting', '#consult', 'assets/marks/consult-glyph.svg'],
   ['Support', 'https://support.carino.systems/', 'assets/marks/hardware-glyph.svg'],
@@ -1173,67 +1179,40 @@ function drawCore() {
     ITEMS.filter((it) => it.ind === id && it.ref !== 'Carino Support').map((it) => `<a class="hx-chip${it.soon ? ' soon' : ''}" href="${esc(it.tool.url)}"${newTab(it.tool.url)}` +
       `${it.soon ? ` title="${esc(T('Coming soon'))}"` : ''}><i style="--g:url(${esc(glyphOf(it))})" aria-hidden="true"></i>${esc(it.plain)}</a>`).join('') + '</div></div>').join('');
   $('hxInd').setAttribute('aria-label', T('Industries'));
-  drawRings();
-  $('coreCols').innerHTML = INDS().map(([id, label]) => `<div class="core-col"><h3>${esc(T(label))}</h3>` +
-    ITEMS.filter((it) => it.ind === id).map((it) =>
-      `<a class="core-row" href="${esc(it.tool.url)}"${newTab(it.tool.url)}><span class="sw-glyph" style="--g:url(${esc(glyphOf(it))})" aria-hidden="true"></span>` +
-      `<span><strong>${esc(it.plain)}<small>${esc(T(it.tech || ''))}</small></strong><span class="l">${esc(it.line)}</span></span>` +
-      `<em class="${it.soon ? 'soon' : ''}">${esc(it.soon ? T('Coming soon') : T(RUNS[it.runs[0]]))}</em></a>`).join('') + '</div>').join('');
+  drawLayers();
 }
 
-/* The levels: four lines in a 940 × 660-unit box (data-geom), named on the left, open on the right.
-   Top, the activities (consulting, support, the shop, donations); then the
-   products, an industry to a section, its products listed below its name (none
-   ranked; the section lights up on hover or focus); then every tool, in a new order on each visit,
-   moving left to right; and at the bottom your data, which everything stands
-   on. Each line is named at its left end. */
-function drawRings() {
-  const box = $('rings'), G = JSON.parse(box.dataset.geom), [X0, X1] = G.x, [Y0, Y1, Y2, Y3] = G.y;
-  const px = (x) => (x / G.w * 100).toFixed(2) + '%', py = (y) => (y / G.h * 100).toFixed(2) + '%';
-  const chip = ({ href, mark = '', label, cls = '', soon = false }) =>
-    `<a class="rc ${cls}${soon ? ' soon' : ''}" href="${esc(href)}"${newTab(href)}` +
-    `${soon ? ` title="${esc(T('Coming soon'))}"` : ''}>${mark ? `<i style="--g:url(${esc(mark)})" aria-hidden="true"></i>` : ''}${esc(label)}</a>`;
-  const ofItem = (it, extra = {}) => ({ href: it.tool.url, mark: glyphOf(it), label: it.plain, soon: !!it.soon, ...extra });
-  const lab = (text, y, cls = '') => `<text class="lab ${cls}" x="${X0 - 22}" y="${y}" text-anchor="end" dominant-baseline="middle">${esc(text)}</text>`;
-  let html = '';
-  // the activities, all the same size
-  SERVICES.forEach(([name, href, mark]) => { html += chip({ href, mark, label: T(name), cls: 'svc' }).replace('<a class="rc', '<a data-row="0" class="rc'); });
-  // the products: each industry's section, evenly along the line, its products under its name
-  const inds = INDS().map(([id, label]) => [label, ITEMS.filter((it) => it.ind === id && it.ref !== 'Carino Support')]).filter(([, l]) => l.length);
-  inds.forEach(([label, list], i) => {
-    const x = X0 + (X1 - X0) * (i + 0.5) / inds.length;
-    html += `<div class="ind" style="left:${px(x)};top:${py(Y1)}"><button type="button" class="rl">${esc(T(label))}</button>` +
-      `<div class="ind-list">${list.map((it) => chip(ofItem(it))).join('')}</div></div>`;
+/* What we do, as a stack of layers (layers.js): the services on top, the
+   products by industry, your data, and every tool. Everything is drawn from the
+   page's own lists, so a new product, industry or tool takes its place by
+   itself; what each one is comes from its translated one-line description.
+   LAYER_PAIRS says what works with what (hovering one lights the others);
+   LAYER_NO_DATA are the ones that never touch your data (no stream to it). */
+const LAYER_SERVICES = [
+  ['consult', 'Plan your system', 'Plan an office network, or what your team needs when the internet goes down.', 'Discuss your project'],
+  ['support', 'Get IT help', 'Someone to call when a device, an update or the connection fails.', 'Explore support'],
+  ['shop', 'Buy support plans', 'A support plan for the computers at your site. They keep working if it ends.', 'Visit the shop'],
+  ['give', 'Fund open source', 'Find open-source projects and give straight to the people who make them.', 'Find a project'],
+];
+const LAYER_PAIRS = ['consult topo', 'consult offline', 'support shop', 'support images', 'support test', 'shop images', 'give donate',
+  'topo netplan', 'topo hardware', 'test ping', 'images setup', 'setup software', 'setup hardware',
+  'retina clinic', 'dicom dcm', 'dicom learn', 'butter subs', 'learn hash'].map((p) => p.split(' '));
+const LAYER_NO_DATA = 'give donate jellyfish cybercity learn law branding music cve asobi currency time distro hash'.split(' ');
+function drawLayers() {
+  const slug = (it) => SLUGS.get(it.ref), ofItem = (it, name) => ({ id: slug(it), name: name || it.plain, href: it.tool.url, mark: glyphOf(it), soon: !!it.soon, caption: it.line });
+  const services = SERVICES.map(([name, href, mark], i) => {
+    const [id, sub, caption, action] = LAYER_SERVICES[i];
+    return { id, name: T(name), sub: T(sub), href, mark, caption: T(caption), action: T(action) };
   });
-  // the tools: all of them, shuffled, twice over so the run loops without a seam; the way to the list at the end
-  const tools = ITEMS.filter((it) => it.ind === 'tools').map((it) => [Math.random(), it]).sort((p, q) => p[0] - q[0]).map(([, it]) => it);
-  const run = tools.map((it) => chip(ofItem(it, { label: it.tool.name.replace(/^Carino /, '') }))).join('');
-  const allW = 118;
-  html += `<div class="tools-strip" style="left:${px(X0)};top:${py(Y2)};width:${px(X1 - X0 - allW - 10)}"><div class="tools-run" style="--run:${tools.length * 3}s">` +
-    run + run.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ') + '</div></div>';
-  html += chip({ href: '#tools', label: `${T('All')} ${tools.length} →`, cls: 'more' }).replace('<a class="rc', `<a style="left:${px(X1 - allW / 2)};top:${py(Y2)}" class="rc`);
-  // the lines are the deck's dots, but for the activities' solid one
-  let art = `<line class="band" stroke-width="44" x1="${X0}" y1="${Y1}" x2="${X1}" y2="${Y1}"/><line class="solid" x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}"/>`;
-  art += lab(T('Activities'), Y0, 'tip') + lab(T('Products'), Y1, 'tip') + lab(T('Tools'), Y2, 'tip white');
-  art += `<path d="M${X1 + 84} ${G.h * 0.53 - 8} l12 8 l-12 8" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
-  $('ringsArt').innerHTML = art;
-  for (const old of box.querySelectorAll('.rc, .ind, .tools-strip')) old.remove();
-  box.insertAdjacentHTML('beforeend', html);
-  const core = box.querySelector('.rings-core'), R = G.data[0];
-  Object.assign(core.style, { left: px((X0 + X1) / 2), top: py(Y3), width: px(2 * R), height: py(2 * R) });
-  box.dataset.dividers = '[]';
-  box.setAttribute('aria-label', T('Products'));
-  placeLevels(box, G, px, py);
-  if (!box.dataset.watched && window.ResizeObserver) { box.dataset.watched = '1'; new ResizeObserver(() => placeLevels(box, G, px, py)).observe(box); }
-}
-/* The activities spread along their line by their measured widths, ends at the line's ends. */
-function placeLevels(box, G, px, py) {
-  const k = box.offsetWidth / G.w; if (!k) return;
-  const [X0, X1] = G.x, chips = [...box.querySelectorAll('.rc[data-row="0"]')];
-  if (!chips.length) return;
-  const w = chips.map((c) => c.offsetWidth / k), free = (X1 - X0) - w.reduce((x, y) => x + y, 0), gap = Math.max(12, free / (chips.length - 1));
-  let x = X0;
-  chips.forEach((c, i) => { c.style.left = px(x + w[i] / 2); c.style.top = py(G.y[0]); x += w[i] + gap; });
+  const families = INDS().map(([id, label]) => ({ name: T(label), items: ITEMS.filter((it) => it.ind === id && it.ref !== 'Carino Support').map((it) => ofItem(it)) }))
+    .filter((f) => f.items.length);
+  // the tools by their short names (Password, not "Make a strong password")
+  const tools = ITEMS.filter((it) => it.ind === 'tools').map((it) => ofItem(it, it.tool.name.replace(/^Carino /, '').replace(/ — .*$/, '')));
+  $('wwAll').textContent = T('All {n} tools').replace('{n}', tools.length) + ' →';
+  window.CarinoLayers.render($('core'), {
+    services, families, tools, pairs: LAYER_PAIRS, noData: LAYER_NO_DATA, newTab: offsite,
+    text: { idle: T('Choose where your files live, who can reach them, and when to bring us in.'), open: T('Open'), soon: T('Coming soon'), pause: T('Pause motion'), play: T('Play motion') },
+  });
 }
 
 /* ── Why Carino: four principles on one slide, each played as a short story:
@@ -1312,7 +1291,6 @@ function render() {
 }
 // i18n.js calls this after a fleet-wide language switch.
 window.renderTools = render;
-addEventListener('resize', () => { if (DATA) drawRings(); });
 
 function broken(err) {
   $('grid').insertAdjacentHTML('afterbegin',

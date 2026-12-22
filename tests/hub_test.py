@@ -282,42 +282,52 @@ def the_deck_has_every_slide(b, base):
         go = pg.js("[...document.querySelectorAll('.hx-go a')].map(a => a.getAttribute('href'))")
         assert go == ['#consult', 'https://support.carino.systems/', 'https://shop.carino.systems/', 'https://donate.carino.systems/'], f'{size}: hero services {go}'
         assert not pg.js("!!document.querySelector('.hx #find')") and pg.js("!!document.querySelector('#explore #find')"), f'{size}: the search is not with All software'
-        assert pg.js("document.querySelectorAll('#coreCols .core-row').length") == 10, f'{size}: not 10 core products'
-        assert pg.js("[...document.querySelectorAll('#coreCols em.soon')].length") == 2, f'{size}: not 2 coming soon'
+        assert pg.js("document.querySelectorAll('#core .product').length") == 9, f'{size}: not 9 products on the layers'
+        assert pg.js("document.querySelectorAll('#core .product.pending').length") == 2, f'{size}: not 2 coming soon'
         for sid in SLIDES:
             at(pg, sid)
             assert pg.js("document.querySelector('#pager [aria-current=true]')?.dataset.s") == sid, f'{size}: the pager is not on {sid}'
             on = pg.js("document.getElementById('deckDots').classList.contains('on')")
-            assert on == (sid not in ('home', 'explore')), f'{size}: the dots are {"on" if on else "off"} on {sid}'
+            # What we do draws its own layers, so the deck's dots step aside there too
+            assert on == (sid not in ('home', 'core', 'explore')), f'{size}: the dots are {"on" if on else "off"} on {sid}'
         at(pg, 'why'); pg.p.wait_for_timeout(1200)
         assert lit(pg, 'deckDots') > 800, 'the dots draw nothing on the Why slide'
         pg.clean(); pg.close()
 
 
 @test
-def products_sit_on_the_rings(b, base):
+def what_we_do_is_layered(b, base):
     for size in ('desktop', 'laptop'):
         pg = Page(b, base, size=size).go('#products')
-        chips = pg.js("[...document.querySelectorAll('#rings .rc')].map(e => e.textContent.trim())")
-        core = pg.js("[...document.querySelectorAll('#coreCols .core-row strong')].map(e => e.firstChild.textContent.trim())")
-        assert [c for c in core if c != 'Support'] == [c for c in chips if c in core and c != 'Support'], f'{size}: the products ring is {chips}'
-        assert chips.count('Support') == 1 and any(c.startswith('All ') for c in chips), f'{size}: rings hold {chips}'
-        assert pg.js("!!document.querySelector('#core .rings-out a[href=\"#quote\"]')"), f'{size}: no way to ask for a quote beside the heading'
-        # a tool shows only while it is in the strip's window
-        over = pg.js("""(() => { const shown = (e) => getComputedStyle(e).visibility === 'visible' && !e.closest('.tools-strip');
-            const r = [...document.querySelectorAll('#rings .rc, #rings .rl, #rings .tools-strip, #rings .rings-out, #rings .rings-core')].filter((e) => e.matches('.tools-strip') || shown(e)).map(e => [e.textContent.trim().slice(0, 40), e.getBoundingClientRect()]), o = [];
+        acts = pg.js("[...document.querySelectorAll('#core .activity')].map(a => a.getAttribute('href'))")
+        assert acts == ['#consult', 'https://support.carino.systems/', 'https://shop.carino.systems/', 'https://donate.carino.systems/'], f'{size}: activities {acts}'
+        hero = pg.js("[...document.querySelectorAll('#hxInd .hx-chip')].map(a => a.textContent.trim())")
+        prods = pg.js("[...document.querySelectorAll('#core .product b')].map(b => b.textContent.trim())")
+        assert prods == hero, f'{size}: the products layer {prods} is not the hero\'s {hero}'
+        assert pg.js("[...document.querySelectorAll('#core .ww-zone h4')].map(h => h.textContent)") == ['Infrastructure', 'Health', 'Multimedia'], f'{size}: industries'
+        tools = pg.js("document.querySelectorAll('#core .tool').length")
+        every = int(re.search(r'\d+', pg.js("document.getElementById('wwAll').textContent")).group())
+        assert tools == every and pg.js("document.getElementById('wwAll').getAttribute('href')") == '#tools', f'{size}: {tools} tools on the track, the chip says {every}'
+        assert pg.js("!!document.querySelector('#core .ww-foot a[href=\"#quote\"]')"), f'{size}: no way to ask for a quote'
+        over = pg.js("""(() => { const shown = (e) => e.getBoundingClientRect().width > 0;
+            const r = [...document.querySelectorAll('#core .activity, #core .product, #core .ww-zone h4, #core .ww-data, #core h3.ww-l, #core .ww-all')].filter(shown).map(e => [e.textContent.trim().slice(0, 30), e.getBoundingClientRect()]), o = [];
             for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const a = r[i][1], c = r[j][1];
               if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) o.push(r[i][0] + ' / ' + r[j][0]); } return o; })()""")
-        assert not over, f'{size}: overlapping on the rings: {over}'
-        # every industry lists its products below its name, without hovering
-        hidden = pg.js("[...document.querySelectorAll('#rings .ind-list .rc')].filter((e) => getComputedStyle(e).visibility !== 'visible' || !e.offsetWidth).length")
-        assert hidden == 0, f'{size}: {hidden} products are hidden'
-        tools = pg.js("[...document.querySelectorAll('#rings .tools-run .rc:not([aria-hidden])')].length")
-        every = int(re.search(r'\d+', next(c for c in chips if c.startswith('All '))).group())
-        assert tools == every, f'{size}: the tools strip has {tools} tools, not the {every} of "All {every}"'
+        assert not over, f'{size}: overlapping on the layers: {over}'
+        h = pg.js("document.querySelector('#core .ww').getBoundingClientRect().height")
+        assert h <= pg.js('innerHeight') - 60, f'{size}: the layers are {h}px tall, more than the screen'
+        # hovering lights what works with it, says what it is and draws the streams
+        pg.p.hover('#core .activity[data-id="consult"]'); pg.p.wait_for_timeout(300)
+        assert pg.js("document.querySelector('#core .product[data-id=\"topo\"]').classList.contains('related')"), f'{size}: Consulting does not light Topo'
+        assert pg.js("document.querySelector('#core .ww-caption').textContent.length") > 20, f'{size}: no caption'
+        assert pg.js("document.querySelector('#core .ww-action').getAttribute('href')") == '#consult', f'{size}: the readout does not lead to the form'
+        assert pg.js("document.querySelectorAll('#core .ww-links path').length") > 0, f'{size}: no streams drawn'
+        pg.p.keyboard.press('Escape'); pg.p.wait_for_timeout(200)
+        assert not pg.js("document.querySelector('#core .origin')"), f'{size}: Escape does not clear the light'
         pg.clean(); pg.close()
     pg = Page(b, base, size='phone').go('#products')
-    assert pg.js("document.getElementById('rings').offsetWidth") == 0 and pg.js("document.getElementById('coreCols').offsetWidth") > 0, 'phones do not get the list'
+    hidden = pg.js("[...document.querySelectorAll('#core .activity, #core .product')].filter(a => !a.offsetWidth).length")
+    assert hidden == 0, f'phone: {hidden} activities or products are hidden'
     pg.clean(); pg.close()
 
 
