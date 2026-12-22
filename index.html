@@ -1182,7 +1182,7 @@ function drawCore() {
    products by industry, your data, and every tool. Everything is drawn from the
    page's own lists, so a new product, industry or tool takes its place by
    itself; what each one is comes from its translated one-line description.
-   LAYER_PAIRS says what works with what (hovering one lights the others);
+   LAYER_PAIRS says what works with what (hovering one lights the others); an item lights one activity at most;
    LAYER_NO_DATA are the ones that never touch your data (no stream to it). */
 const LAYER_SERVICES = [
   ['consult', 'Plan your system', 'Plan an office network, or what your team needs when the internet goes down.', 'Discuss your project'],
@@ -1190,7 +1190,7 @@ const LAYER_SERVICES = [
   ['shop', 'Buy support plans', 'A support plan for the computers at your site. They keep working if it ends.', 'Visit the shop'],
   ['give', 'Fund open source', 'Find open-source projects and give straight to the people who make them.', 'Find a project'],
 ];
-const LAYER_PAIRS = ['consult topo', 'consult offline', 'support shop', 'support images', 'support test', 'shop images', 'give donate',
+const LAYER_PAIRS = ['consult topo', 'consult offline', 'support images', 'support test', 'give donate',
   'topo netplan', 'topo hardware', 'test ping', 'images setup', 'setup software', 'setup hardware',
   'retina clinic', 'dicom dcm', 'dicom learn', 'butter subs', 'learn hash'].map((p) => p.split(' '));
 const LAYER_NO_DATA = 'give donate jellyfish cybercity learn law branding music cve asobi currency time distro hash'.split(' ');
