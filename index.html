@@ -320,7 +320,7 @@
     .ww section, .ww-core { display: contents; }
     .ww h3.ww-l, .ww-row a, .ww-core > div, .ww-core > span { position: absolute; left: 50%; top: var(--y); transform: translate(-50%, -50%); text-align: center; }
     .ww h3.ww-l { margin: 0; font: 700 1.32cqw/1.3 var(--mono); letter-spacing: .19em; text-transform: uppercase; color: var(--accent); text-shadow: 0 1px 2px #000; }
-    .ww-acts h3.ww-l { --y: 15.6%; } .ww-products h3.ww-l { --y: 45.45%; } .ww-tools h3.ww-l { --y: 77.5%; }
+    .ww-acts h3.ww-l { --y: 15.6%; } .ww-products h3.ww-l { --y: 42.2%; } .ww-tools h3.ww-l { --y: 77.5%; }
     .ww-row { display: contents; }
     .ww-row a { left: var(--x); display: flex; align-items: center; justify-content: center; gap: .54em; line-height: 1.2; color: var(--text);
       border-radius: .55cqw; white-space: nowrap; cursor: pointer; border: 1px solid transparent; text-decoration: none; }
@@ -886,8 +886,8 @@ const PRODUCTS = [
   { ind: 'infrastructure', ref: 'Carino Support', name: 'Support', line: 'Someone to call when IT breaks.', tech: 'Managed IT', runs: ['desktop'] },
   { ind: 'infrastructure', ref: 'Topo', name: 'Topo', shot: 'topo', pos: '30% 40%', line: 'A map of your network.', tech: 'Network documentation', runs: ['browser'] },
   { ind: 'infrastructure', ref: 'CVE Database', name: 'CVE Radar', line: 'Alerts when your systems have a known flaw.', tech: 'CVE tracking', runs: ['browser'] },
-  { ind: 'infrastructure', ref: 'Carino Images', name: 'Custom Images', shot: 'images', pos: '50% 20%', line: 'Computers set up for one job.', tech: 'OS images', runs: ['self-hosted'], soon: true },
-  { ind: 'infrastructure', ref: 'Carino Offline', name: 'Offline', shot: 'offline', pos: '50% 0%', line: 'Keep working without the internet.', tech: 'Offline-first intranet', runs: ['self-hosted'], soon: true },
+  { ind: 'infrastructure', ref: 'Carino Images', name: 'Images', shot: 'images', pos: '50% 20%', line: 'Computers set up for one job.', tech: 'OS images', runs: ['self-hosted'] },
+  { ind: 'infrastructure', ref: 'Carino Offline', name: 'Offline', shot: 'offline', pos: '50% 0%', line: 'Keep working without the internet.', tech: 'Offline-first intranet', runs: ['self-hosted'] },
   { ind: 'health', ref: 'Carino Retina', name: 'Retina', shot: 'retina', pos: '55% 50%', line: 'Software for eye clinics.', tech: 'Optometry EHR', runs: ['browser'] },
   { ind: 'health', ref: 'Carino DICOM', name: 'DICOM', shot: 'dicom', pos: '0% 0%', line: 'Stores your medical images.', tech: 'PACS', runs: ['self-hosted'] },
   { ind: 'health', ref: 'Carino DICOM Editor', name: 'DICOM Editor', shot: 'dcm', pos: '50% 30%', line: 'Open and fix medical images.', tech: 'DICOM viewer', runs: ['browser'] },

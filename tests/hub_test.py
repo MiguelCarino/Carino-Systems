@@ -283,7 +283,9 @@ def the_deck_has_every_slide(b, base):
         assert go == ['#consult', 'https://support.carino.systems/', 'https://shop.carino.systems/', 'https://donate.carino.systems/'], f'{size}: hero services {go}'
         assert not pg.js("!!document.querySelector('.hx #find')") and pg.js("!!document.querySelector('#explore #find')"), f'{size}: the search is not with All software'
         assert pg.js("document.querySelectorAll('#core .product').length") == 9, f'{size}: not 9 products on the layers'
-        assert pg.js("document.querySelectorAll('#core .product.pending').length") == 2, f'{size}: not 2 coming soon'
+        assert pg.js("document.querySelectorAll('#core .product.pending').length") == 0, f'{size}: a product is still coming soon'
+        links = pg.js("['images', 'offline'].map(id => document.querySelector(`#core .product[data-id=${id}]`)?.getAttribute('href'))")
+        assert links == ['https://images.carino.systems/', 'https://offline.carino.systems/'], f'{size}: Images and Offline link to {links}'
         for sid in SLIDES:
             at(pg, sid)
             assert pg.js("document.querySelector('#pager [aria-current=true]')?.dataset.s") == sid, f'{size}: the pager is not on {sid}'
@@ -322,6 +324,9 @@ def what_we_do_is_layered(b, base):
         assert pg.js("document.querySelector('#core .ww-caption').textContent.length") > 20, f'{size}: no caption'
         assert pg.js("document.querySelector('#core .ww-action').getAttribute('href')") == '#consult', f'{size}: the readout does not lead to the form'
         assert pg.js("document.querySelectorAll('#core .ww-links path').length") > 0, f'{size}: no streams drawn'
+        # the streams are vertical only: every path is a move and one vertical line
+        bent = pg.js("[...document.querySelectorAll('#core .ww-links path')].map(p => p.getAttribute('d')).filter(d => !/^M[-\\d.]+,[-\\d.]+ V[-\\d.]+$/.test(d))")
+        assert not bent, f'{size}: streams that are not vertical: {bent[:2]}'
         pg.p.keyboard.press('Escape'); pg.p.wait_for_timeout(200)
         assert not pg.js("document.querySelector('#core .origin')"), f'{size}: Escape does not clear the light'
         pg.clean(); pg.close()
