@@ -2,8 +2,9 @@
 /* The deck's dots: one swarm of golden dots that leads the visitor down the
    page. It starts as the hero's C and, on each slide, re-forms into that
    slide's picture: files on a device, a network behind one gate, open code,
-   a model at home. The What we do slide draws its own layers, so the dots
-   step aside there (data-dots="layers").
+   a model at home. On What we do (data-dots="layers") the swarm forms the
+   layers' rims and the C, then hands over to layers.js, which draws them in
+   full: the canvas fades out as that drawing fades in.
    The Why slide names its principle in data-scene, which the page changes.
 
    Each slide says what it wants with data-dots="<scene>"; a scene drawn in a
@@ -134,6 +135,7 @@
     var P = [];
     for (var i = 0; i < N; i++) P.push({ x: rnd(0, innerWidth), y: rnd(0, innerHeight), c: COL.g.slice(), a: 0, s: 1, k: rnd(0.07, 0.13), T: null });
     var labels = [], labelA = 0, floater = null;   // floater: the page's DATA, floating with its circle
+    var handoff = 0, FORM_MS = 1300;              // the layers: how long the swarm has before layers.js takes over
 
     function size() {
       DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
@@ -157,12 +159,19 @@
     function build(slide) {
       var scene = slide.dataset.scene || slide.dataset.dots, T = [];
       labels = [];
+      clearTimeout(handoff);
       if (floater) floater.style.transform = '';
       floater = null;
       if (scene === 'hero') {
         var hc = document.getElementById('cdots');
         // The hero's own canvas draws the C there; these dots wait on it, unseen.
         cRing(0.5, 0.5, 0.42, 38, 322, 5, 0.02).forEach(function (p) { T.push({ el: hc, norm: true, u: p[0], v: p[1], c: COL.g, a: 0, s: 1 }); });
+      } else if (scene === 'layers' && window.CarinoLayers) {
+        var box = slide.querySelector('.ww-stage'), pts = window.CarinoLayers.outline(), stride = Math.max(1, pts.length / N);
+        for (var i = 0; i < pts.length; i += stride) { var q = pts[Math.floor(i)]; T.push({ el: box, norm: true, u: q[0], v: q[1], c: COL.g, a: 0.9, s: 1.05 }); }
+        var ms = still() ? 0 : FORM_MS;
+        window.CarinoLayers.form(ms);
+        handoff = setTimeout(function () { canvas.classList.remove('on'); }, ms);
       } else if (SCENES[scene]) {
         var stage = slide.querySelector('.sl-stage'), S = SCENES[scene](isUsual() && slide.dataset.dots === 'why');
         S.dots.forEach(function (p) { T.push({ el: stage, u: p[0], v: p[1], c: COL[p[2]], a: 1, s: p[3] || 1 }); });
@@ -173,7 +182,7 @@
         labelA = 0;
       }
       assign(T);
-      canvas.classList.toggle('on', scene !== 'hero' && scene !== 'none' && scene !== 'layers');
+      canvas.classList.toggle('on', scene !== 'hero' && scene !== 'none');
     }
 
     function pick() {

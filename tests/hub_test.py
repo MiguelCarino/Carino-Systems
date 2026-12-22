@@ -311,6 +311,11 @@ def what_we_do_is_layered(b, base):
         every = int(re.search(r'\d+', pg.js("document.getElementById('wwAll').textContent")).group())
         assert tools == every and pg.js("document.getElementById('wwAll').getAttribute('href')") == '#tools', f'{size}: {tools} tools on the track, the chip says {every}'
         assert pg.js("!!document.querySelector('#core .ww-foot a[href=\"#quote\"]')"), f'{size}: no way to ask for a quote'
+        # the deck's swarm forms the layers (their rims and the C), then hands over to the full drawing
+        assert pg.js("CarinoLayers.outline().length") > 500, f'{size}: too few dots for the swarm to form'
+        pg.p.wait_for_timeout(300)
+        handed = pg.js("[!document.getElementById('deckDots').classList.contains('on'), !document.getElementById('core').classList.contains('forming'), getComputedStyle(document.querySelector('#core .ww-silicon')).opacity]")
+        assert handed == [True, True, '1'], f'{size}: the drawing was not handed over: {handed}'
         over = pg.js("""(() => { const shown = (e) => e.getBoundingClientRect().width > 0;
             const r = [...document.querySelectorAll('#core .activity, #core .product, #core .ww-zone h4, #core .ww-data, #core h3.ww-l, #core .ww-all')].filter(shown).map(e => [e.textContent.trim().slice(0, 30), e.getBoundingClientRect()]), o = [];
             for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const a = r[i][1], c = r[j][1];
