@@ -278,15 +278,17 @@
   /* ── the streams between what is lit ── */
   // Where a plane's front edge is, below x (x from the middle of the 1200 box).
   function front(k, x) { return YS[k] + (RADIUS - Math.abs(x)) * M + (k === 1 ? 26 : 12); }
-  // A stream: one vertical line from what is lit (from) to your data (to). Where it runs inside a plane it is
-  // faint (seen through the plane); between the planes it shines; where it goes through a plane there is a
+  // A stream: one vertical row of beads from what is lit (from) to your data (to). Where it runs inside a
+  // plane it is faint (seen through the plane); between the planes it shines; where it goes through a plane there is a
   // ring, and where it reaches your data a landing that pulses. Dots ride it, to your data and back.
   function stream(vias) {
     var g = el(S.links, 'g', {}), th = { g: g, vias: [], dots: [] };
-    th.under = path(g, 'M0,0', '#c9a24a', 'none', 1.2, { 'stroke-dasharray': '2 4', opacity: 0.55 });
-    th.glow = path(g, 'M0,0', GOLD, 'none', 7, { opacity: 0.16, 'stroke-linecap': 'round' });
-    th.casing = path(g, 'M0,0', '#3a2400', 'none', 3.6, { opacity: 0.7, 'stroke-linecap': 'round' });
-    th.core = path(g, 'M0,0', HOT, 'none', 1.7, { 'stroke-linecap': 'round' });
+    // beads: a round-capped stroke dashed almost to nothing, bright between the planes, faint inside them
+    var beads = function (step) { return { 'stroke-dasharray': '0.1 ' + step, 'stroke-linecap': 'round' }; };
+    th.under = path(g, 'M0,0', '#c9a24a', 'none', 1.6, Object.assign({ opacity: 0.5 }, beads(5)));
+    th.glow = path(g, 'M0,0', GOLD, 'none', 7, { opacity: 0.14, 'stroke-linecap': 'round' });
+    th.casing = path(g, 'M0,0', '#563000', 'none', 3.4, Object.assign({ opacity: 0.6 }, beads(6)));
+    th.core = path(g, 'M0,0', HOT, 'none', 2.05, beads(6));
     var ring = function (rx, extra) { return el(g, 'ellipse', Object.assign({ rx: rx, ry: rx * M, fill: 'rgba(234,179,8,.22)', stroke: HOT, 'stroke-width': 1.3 }, extra || {})); };
     for (var j = 0; j < vias; j++) th.vias.push(ring(9));
     th.land = el(g, 'g', {});
