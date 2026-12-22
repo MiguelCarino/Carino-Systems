@@ -316,6 +316,7 @@
     .ww-action:hover, .ww-action:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
     .ww-stage { position: relative; aspect-ratio: 1200 / 827; container-type: inline-size; isolation: isolate; }
     .ww-silicon, .ww-links { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; overflow: visible; pointer-events: none; }
+    .ww-silicon { transition: opacity .7s ease; } .forming .ww-silicon { opacity: 0; transition: none; }
     .ww-links { z-index: -1; clip-path: inset(6px); }
     .ww section, .ww-core { display: contents; }
     .ww h3.ww-l, .ww-row a, .ww-core > div, .ww-core > span { position: absolute; left: 50%; top: var(--y); transform: translate(-50%, -50%); text-align: center; }

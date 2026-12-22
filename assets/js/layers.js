@@ -4,7 +4,8 @@
    moving along the front of their layer. Hovering or focusing anything lights
    what it works with and draws a vertical stream from each down (or, for
    the tools, up) to your data, through the planes between; dots ride the
-   streams. The readout says what it is and where it leads.
+   streams. The readout says what it is and where it leads. When the slide
+   comes into view the deck's swarm forms the planes first (outline(), form()).
 
    Desktop (wider than 960 px): an isometric stack in a 1200 x 827 box, the
    chips placed by percentages. Narrower: the same layers, stacked flat.
@@ -213,6 +214,8 @@
   function path(g, d, stroke, fill, width, more) { var a = { d: d, stroke: stroke, fill: fill, 'stroke-width': width || 1 }; for (var k in more || {}) a[k] = more[k]; return el(g, 'path', a); }
   // The deck's kind of drawing: everything is made of chunky round dots on a grid.
   function dot(g, x, y, r, fill, opacity) { return el(g, 'circle', { cx: +x.toFixed(1), cy: +y.toFixed(1), r: r, fill: fill, opacity: opacity }); }
+  // the rims' and the C's dots, as fractions of the drawing, for the deck's swarm to form before this takes over
+  function mark(x, y) { if (S.outline) S.outline.push([x / S.vw, y / S.vh]); }
   // tone: [r, fill, opacity], or a function of the point giving one (so a row can fade with depth)
   function dotLine(g, a, b, step, tone, skipFirst) {
     var n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
@@ -231,7 +234,7 @@
     var low = function (p) { return [p[0], p[1] + thick]; };
     var ys = back.map(function (p) { return p[1]; }), top = Math.min.apply(null, ys), bottom = Math.max.apply(null, ys);
     var depth = function (p) { return smooth((p[1] - top) / (bottom - top)); };
-    var rim = function (p) { var d = depth(p); return [1.3 + 1.1 * d, d > 0.5 ? GOLD : '#d4a32c', 0.42 + 0.56 * d]; };
+    var rim = function (p) { var d = depth(p); mark(p[0], p[1]); return [1.3 + 1.1 * d, d > 0.5 ? GOLD : '#d4a32c', 0.42 + 0.56 * d]; };
     var face = 'M' + back.join('L') + 'Z', side = 'M' + front.join('L') + 'L' + front.slice().reverse().map(low).join('L') + 'Z';
     path(g, side, 'none', '#050504', 0);
     path(g, face, 'none', '#0c0c0b', 0);
@@ -264,6 +267,7 @@
         for (var k = 0; k <= n; k++) {
           var t = (45 + 270 * k / n) * Math.PI / 180;
           el(g, 'ellipse', { cx: 600 + r * Math.cos(t), cy: 84 + r * Math.sin(t) * 0.51, rx: 2, ry: 1.17, fill: j < 2 ? GOLD : HOT });
+          mark(600 + r * Math.cos(t), 84 + r * Math.sin(t) * 0.51);
         }
       }
     }
@@ -274,11 +278,14 @@
     paintTools();
     var box = S.stage.getBoundingClientRect();
     S.planes.replaceChildren();
+    S.outline = [];
     if (!S.compact) {
+      S.vw = 1200; S.vh = H;
       S.art.setAttribute('viewBox', '0 0 1200 ' + H);
       for (var i = 3; i >= 0; i--) diamond(i);
     } else {
       var w = box.width;
+      S.vw = w; S.vh = box.height;
       S.art.setAttribute('viewBox', '0 0 ' + w + ' ' + box.height);
       [S.acts, S.products, S.core, S.toolsSec].forEach(function (sec) {
         var r = sec.getBoundingClientRect(), y = r.y - box.y, b = r.bottom - box.y;
@@ -453,6 +460,15 @@
     syncTools();
   }
 
-  window.CarinoLayers = { render: render, show: function (id) { show(id); } };
+  // The deck's swarm forms the drawing when the slide comes into view: while it flies in, this drawing waits
+  // unseen (.forming), then fades in as the swarm fades out. form() is called by the deck; it says how long.
+  var formTimer = 0;
+  function form(ms) {
+    if (!S) return;
+    clearTimeout(formTimer);
+    S.root.classList.add('forming');
+    formTimer = setTimeout(function () { S.root.classList.remove('forming'); }, ms);
+  }
+  window.CarinoLayers = { render: render, show: function (id) { show(id); }, outline: function () { return S ? S.outline : []; }, form: form };
 })();
 // @license-end
