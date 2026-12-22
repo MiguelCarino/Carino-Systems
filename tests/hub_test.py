@@ -127,15 +127,24 @@ def tabs_split_the_grid(b, base):
         assert n > 0, f'tab {t} is empty'
         assert tab(pg) == t and pg.js('location.hash') == ('#tools' if t == 'tools' else f'#products/{t}')
         seen += n
+        # a tool is a row under its group's header; a product is a card with its picture
+        rows, heads = pg.js("[document.querySelectorAll('#grid .sw-row').length, [...document.querySelectorAll('#grid .sw-head')].map(h => h.textContent)]")
+        if t == 'tools': assert rows == n and len(heads) >= 5, f'More tools: {rows} rows of {n}, headers {heads}'
+        else: assert rows == 0 and not heads, f'{t}: {rows} rows, headers {heads}'
     assert seen == total, f'the tabs hold {seen} cards, All holds {total}'
+    pg.p.click('.sw-tab[data-tab="all"]')
+    heads = pg.js("[...document.querySelectorAll('#grid .sw-head')].map(h => h.textContent)")
+    assert heads[0] == 'Products' and len(heads) >= 6, f'All: headers {heads}'
+    names = pg.js("[...document.querySelectorAll('#grid .sw-row .sw-name')].map(h => h.textContent)")
+    assert not [x for x in names if x.startswith('Carino ') or ' — ' in x], f'long names in the rows: {names}'
     pg.clean(); pg.close()
 
 
 @test
 def search_finds_by_task(b, base):
     pg = Page(b, base).go()
-    for q, first in (('password', 'Make a strong password'), ('map my network', 'Topo'), ('resume', 'Build a résumé'),
-                     ('wifi is slow', 'Is it slow, or is it just me?'), ('dicom', 'DICOM')):
+    for q, first in (('password', 'Password'), ('map my network', 'Topo'), ('resume', 'Vitae'),
+                     ('wifi is slow', 'Ping'), ('dicom', 'DICOM')):
         pg.p.fill('#find', q)
         got = [c['name'] for c in cards(pg)]
         assert got and got[0] == first, f'"{q}" → {got[:3]}, expected {first} first'

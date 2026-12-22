@@ -230,7 +230,21 @@
     .sw-foot .sw-runs { margin: 0; }
     .sw-real { font-family: var(--mono); font-size: var(--fs-sm); color: var(--text-muted); }
     .sw-none { grid-column: 1 / -1; padding: 40px 0; color: var(--text-sec); }
-    .sw-grid.enter .sw-card { animation: card-in .5s var(--ease-out) both; animation-delay: calc(var(--i) * 25ms); }
+    /* a tool: one row, its mark, its name and what it does, and where it runs */
+    .sw-row { flex-direction: row; align-items: center; gap: 14px; padding: 12px 16px 12px 14px; border-radius: 12px; }
+    .sw-row .sw-mark { flex: none; width: 34px; height: 34px; background: var(--accent); -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; transition: transform .3s var(--ease-out); }
+    .sw-row .sw-ico { background: none; -webkit-mask: none; mask: none; font-size: 26px; line-height: 34px; text-align: center; }
+    .sw-row:hover .sw-mark, .sw-row:focus-visible .sw-mark { transform: scale(1.1); }
+    .sw-row .sw-body { padding: 0; gap: 2px; min-width: 0; }
+    .sw-row .sw-name { font-size: var(--fs-h3, 1.1rem); justify-content: flex-start; gap: 6px; }
+    .sw-row .sw-name svg { width: 16px; height: 16px; }
+    .sw-row .sw-line { flex: none; font-size: var(--fs-sm); line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .sw-row .sw-runs { margin: 0; flex: none; align-self: flex-start; font-size: 9.5px; letter-spacing: .1em; }
+    .sw-head { grid-column: 1 / -1; margin: 10px 0 -6px; font: 700 var(--fs-label) var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--accent);
+      display: flex; align-items: center; gap: 14px; }
+    .sw-head::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .sw-head:first-child { margin-top: 0; }
+    .sw-grid.enter .sw-card, .sw-grid.enter .sw-head { animation: card-in .5s var(--ease-out) both; animation-delay: calc(var(--i) * 25ms); }
     @keyframes card-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
     /* ── the deck: four full-screen slides, one gesture each, led by the dots ── */
     html { scroll-snap-type: y mandatory; scroll-padding-top: var(--nav-h); }
@@ -430,11 +444,14 @@
     @media (max-width: 640px) {
       .hx-c { width: 100%; aspect-ratio: auto; justify-self: stretch; margin: 0; display: flex; align-items: center; gap: 10px; }
       .hx-c canvas { width: 104px; height: 104px; flex: none; margin-left: -8px; }
-      .sw-tabs { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; margin: 0 -4vw; padding: 0 4vw; }
+      .sw-tabs { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; margin: 0 -4vw; padding: 0 4vw; scroll-padding: 0 4vw; max-width: 100vw;
+        -webkit-mask-image: linear-gradient(to right, transparent, black 4vw, black calc(100% - 9vw), transparent); mask-image: linear-gradient(to right, transparent, black 4vw, black calc(100% - 9vw), transparent); }
+      .sw-tabs::-webkit-scrollbar { display: none; }
       .sw-tab { white-space: nowrap; }
+      .sw-row .sw-runs { display: none; }
       .find kbd { display: none; }
     }
-    @media (prefers-reduced-motion: reduce) { .sw-card, .sw-glyph, .sw-tab::after { transition: none; } .sw-grid.enter .sw-card { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .sw-card, .sw-glyph, .sw-tab::after { transition: none; } .sw-grid.enter .sw-card, .sw-grid.enter .sw-head { animation: none; } }
     :root[data-carino-theme="color"] .sw-art:not(.sw-shot) { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent) 1px, transparent 1.4px) 0 0 / 14px 14px, var(--bg-card); }
     :root[data-carino-theme="color"] .sw-art.sw-shot::after { background: none; }
     :root[data-carino-theme="color"] .sw-card:hover { box-shadow: 0 14px 34px rgba(0,0,0,.12); }
@@ -924,8 +941,11 @@ function slugAll() {
 }
 
 /* Every card: the products first, in industry order, then every other tool. */
+// The short name: Files, not "Carino Files"; Asobi, not "Asobi — Board Games".
+const shortName = (name) => name.replace(/^Carino /, '').replace(/ — .*$/, '');
 function items() {
   const words = new Map(DATA.groups.flatMap((g) => g.tools).map((e) => [e.ref, e]));
+  const groupOf = new Map(DATA.groups.flatMap((g) => g.tools.map((e) => [e.ref, g])));
   const core = new Set(PRODUCTS.map((p) => p.ref));
   const out = PRODUCTS.filter((p) => INDEX.has(p.ref)).map((p) => {
     const tool = INDEX.get(p.ref), e = words.get(p.ref) || {};
@@ -937,6 +957,7 @@ function items() {
     const e = words.get(tool.name) || {};
     const plain = T(e.plain || tool.name);
     out.push({ ind: 'tools', ref: tool.name, tool, plain, line: T(e.line || tool.desc || ''), real: plain === tool.name ? '' : tool.name,
+      short: shortName(tool.name), group: groupOf.get(tool.name) || null,
       runs: e.runs ? [].concat(e.runs) : ['browser'], glyph: tool.mark ? tool.mark.replace(/\.svg$/, '-glyph.svg') : '', icon: tool.icon, e });
   }
   return out;
@@ -975,8 +996,15 @@ function matches(q) {
     .sort((a, b) => b.score - a.score || a.f.it.plain.localeCompare(b.f.it.plain)).map((m) => m.f.it);
 }
 
-/* ── the grid ── */
+/* ── the grid: a product is a card with its picture; a tool is a row, its short name as the title and the task
+   it does as the line. All and More tools list the tools under the headers of start.json's groups. ── */
 function card(it, i) {
+  if (it.ind === 'tools') {
+    const mark = it.glyph ? `<i class="sw-mark" style="--g:url(${esc(it.glyph)})" aria-hidden="true"></i>` : `<i class="sw-mark sw-ico" aria-hidden="true">${esc(it.icon || '')}</i>`;
+    return `<a class="sw-card sw-row${lit === it.ref ? ' hit' : ''}" href="${esc(it.tool.url)}"${newTab(it.tool.url)} style="--i:${i}" data-slug="${esc(SLUGS.get(it.ref))}" title="${esc(it.line)}">${mark}` +
+      `<span class="sw-body"><span class="sw-name">${esc(it.short)}${GO}</span><span class="sw-line">${esc(it.plain)}</span></span>` +
+      `<span class="sw-runs">${it.soon ? esc(T('Coming soon')) + ' · ' : ''}${it.runs.map((r) => esc(T(RUNS[r]))).join(' · ')}</span></a>`;
+  }
   const art = it.shot
     ? `<span class="sw-art sw-shot" style="background-image:url(assets/shots/${esc(it.shot)}.webp);background-position:${esc(it.pos)}" aria-hidden="true"></span>`
     : `<span class="sw-art" aria-hidden="true">${it.glyph ? `<span class="sw-glyph" style="--g:url(${esc(it.glyph)})"></span>` : `<span class="sw-ico">${esc(it.icon || '')}</span>`}</span>`;
@@ -985,11 +1013,30 @@ function card(it, i) {
     `<span class="sw-foot"><span class="sw-runs">${it.soon ? esc(T('Coming soon')) + ' · ' : ''}${it.runs.map((r) => esc(T(RUNS[r]))).join(' · ')}</span>` +
     `${it.real ? `<span class="sw-real">${esc(it.real)}</span>` : ''}</span></span></a>`;
 }
+const NEAR = 'nearest';
+function grouped(list) {
+  const head = (text, i) => `<h3 class="sw-head" style="--i:${i}">${esc(text)}</h3>`;
+  const products = list.filter((it) => it.ind !== 'tools'), tools = list.filter((it) => it.ind === 'tools');
+  let html = '', i = 0;
+  if (products.length && tools.length) html += head(T('Products'), i);
+  html += products.map((it) => card(it, i++)).join('');
+  DATA.groups.forEach((g) => {
+    const mine = tools.filter((it) => it.group === g);
+    if (!mine.length) return;
+    html += head(T(g.title), i) + mine.map((it) => card(it, i++)).join('');
+  });
+  const rest = tools.filter((it) => !it.group);
+  if (rest.length) html += head(T('More tools'), i) + rest.map((it) => card(it, i++)).join('');
+  return html;
+}
 function draw(animate) {
   const list = query ? matches(query) : ITEMS.filter((it) => tab === 'all' || it.ind === tab);
-  for (const b of $('tabs').children) b.setAttribute('aria-selected', String(!query && b.dataset.tab === tab));
+  for (const b of $('tabs').children) {
+    b.setAttribute('aria-selected', String(!query && b.dataset.tab === tab));
+    if (!query && b.dataset.tab === tab && b.scrollIntoView) b.scrollIntoView({ block: NEAR, inline: NEAR });   // the strip scrolls to it on a phone
+  }
   $('exN').textContent = query ? T('{n} found').replace('{n}', list.length) : String(list.length);
-  $('grid').innerHTML = list.length ? list.map(card).join('')
+  $('grid').innerHTML = list.length ? (query ? list.map(card).join('') : grouped(list))
     : `<div class="sw-none"><p>${esc(T('Nothing here matches that yet.'))}</p>` +
       `<p>${esc(T('Try a shorter or plainer word, such as “pdf”, “photo” or “password”.'))}</p>` +
       `<a href="#hand">${esc(T('Ask for a hand'))} →</a></div>`;
@@ -1203,7 +1250,7 @@ function drawLayers() {
   const families = INDS().map(([id, label]) => ({ name: T(label), items: ITEMS.filter((it) => it.ind === id && it.ref !== 'Carino Support').map((it) => ofItem(it)) }))
     .filter((f) => f.items.length);
   // the tools by their short names (Password, not "Make a strong password")
-  const tools = ITEMS.filter((it) => it.ind === 'tools').map((it) => ofItem(it, it.tool.name.replace(/^Carino /, '').replace(/ — .*$/, '')));
+  const tools = ITEMS.filter((it) => it.ind === 'tools').map((it) => ofItem(it, it.short));
   $('wwAll').textContent = T('All {n} tools').replace('{n}', tools.length) + ' →';
   window.CarinoLayers.render($('core'), {
     services, families, tools, pairs: LAYER_PAIRS, noData: LAYER_NO_DATA, newTab: offsite,
