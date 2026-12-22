@@ -211,32 +211,35 @@
   /* ── the art ── */
   function el(root, tag, attrs) { var n = document.createElementNS(NS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); root.append(n); return n; }
   function path(g, d, stroke, fill, width, more) { var a = { d: d, stroke: stroke, fill: fill, 'stroke-width': width || 1 }; for (var k in more || {}) a[k] = more[k]; return el(g, 'path', a); }
-  function poly(c, k) {
-    k = k || 0.038;
-    var blend = function (a, b) { return a.map(function (n, i) { return n * (1 - k) + b[i] * k; }); };
-    return c.map(function (v, i) { var l = blend(v, c[(i + c.length - 1) % c.length]), r = blend(v, c[(i + 1) % c.length]); return (i ? 'L' : 'M') + l + 'Q' + v + ' ' + r; }).join('') + 'Z';
+  // The deck's kind of drawing: everything is made of chunky round dots on a grid.
+  function dot(g, x, y, r, fill, opacity) { return el(g, 'circle', { cx: +x.toFixed(1), cy: +y.toFixed(1), r: r, fill: fill, opacity: opacity }); }
+  function dotLine(g, a, b, step, r, fill, opacity, skipFirst) {
+    var n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+    for (var i = skipFirst ? 1 : 0; i <= n; i++) dot(g, a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, r, fill, opacity);
   }
-  // A plane: its top face, and the thickness of its front edges.
+  function dotRing(g, pts, step, r, fill, opacity) {
+    pts.forEach(function (p, i) { dotLine(g, p, pts[(i + 1) % pts.length], step, r, fill, opacity, true); });
+  }
+  // A plane: its rim, a row of dots; its thickness, a dimmer row under the front edges, tied to the rim at the corners.
   function surface(back, front, product) {
-    var g = el(S.planes, 'g', {}), top = poly(back), right = front[0], tip = front[1], left = front[2], k = 0.038;
-    var lerp = function (a, b, t) { return a.map(function (n, i) { return n + (b[i] - n) * t; }); };
-    var low = function (p) { return [p[0], p[1] + (product ? 26 : 12)]; };
-    var cap = function (a, b) { return lerp(a, lerp(tip, b, 0.5), k * 0.5); };
-    var pts = [cap(right, back.length === 4 ? back[0] : back[1]), lerp(right, tip, k * 0.5), lerp(right, tip, k), lerp(tip, right, k), tip, lerp(tip, left, k), lerp(left, tip, k), lerp(left, tip, k * 0.5), cap(left, back.length === 4 ? back[0] : back[5])];
-    var rim = function (p) { return p[0] + 'Q' + p[1] + ' ' + p[2] + 'L' + p[3] + 'Q' + p[4] + ' ' + p[5] + 'L' + p[6] + 'Q' + p[7] + ' ' + p[8]; };
-    var side = 'M' + rim(pts) + 'L' + rim(pts.slice().reverse().map(low)) + 'Z';
-    path(g, side, 'none', '#000', 1, { filter: 'url(#wwGlow)', transform: 'translate(0,10)' });
-    path(g, side, '#615b4f', product ? '#252220' : 'url(#wwEdge)', 1);
-    path(g, top, 'url(#wwRim)', 'url(#wwSurface)', 1.15);
+    var g = el(S.planes, 'g', {}), thick = product ? 26 : 12, step = S.compact ? 7 : 8.4;
+    var low = function (p) { return [p[0], p[1] + thick]; };
+    dotRing(g, back, step, 2.1, GOLD, 0.82);
+    for (var i = 0; i < front.length - 1; i++) dotLine(g, low(front[i]), low(front[i + 1]), step, 1.6, '#b8933f', 0.5, true);
+    front.forEach(function (p) { dotLine(g, p, low(p), thick / Math.max(1, Math.round(thick / 6)), 1.4, '#b8933f', 0.5, true); });
     return g;
   }
-  // The industries are engraved along the products plane's rim, with a notch between them.
+  // The industries are engraved along the products plane's thickness, a notch between them.
   function markZones(g) {
     var point = function (x, dy) { return [600 + x, 534 - Math.abs(x) * M + (dy || 0)]; };
     S.families.forEach(function (f) {
-      var line = function (a, b) { if (b - a < 4) return; var mid = a < 0 && b > 0 ? ' L' + point(0, -2) : ''; path(g, 'M' + point(a) + mid + ' L' + point(b), '#a68a49', 'none', 1.1); };
+      var line = function (a, b) {
+        if (b - a < 4) return;
+        if (a < 0 && b > 0) { dotLine(g, point(a), point(0, -2), 6.5, 1.5, HOT, 0.9); dotLine(g, point(0, -2), point(b), 6.5, 1.5, HOT, 0.9, true); }
+        else dotLine(g, point(a), point(b), 6.5, 1.5, HOT, 0.9);
+      };
       line(f.edge[0], f.label - f.space); line(f.label + f.space, f.edge[1]);
-      f.edge.forEach(function (x) { path(g, 'M' + point(x, -3) + 'L' + point(x, 3), '#dcba60', 'none', 1.4); });
+      f.edge.forEach(function (x) { dotLine(g, point(x, -5), point(x, 5), 5, 1.5, HOT, 1); });
     });
   }
   function diamond(i) {
