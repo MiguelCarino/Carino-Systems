@@ -2,7 +2,8 @@
 /* What we do, as a stack of layers: the activities on top, the products by
    industry below them, your data at the heart, and the tools at the bottom,
    moving along the front of their layer. Hovering or focusing anything lights
-   what it works with and draws the streams between them; the readout says what
+   what it works with and draws a vertical stream from each down (or, for
+   the tools, up) to your data; the readout says what
    it is and where it leads. Dots run between the layers.
 
    Desktop (wider than 960 px): an isometric stack in a 1200 x 895 box, the
@@ -317,42 +318,34 @@
       }
     });
   }
-  // A tool's stream follows it along the track; both sides blend through the turn.
+  // A tool's stream follows it along the track, straight up to your data.
   function connectTool(id, metrics) {
     var slot = S.slots.find(function (s) { return s.id === id; });
     if (!slot) return;
     var height = S.nodes.get(id).offsetHeight / (2 * metrics.scale) + 2;
-    [-1, 1].forEach(function (sign) {
-      var g = el(S.links, 'g', { opacity: 0 }), dots = [];
-      var stroke = path(g, 'M0,0', HOT, 'none', S.compact ? 1.6 : 2.15, { 'stroke-dasharray': S.compact ? '0.1 4.4' : '0.1 6', 'stroke-linecap': 'round' });
-      for (var j = 0; j < 6; j++) {
-        var k = j % 3;
-        dots.push(el(g, 'circle', { r: (S.compact ? 0.78 : 1) * (3.25 - 0.66 * k), fill: j < 3 ? '#fff5bb' : GOLD, stroke: '#84500b', 'stroke-width': 0.7, opacity: 1 - 0.21 * k }));
-      }
-      S.threads.push({ slot: slot, sign: sign, g: g, stroke: stroke, dots: dots, center: metrics.center, base: metrics.base, bar: metrics.bar, height: height });
-    });
+    var g = el(S.links, 'g', { opacity: 0 }), dots = [];
+    var stroke = path(g, 'M0,0', HOT, 'none', S.compact ? 1.6 : 2.15, { 'stroke-dasharray': S.compact ? '0.1 4.4' : '0.1 6', 'stroke-linecap': 'round' });
+    for (var j = 0; j < 6; j++) {
+      var k = j % 3;
+      dots.push(el(g, 'circle', { r: (S.compact ? 0.78 : 1) * (3.25 - 0.66 * k), fill: j < 3 ? '#fff5bb' : GOLD, stroke: '#84500b', 'stroke-width': 0.7, opacity: 1 - 0.21 * k }));
+    }
+    S.threads.push({ slot: slot, g: g, stroke: stroke, dots: dots, center: metrics.center, base: metrics.base, bar: metrics.bar, height: height });
   }
   function updateThreads() {
     S.threads.forEach(function (th) {
       var p = th.slot.point;
       if (!p) return;
-      var weight = smooth(0.5 + th.sign * p.x / (S.compact ? 75 : 160)), opacity = weight * p.alpha;
-      th.g.setAttribute('opacity', opacity);
-      if (opacity < 0.004) return;
-      var ex = th.center + p.x + Math.sin(p.angle) * th.height, ey = th.bar + p.y - Math.cos(p.angle) * th.height, distance = Math.abs(p.x), d;
-      if (S.compact) {
-        var start = th.center + th.sign * 48, lane = th.center + th.sign * Math.max(45, distance);
-        d = 'M' + [start, th.base] + ' C' + [start, th.base + 31, lane, th.bar - 42, lane, th.bar - 4] + ' Q' + [lane, th.bar + 8, ex, ey];
-      } else {
-        var sx = th.center + th.sign * 137, ln = th.center + th.sign * Math.max(110, distance), shoulder = 658 - distance * M;
-        var bend = 758 + (shoulder - 758) * smooth((distance - 84) / 104);
-        d = 'M' + [sx, 590] + ' C' + [sx, 610, ln, shoulder - 46, ln, shoulder] + ' C' + [ln, bend, ln, Math.min(ey - 8, bend + 12), ex, ey];
-      }
-      th.stroke.setAttribute('d', d);
-      var length = th.stroke.getTotalLength();
+      th.g.setAttribute('opacity', p.alpha);
+      if (p.alpha < 0.004) return;
+      // only vertical: from the top of the tool straight up to your data
+      var x = th.center + p.x, from = th.bar + p.y - th.height;
+      var to = S.compact ? th.base : p.y - (YS[3] - YS[2]);
+      if (from - to < 4) return;
+      th.stroke.setAttribute('d', 'M' + [x, from] + ' V' + to);
+      var length = from - to;
       for (var j = 0; j < 6; j++) {
-        var t = ((S.elapsed / 2550 + 0.23 - (j % 3) * 0.023) % 1), pt = th.stroke.getPointAtLength((j < 3 ? t : 1 - t) * length);
-        th.dots[j].setAttribute('cx', pt.x); th.dots[j].setAttribute('cy', pt.y);
+        var t = ((S.elapsed / 2550 + 0.23 - (j % 3) * 0.023) % 1);
+        th.dots[j].setAttribute('cx', x); th.dots[j].setAttribute('cy', from - (j < 3 ? t : 1 - t) * length);
       }
     });
   }
@@ -376,17 +369,13 @@
     }
     S.links.setAttribute('viewBox', '0 0 1200 895');
     var pos = function (e) { var r = e.getBoundingClientRect(); return { x: (r.x + r.width * 0.5 - rect.left) / s - 600, y: (r.y + r.height * 0.5 - rect.top) / s, h: r.height / s, w: r.width / s }; };
-    var prods = Array.prototype.map.call(S.plist.querySelectorAll('.product'), pos);
-    var lanes = prods.slice(1).map(function (p, i) { return (prods[i].x + prods[i].w / 2 + p.x - p.w / 2) / 2; });
+    // Only vertical: each one straight down to your data, the point of the data layer under it.
     visible.forEach(function (id) {
-      var a = S.nodes.get(id), r = pos(a), side = r.x > 0 ? 1 : -1;
+      var a = S.nodes.get(id), r = pos(a);
       if (a.classList.contains('tool')) { connectTool(id, { center: 600, base: 0, bar: 0, scale: s }); return; }
-      var act = a.classList.contains('activity'), targetY = r.y + r.h / 2 + (a.classList.contains('pending') ? 13 : 0);
-      var x = act && lanes.length ? lanes.slice().sort(function (p, q) { return Math.abs(p - r.x) - Math.abs(q - r.x); })[0] : r.x;
-      if (Math.abs(x) < 42) x = side * 53;
-      var y0 = 544 - Math.abs(x) * M, d = 'M' + [600 + side * 145, 579] + ' Q' + [600 + x, y0 + 40, 600 + x, y0];
-      if (act) d += ' V' + (380 - Math.abs(x) * M);
-      trace(d + ' L' + [600 + r.x, targetY]);
+      var layer = a.classList.contains('activity') ? 0 : 1, from = r.y + r.h / 2 + (a.classList.contains('pending') ? 13 : 0);
+      var to = r.y + (YS[2] - YS[layer]);
+      if (to - from > 4) trace('M' + [600 + r.x, from] + ' V' + to);
     });
     updateThreads();
   }
