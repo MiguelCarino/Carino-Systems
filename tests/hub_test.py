@@ -23,7 +23,7 @@ import threading
 import time
 import traceback
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import sync_playwright
 
@@ -103,6 +103,42 @@ def loads_clean_at_every_size_and_theme(b, base):
             over = pg.js("document.documentElement.scrollWidth - innerWidth")
             assert over <= 1, f'{size}/{theme}: page is {over}px wider than the screen'
             pg.clean(); pg.close()
+
+
+@test
+def the_form_sends_from_the_page(b, base):
+    """Would you like a hand?: Send posts the message to shop.carino.systems/contact (answered here, never reached)
+    and says so; a refused address or an empty message is caught first; when the endpoint is down, the note points
+    at the mail app."""
+    for outcome in ('ok', 'down'):
+        pg = Page(b, base).go('#quote')
+        posted = []
+        def answer(r):   # one parameter: with two, Playwright passes the request as the second
+            posted.append(r.request.post_data or '')
+            if outcome == 'ok':
+                r.fulfill(status=200, content_type='application/json', body='{"ok":true,"id":7}',
+                          headers={'Access-Control-Allow-Origin': base.rstrip('/'), 'Content-Type': 'application/json'})
+            else:
+                r.abort()
+        pg.ctx.route('https://shop.carino.systems/contact', answer)
+        pg.p.click('#mailGo'); pg.p.wait_for_timeout(200)
+        assert 'email address' in pg.js("document.querySelector('#mailNote').textContent"), 'an empty email is not caught'
+        pg.p.fill('#mailFrom', 'ana@example.com'); pg.p.fill('#mailName', 'Ana')
+        assert pg.js("document.querySelector('#mailBody').value").strip(), 'the template left the message empty'
+        pg.p.click('#mailGo')
+        pg.p.wait_for_function("document.querySelector('#mailNote').textContent !== 'Sending…' && !document.querySelector('#mailGo').disabled", timeout=5000)
+        note = pg.js("document.querySelector('#mailNote').textContent")
+        assert len(posted) == 1, f'posted {len(posted)} times'
+        f = {k: v[0] for k, v in parse_qs(posted[0], keep_blank_values=True).items()}
+        assert (f['email'], f['kind'], f['name'], f['website']) == ('ana@example.com', 'quote', 'Ana', ''), f
+        assert f['subject'].startswith('Quote request') and 'quote' in f['message'], f
+        if outcome == 'ok':
+            assert note == 'Sent. We will reply to ana@example.com.', note
+            assert pg.js("document.querySelector('#mailNote').classList.contains('ok')")
+        else:
+            assert 'could not be sent' in note and 'mail app' in note, note
+        pg.errors = [e for e in pg.errors if 'contact' not in e]   # the aborted fetch is the point of the 'down' case
+        pg.clean()
 
 
 @test

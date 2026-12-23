@@ -501,6 +501,8 @@
     .mail-to { font-family: var(--mono); font-size: var(--fs-sm); color: var(--text-muted); }
     .mail-note { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
     .mail-note.ok { color: var(--ok); }
+    .mail-note.bad { color: var(--err, #e5484d); }
+    .mail-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
     @media (max-width: 640px) { .mail-row { grid-template-columns: minmax(0, 1fr); } }
     .where h1, .where h2, .z-txt h2, .why-card h3, .band h2 { overflow-wrap: break-word; }
     .zoom {
@@ -818,9 +820,12 @@
         <h2 data-i18n>Would you like a hand?</h2>
         <p class="z-line" data-i18n>If you would like one of these set up properly for your clinic or office — or something built for the way you actually work — write to me and we will talk it through.</p>
       </div>
-      <!-- Mail to info@carino.systems: pick what it is about, and the subject
-           and message are written for you to finish. The visitor's own mail
-           app sends it (a mailto: link); nothing passes through this page. -->
+      <!-- A message to Carino: pick what it is about, and the subject and
+           message are written for you to finish. Send posts it to
+           shop.carino.systems/contact (the Beelink keeps it and emails staff);
+           the mail-app link and Copy are there for whoever prefers their own
+           mail. The "website" field is a honeypot: hidden, never filled by a
+           person, and the server drops a message that fills it. -->
       <form class="mail" id="mailForm" novalidate>
         <fieldset class="mail-kinds">
           <legend class="t-label" data-i18n>What is it about?</legend>
@@ -832,15 +837,18 @@
         <div class="mail-row">
           <div class="field" id="mailProdF"><label for="mailProd" data-i18n>Product</label><select class="select" id="mailProd"></select></div>
           <div class="field"><label for="mailName" data-i18n>Your name</label><input class="input" id="mailName" autocomplete="name"></div>
+          <div class="field"><label for="mailFrom" data-i18n>Your email</label><input class="input" id="mailFrom" type="email" autocomplete="email" required></div>
+          <div class="field mail-hp" aria-hidden="true"><label for="mailSite">Website</label><input id="mailSite" name="website" tabindex="-1" autocomplete="off"></div>
         </div>
         <div class="field"><label for="mailSubj" data-i18n>Subject</label><input class="input" id="mailSubj"></div>
         <div class="field"><label for="mailBody" data-i18n>Message</label><textarea class="textarea" id="mailBody" rows="9"></textarea></div>
         <div class="mail-go">
-          <a class="btn btn-primary" id="mailSend" href="mailto:info@carino.systems"><span data-i18n>Open in your mail app</span></a>
+          <button type="submit" class="btn btn-primary" id="mailGo"><span data-i18n>Send</span></button>
+          <a class="btn" id="mailSend" href="mailto:info@carino.systems"><span data-i18n>Open in your mail app</span></a>
           <button type="button" class="btn" id="mailCopy"><span data-i18n>Copy the message</span></button>
           <span class="mail-to">info@carino.systems</span>
         </div>
-        <p class="mail-note" id="mailNote" data-i18n>Your mail app sends it; nothing goes through this page.</p>
+        <p class="mail-note" id="mailNote" data-i18n>We reply to the address you give. Or send it from your own mail app.</p>
       </form>
       <div class="z-ways">
         <a class="way" href="https://www.linkedin.com/in/miguelcarino94/" target="_blank" rel="noopener">
@@ -1079,14 +1087,17 @@ function backOut() {
   else { history.replaceState(null, '', location.pathname + location.search); closePane(); }
 }
 
-/* ── mail: a message to info@carino.systems, from a template ──
+/* ── mail: a message to Carino, from a template ──
    Four kinds: consulting, a quote, a question about a product, anything else. Each
    writes the subject and the message, in the visitor's language, for them
    to finish; changing the product or the name rewrites them unless the
-   visitor has already edited them, and changing the kind always does. The
-   button is a mailto: link, so the visitor's own mail app sends it; Copy
-   puts the same message on the clipboard for webmail. */
+   visitor has already edited them, and changing the kind always does. Send
+   posts it to CONTACT_URL (the Beelink's licence service: it keeps the
+   message, shows it on the console and emails staff); if that fails the note
+   points at the mailto: link, which opens the visitor's own mail app, and
+   Copy puts the same message on the clipboard for webmail. */
 const MAIL_TO = 'info@carino.systems';
+const CONTACT_URL = 'https://shop.carino.systems/contact';
 const MAIL = {
   quote: ['Quote request: {product}', 'Hello Carino,\n\nI would like a quote for {product}.\n\nOrganisation:\nCity:\nHow many people or computers:\nWhat we need it for:\n\nThank you,\n{name}'],
   product: ['Question about {product}', 'Hello Carino,\n\nI have a question about {product}:\n\n\nThank you,\n{name}'],
@@ -1126,11 +1137,33 @@ function mailPane(h) {
 $('mailForm').addEventListener('change', (e) => { if (e.target.name === 'mailKind') mailWrite(true); else if (e.target.id === 'mailProd') mailWrite(); });
 $('mailName').addEventListener('input', () => mailWrite());
 for (const id of ['mailSubj', 'mailBody']) $(id).addEventListener('input', () => { mailEdited = true; mailWrite(); });
-$('mailForm').addEventListener('submit', (e) => e.preventDefault());
+const mailSay = (text, state) => { const n = $('mailNote'); n.textContent = text; n.classList.toggle('ok', state === 'ok'); n.classList.toggle('bad', state === 'bad'); };
+let mailBusy = false;
+async function mailSubmit(e) {
+  e.preventDefault();
+  if (mailBusy) return;
+  const from = $('mailFrom').value.trim(), body = $('mailBody').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(from)) { mailSay(T('Please give an email address we can reply to.'), 'bad'); $('mailFrom').focus(); return; }
+  if (!body) { mailSay(T('Please write a message.'), 'bad'); $('mailBody').focus(); return; }
+  mailBusy = true; $('mailGo').disabled = true; mailSay(T('Sending…'));
+  const sel = $('mailProd');
+  const fields = { name: $('mailName').value.trim(), email: from, kind: mailKind(), subject: $('mailSubj').value, message: body,
+    product: $('mailProdF').hidden || !sel.selectedOptions[0] ? '' : sel.selectedOptions[0].textContent,
+    lang: document.documentElement.lang || 'en', website: $('mailSite').value };
+  try {
+    const r = await fetch(CONTACT_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fields) });
+    const out = (r.headers.get('content-type') || '').includes('json') ? await r.json() : {};
+    if (r.ok && out.ok) mailSay(T('Sent. We will reply to {email}.').replace('{email}', from), 'ok');
+    else if (r.status === 429) mailSay(T('Too many messages from here for now. Open it in your mail app instead.'), 'bad');
+    else mailSay(T('It could not be sent from here. Open it in your mail app, or copy the message.'), 'bad');
+  } catch (err) { mailSay(T('It could not be sent from here. Open it in your mail app, or copy the message.'), 'bad'); }
+  mailBusy = false; $('mailGo').disabled = false;
+}
+$('mailForm').addEventListener('submit', mailSubmit);
 $('mailCopy').addEventListener('click', async () => {
-  const text = `${T('To')}: ${MAIL_TO}\n${T('Subject')}: ${$('mailSubj').value}\n\n${$('mailBody').value}`, note = $('mailNote');
-  try { await navigator.clipboard.writeText(text); note.textContent = T('Copied. Paste it into a message to info@carino.systems.'); note.classList.add('ok'); }
-  catch (err) { note.textContent = T('Could not copy: select the message and copy it yourself.'); note.classList.remove('ok'); }
+  const text = `${T('To')}: ${MAIL_TO}\n${T('Subject')}: ${$('mailSubj').value}\n\n${$('mailBody').value}`;
+  try { await navigator.clipboard.writeText(text); mailSay(T('Copied. Paste it into a message to info@carino.systems.'), 'ok'); }
+  catch (err) { mailSay(T('Could not copy: select the message and copy it yourself.'), 'bad'); }
 });
 
 /* ── addresses ── */
