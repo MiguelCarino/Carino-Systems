@@ -278,13 +278,13 @@ def uses(s, *classes):
 # what a footer said lives in [data-carino-about], which the navbar's About window shows.
 TYPE_BLOCKS = {
     'hub':       [('landing-hero',)],
-    'tool':      [('short-hero',), ('privacy-line',), ('ws', 'col')],
-    'suite':     [('short-hero',), ('slice-menu',), ('privacy-line',), ('CarinoUI.slices',)],
+    'tool':      [('short-hero',), ('ws', 'col')],
+    'suite':     [('short-hero',), ('slice-menu',), ('CarinoUI.slices',)],
     'live':      [('live-chip',), ('fresh',), ('data-foot',)],
     'reference': [('landing-hero',), ('fchips',), ('src-line',)],
-    'learn':     [('landing-hero', 'short-hero'), ('privacy-line',)],
+    'learn':     [('landing-hero', 'short-hero')],
     'play':      [('play-stage',), ('prefers-reduced-motion',)],
-    'product':   [('landing-hero',), ('sys-line',), ('term-copy',), ('privacy-line',)],
+    'product':   [('landing-hero',), ('sys-line',), ('term-copy',)],
 }
 
 
