@@ -381,6 +381,8 @@ def the_animations_hold_their_place(b, base):
     # The flight's end, before the logo melts away: hold the melt, which is the animation that only fades.
     pg.ctx.add_init_script("""(() => { const go = Element.prototype.animate; Element.prototype.animate = function (k, o) {
       const a = go.call(this, k, o); if (this.matches('.intro-c') && k.length === 2 && !k[0].transform) { a.pause(); window.landed = true; } return a; }; })()""")
+    # A slow connection: the products come after the logo is ready to fly, and move the hero when they do.
+    pg.ctx.route('**/tools.json*', lambda r: (time.sleep(1.6), r.continue_()))
     pg.p.goto(base + '?intro=1', wait_until='domcontentloaded')
     pg.p.wait_for_function('window.landed', timeout=8000)
     off = pg.js("""(() => { const i = document.querySelector('.intro-c').getBoundingClientRect(), c = document.getElementById('cdots').getBoundingClientRect();

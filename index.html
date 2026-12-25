@@ -1423,7 +1423,15 @@ if (!held && !still()) {
   const a1 = img.animate([{ transform: 'scale(.55) rotate(-25deg)', opacity: 0, filter: 'blur(12px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }],
     { duration: 900, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'both' });
   runs.push(a1);
-  a1.finished.then(() => new Promise((r) => setTimeout(r, 350))).then(() => {
+  // The products and the fonts move the hero when they arrive: the C waits for them, 2.5 s at most, or it would land off its place.
+  const settled = () => new Promise((r) => {
+    const by = performance.now() + 2500;
+    (function look() {
+      if (done || performance.now() > by || ($('hxInd').childElementCount && (!document.fonts || document.fonts.status === 'loaded'))) r();
+      else requestAnimationFrame(look);
+    })();
+  });
+  a1.finished.then(() => new Promise((r) => setTimeout(r, 350))).then(settled).then(() => {
     if (done) return;
     // CDots draws the ring 3 % right of the canvas's middle, its mid-radius
     // 0.94 × 0.36 × the width; logo.svg's ring is 34.81 of its 100 units,
