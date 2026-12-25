@@ -399,8 +399,9 @@ def the_animations_hold_their_place(b, base):
     pg.p.click('.sw-tab[data-tab="tools"]')
     assert pg.js("document.getElementById('grid').classList.contains('enter')"), 'the cards do not come in on a tab'
     pg.p.wait_for_timeout(1800)
-    pg.p.hover('#grid .sw-card'); pg.p.wait_for_timeout(400)
-    assert pg.js("new DOMMatrix(getComputedStyle(document.querySelector('#grid .sw-card')).transform).f") < -2, 'a card does not lift after its entrance'
+    pg.p.hover('#grid .sw-card')
+    try: pg.p.wait_for_function("new DOMMatrix(getComputedStyle(document.querySelector('#grid .sw-card')).transform).f < -2", timeout=5000)   # a busy runner draws late
+    except Exception: raise AssertionError('a card does not lift after its entrance')
     pg.p.fill('#find', 'p'); pg.p.wait_for_timeout(100); pg.p.fill('#find', 'pd'); pg.p.wait_for_timeout(100)
     assert not pg.js("document.getElementById('grid').classList.contains('enter')"), 'the cards come in again on the second letter'
     pg.clean(); pg.close()
