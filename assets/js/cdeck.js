@@ -75,7 +75,7 @@
   var SCENES = {
     files: function (usual) {
       // The device sits in the middle, and moves aside for the server.
-      var o = usual ? 0 : 120, d = pts(rectO(20 + o, 50, 200, 200, 10), 'd'), f = [], L = [[t('Your device'), 120 + o, 36, 'm']], fl = [];
+      var o = usual ? 0 : 120, d = pts(rectO(20 + o, 50, 200, 200, 10), 'd'), f = [], L = [[t('Your device'), 120 + o, usual ? 236 : 36, 'm']], fl = [];
       [50, 98, 146].forEach(function (x, i) {
         f = f.concat(usual ? pts(rectO(x, 95, 34, 44, 6), 'g') : pts(rectF(x + o, 95, 34, 44, 6), 'g'));
         if (usual) {
@@ -114,7 +114,7 @@
     },
 
     ai: function (usual) {
-      var d = pts(rectO(20, 110, 330, 170, 10), 'd'), fl = [], L = [[t('Your network'), 185, 98, 'm']];
+      var d = pts(rectO(20, 110, 330, 170, 10), 'd'), fl = [], L = [[t('Your network'), 185, usual ? 266 : 98, 'm']];
       APPS.forEach(function (x) { d = d.concat(pts(rectO(x, 135, 56, 34, 6), 'g')); });
       if (usual) {
         d = d.concat(pts(rectO(370, 20, 100, 70, 8), 'r'));
@@ -131,16 +131,20 @@
 
   function mount(canvas, opts) {
     if (opts && opts.t) t = opts.t;
-    var cx = canvas.getContext('2d'), W = 0, H = 0, DPR = 1, active = null, key = '', t0 = performance.now();
+    var cx = canvas.getContext('2d'), W = 0, H = 0, DPR = 1, ratio = 1, active = null, key = '', t0 = performance.now(), last = t0;
+    var was = new Map();                          // where each box was on the last frame
     var P = [];
     for (var i = 0; i < N; i++) P.push({ x: rnd(0, innerWidth), y: rnd(0, innerHeight), c: COL.g.slice(), a: 0, s: 1, k: rnd(0.07, 0.13), T: null });
     var labels = [], labelA = 0, floater = null;   // floater: the page's DATA, floating with its circle
     var handoff = 0, FORM_MS = 1300;              // the layers: how long the swarm has before layers.js takes over
 
     function size() {
-      DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
-      canvas.width = W * DPR; canvas.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      // The canvas's own box, not the window's: a scrollbar that takes up room would stretch the drawing.
+      W = canvas.clientWidth; H = canvas.clientHeight; ratio = window.devicePixelRatio || 1; DPR = Math.min(2, ratio);
+      canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR); cx.setTransform(DPR, 0, 0, DPR, 0, 0);
     }
+    // Moving the window to a screen of another density need not fire resize.
+    function stale() { return canvas.clientWidth !== W || canvas.clientHeight !== H || (window.devicePixelRatio || 1) !== ratio; }
     // Where a box's units land on the screen this frame.
     function fit(el) {
       var r = el.getBoundingClientRect(), s = Math.min(r.width / 480, r.height / 300);
@@ -152,6 +156,7 @@
       for (var i = targets.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = targets[i]; targets[i] = targets[j]; targets[j] = x; }
       P.forEach(function (p, i) {
         var T = targets[i];
+        p.at = -1; p.on = false;                  // along its path, and whether it rides it yet
         p.T = T || (targets.length ? Object.assign({}, targets[i % targets.length], { a: 0 }) : { el: null, u: p.x, v: p.y, a: 0, c: COL.g, s: 1 });
       });
     }
@@ -204,9 +209,12 @@
 
     function frame(now) {
       var t = (now - t0) / 1000, jump = still(), boxes = new Map();
+      // The eases below are per 1/60 s, so the dots keep one pace at 30, 60 and 120 Hz.
+      var dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+      if (stale()) size();
       cx.clearRect(0, 0, W, H);
       P.forEach(function (p) {
-        var T = p.T, x, y, s = 1;
+        var T = p.T, x, y, s = 1, wrap = false;
         if (!T) return;
         if (T.el) {
           var b = boxes.get(T.el);
@@ -215,15 +223,24 @@
             else b = fit(T.el);
             boxes.set(T.el, b);
           }
+          // The page scrolled: the dot goes with its box, and only the rest of its way is eased.
+          var o = was.get(T.el);
+          if (o) { p.x += b.x - o.x; p.y += b.y - o.y; }
           var u = T.u, v = T.v;
-          if (T.path) { var q = T.path(jump ? T.t0 : (T.t0 + t * T.sp) % 1); u = q[0]; v = q[1]; }
+          if (T.path) {
+            var at = jump ? T.t0 : (T.t0 + t * T.sp) % 1, q = T.path(at);
+            u = q[0]; v = q[1]; wrap = at < p.at; p.at = at;
+          }
           // f: it floats, up and down with the data circle on the page (same period as its CSS, 6 s)
           if (T.f && !jump) v += Math.sin(t * TAU / 6) * T.f / 660;
           if (T.norm) { x = b.x + u * b.w; y = b.y + v * b.h; }
           else if (T.px) { x = b.x + u; y = b.y + v; }
           else { x = b.x + u * b.s; y = b.y + v * b.s; s = b.s; }
         } else { x = T.u; y = T.v; }
-        var k = jump ? 1 : p.k;
+        var k = jump ? 1 : 1 - Math.pow(1 - p.k, dt * 60);
+        // At its path's end a flowing dot starts over: it fades in there, never flies back across the picture.
+        if (wrap) { p.on = true; if (Math.hypot(x - p.x, y - p.y) > 30) p.a = 0; }
+        if (p.on) { p.x = x; p.y = y; }
         p.x += (x - p.x) * k; p.y += (y - p.y) * k; p.a += (T.a - p.a) * k;
         for (var c = 0; c < 3; c++) p.c[c] += (T.c[c] - p.c[c]) * k;
         p.s += ((T.s || 1) * Math.max(1.1, Math.min(2.4, 1.9 * s)) - p.s) * k;
@@ -234,14 +251,14 @@
       // The page's DATA floats with its circle of dots.
       if (floater) { var fb = floater.parentNode.getBoundingClientRect(); floater.style.transform = jump ? '' : 'translateY(' + (Math.sin(t * TAU / 6) * 6 / 660 * fb.height).toFixed(2) + 'px)'; }
       // The labels come in once the dots have mostly arrived.
-      labelA = Math.min(1, labelA + (jump ? 1 : 0.03));
+      labelA = Math.min(1, labelA + (jump ? 1 : 1.8 * dt));
       labels.forEach(function (l) {
         var b = boxes.get(l.el) || fit(l.el);
         cx.globalAlpha = Math.max(0, labelA * 1.4 - 0.4); cx.fillStyle = 'rgb(' + l.c.join(',') + ')';
         cx.font = '600 ' + Math.max(9, Math.round(10.5 * b.s)) + 'px "IBM Plex Mono", ui-monospace, monospace';
         cx.textAlign = 'center'; cx.fillText(l.text.toUpperCase().split('').join(String.fromCharCode(8202)), b.x + l.u * b.s, b.y + l.v * b.s);
       });
-      cx.globalAlpha = 1;
+      cx.globalAlpha = 1; was = boxes;
       requestAnimationFrame(frame);
     }
 
@@ -251,7 +268,8 @@
 
     var queued = false;
     addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; refresh(); }); } }, { passive: true });
-    addEventListener('resize', function () { size(); refresh(true); });
+    // Not a rebuild: the dots read their boxes every frame, and the layers would hide and form again all through a drag.
+    addEventListener('resize', function () { size(); refresh(); });
     size(); refresh(true); requestAnimationFrame(frame);
     return { usualWay: usualWay, refresh: refresh };
   }

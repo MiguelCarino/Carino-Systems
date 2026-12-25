@@ -194,6 +194,8 @@
     .intro-c { position: relative; width: min(40vmin, 260px); height: auto; transform-origin: 50% 50%; will-change: transform, opacity;
       filter: drop-shadow(0 0 28px rgba(234, 179, 8, .35)); }
     body.intro-on { overflow: hidden; }
+    /* Keeps a scrollbar's room while it is gone, or the page jumps sideways when the intro ends. */
+    html:has(body.intro-on) { scrollbar-gutter: stable; }
     /* ── explore: the tabs and the grid ── */
     .ex { border-top: 1px solid var(--border); padding: clamp(24px, 4vh, 40px) 0 80px; }
     .ex-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 26px; }
@@ -244,7 +246,7 @@
       display: flex; align-items: center; gap: 14px; }
     .sw-head::after { content: ""; flex: 1; height: 1px; background: var(--border); }
     .sw-head:first-child { margin-top: 0; }
-    .sw-grid.enter .sw-card, .sw-grid.enter .sw-head { animation: card-in .5s var(--ease-out) both; animation-delay: calc(var(--i) * 25ms); }
+    .sw-grid.enter .sw-card, .sw-grid.enter .sw-head { animation: card-in .5s var(--ease-out) backwards; animation-delay: calc(var(--i) * 25ms); }
     @keyframes card-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
     /* ── the deck: four full-screen slides, one gesture each, led by the dots ── */
     html { scroll-snap-type: y mandatory; scroll-padding-top: var(--nav-h); }
@@ -252,7 +254,8 @@
       scroll-snap-align: start; scroll-snap-stop: always; }
     .hx.slide { align-content: center; }
     .ex.slide { padding-top: 40px; padding-bottom: 60px; }
-    #deckDots { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+    /* A canvas does not stretch to its insets: without a size it is as wide as its pixels, twice the window on a Retina screen. */
+    #deckDots { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
     #deckDots.on { opacity: 1; }
     .slide h2 { margin: 6px 0 0; font-family: var(--display); font-weight: 900; letter-spacing: -0.03em; line-height: 1.02;
       font-size: clamp(2rem, 1.2rem + 2.4vw, 3.4rem); }
@@ -295,6 +298,8 @@
     @keyframes pr-in { from { opacity: 0; transform: translateY(6px); } }
     .pr-body h3 { margin: 0; font-family: var(--display); font-weight: 900; letter-spacing: -0.02em; font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.2rem); line-height: 1.1; }
     .pr-cap { margin: 8px 0 0; color: var(--text-sec); font-size: var(--fs-lg); line-height: 1.5; }
+    /* Two lines' room where one caption needs them: the tabs would move as the story plays. */
+    @media (min-width: 901px) and (max-width: 1339px) { .sl-why .pr-cap { min-height: 3em; } }
     .pr-num { margin: 12px 0 0; display: flex; align-items: baseline; gap: 12px; font-family: var(--mono); font-size: var(--fs-label);
       letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
     .pr-num b { font-family: var(--display); font-size: 2rem; letter-spacing: -0.02em; text-transform: none; color: var(--accent); }
@@ -1048,11 +1053,12 @@ function draw(animate) {
     }
   }
   $('exN').textContent = query ? T('{n} found').replace('{n}', list.length) : String(list.length);
+  $('grid').classList.remove('enter');   // else the new cards would play the entrance on a still redraw
   $('grid').innerHTML = list.length ? (query ? list.map(card).join('') : grouped(list))
     : `<div class="sw-none"><p>${esc(T('Nothing here matches that yet.'))}</p>` +
       `<p>${esc(T('Try a shorter or plainer word, such as “pdf”, “photo” or “password”.'))}</p>` +
       `<a href="#hand">${esc(T('Ask for a hand'))} →</a></div>`;
-  if (animate && !still()) { const g = $('grid'); g.classList.remove('enter'); void g.offsetWidth; g.classList.add('enter'); }
+  if (animate && !still()) { const g = $('grid'); void g.offsetWidth; g.classList.add('enter'); }
 }
 function setTab(id, o) {
   tab = TABS.some(([x]) => x === id) ? id : 'all';
@@ -1420,10 +1426,11 @@ if (!held && !still()) {
   a1.finished.then(() => new Promise((r) => setTimeout(r, 350))).then(() => {
     if (done) return;
     // CDots draws the ring 3 % right of the canvas's middle, its mid-radius
-    // 0.94 × 0.36 × the width; logo.svg's ring is 34.81 of its 100 units.
+    // 0.94 × 0.36 × the width; logo.svg's ring is 34.81 of its 100 units,
+    // centred at (56.03, 50): 6.03 right of the image's middle.
     const c = cv.getBoundingClientRect(), i = img.getBoundingClientRect();
     const size = 0.94 * 0.36 * c.width * 100 / 34.81;
-    const tx = c.left + c.width * 0.53 - (i.left + i.width / 2), ty = c.top + c.height / 2 - (i.top + i.height / 2);
+    const tx = c.left + c.width * 0.53 - (i.left + i.width / 2) - 0.0603 * size, ty = c.top + c.height / 2 - (i.top + i.height / 2);
     const fly = img.animate([{ transform: 'none' }, { transform: `translate(${tx}px, ${ty}px) scale(${size / i.width})` }],
       { duration: 1100, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' });
     const show = bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, delay: 350, easing: 'ease-in-out', fill: 'forwards' });

@@ -49,10 +49,10 @@ def test(fn):
 class Page:
     """One browser context and page, with every outside request blocked and
     every page error and failed local request collected."""
-    def __init__(self, browser, base, size='laptop', theme='gold', lang='en', motion=False, js=True, perms=()):
+    def __init__(self, browser, base, size='laptop', theme='gold', lang='en', motion=False, js=True, perms=(), scale=1):
         w, h = SIZES[size]
         self.ctx = browser.new_context(viewport={'width': w, 'height': h}, reduced_motion='no-preference' if motion else 'reduce',
-                                       java_script_enabled=js, permissions=list(perms))
+                                       java_script_enabled=js, permissions=list(perms), device_scale_factor=scale)
         self.ctx.add_init_script(f"try{{localStorage.setItem('carino-theme','{theme}');"
                                  f"{'' if motion else 'sessionStorage.setItem(`carino-intro`,`1`);'}}}catch(e){{}}")
         host = urlparse(base).netloc
@@ -353,6 +353,55 @@ def the_deck_has_every_slide(b, base):
         at(pg, 'why'); pg.p.wait_for_timeout(1200)
         assert lit(pg, 'deckDots') > 800, 'the dots draw nothing on the Why slide'
         pg.clean(); pg.close()
+
+
+@test
+def the_dots_land_on_their_slide_at_every_density(b, base):
+    """The deck's canvas covers the window and its dots are seen where the slide's picture belongs, on a Retina screen
+    too (there the canvas once showed at twice its size, with the dots off the screen)."""
+    for size, scale in (('laptop', 1), ('laptop', 2), ('desktop', 2), ('phone', 3)):
+        pg = Page(b, base, size=size, scale=scale).go('#why')     # reduced motion: the dots jump into place
+        at(pg, 'why')
+        got = pg.js("""(() => { const c = document.getElementById('deckDots'), r = c.getBoundingClientRect(), s = document.querySelector('#why .sl-stage').getBoundingClientRect();
+          const x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, kx = r.width / c.width, ky = r.height / c.height; let all = 0, inside = 0;
+          for (let i = 3; i < x.length; i += 4) if (x[i]) { const n = (i - 3) / 4, px = r.left + (n % c.width) * kx, py = r.top + Math.floor(n / c.width) * ky;
+            all++; if (px >= s.left - 4 && px <= s.right + 4 && py >= s.top - 4 && py <= s.bottom + 4) inside++; }
+          const d = document.documentElement; return { box: [r.width, r.height], win: [d.clientWidth, d.clientHeight], all, inside }; })()""")
+        name = f'{size} at {scale}x'
+        assert all(abs(a - w) <= 1 for a, w in zip(got['box'], got['win'])), f'{name}: the canvas is {got["box"]} in a window of {got["win"]}'
+        assert got['all'] > 800, f'{name}: the dots draw {got["all"]} pixels'
+        assert got['inside'] >= got['all'] * 0.98, f'{name}: only {got["inside"]} of {got["all"]} pixels are on the slide\'s picture'
+        pg.clean(); pg.close()
+
+
+@test
+def the_animations_hold_their_place(b, base):
+    """The intro's logo lands on the hero's C, a resize leaves the layers drawn, and a searched or tabbed grid stays still."""
+    pg = Page(b, base, motion=True, scale=2)
+    # The flight's end, before the logo melts away: hold the melt, which is the animation that only fades.
+    pg.ctx.add_init_script("""(() => { const go = Element.prototype.animate; Element.prototype.animate = function (k, o) {
+      const a = go.call(this, k, o); if (this.matches('.intro-c') && k.length === 2 && !k[0].transform) { a.pause(); window.landed = true; } return a; }; })()""")
+    pg.p.goto(base + '?intro=1', wait_until='domcontentloaded')
+    pg.p.wait_for_function('window.landed', timeout=8000)
+    off = pg.js("""(() => { const i = document.querySelector('.intro-c').getBoundingClientRect(), c = document.getElementById('cdots').getBoundingClientRect();
+      return [i.left + i.width * 0.5603 - (c.left + c.width * 0.53), i.top + i.height / 2 - (c.top + c.height / 2)]; })()""")
+    assert max(map(abs, off)) < 1.5, f'the logo lands {off} px off the hero\'s C'
+    pg.clean(); pg.close()
+
+    pg = Page(b, base, motion=True, scale=2).go('#why')
+    at(pg, 'core'); pg.p.wait_for_timeout(2500)
+    for w in (1270, 1260, 1250):
+        pg.p.set_viewport_size({'width': w, 'height': 800}); pg.p.wait_for_timeout(80)
+        assert pg.js("getComputedStyle(document.querySelector('#core .ww-silicon')).opacity") == '1', f'a resize to {w}px hides the layers'
+    at(pg, 'explore')
+    pg.p.click('.sw-tab[data-tab="tools"]')
+    assert pg.js("document.getElementById('grid').classList.contains('enter')"), 'the cards do not come in on a tab'
+    pg.p.wait_for_timeout(1800)
+    pg.p.hover('#grid .sw-card'); pg.p.wait_for_timeout(400)
+    assert pg.js("new DOMMatrix(getComputedStyle(document.querySelector('#grid .sw-card')).transform).f") < -2, 'a card does not lift after its entrance'
+    pg.p.fill('#find', 'p'); pg.p.wait_for_timeout(100); pg.p.fill('#find', 'pd'); pg.p.wait_for_timeout(100)
+    assert not pg.js("document.getElementById('grid').classList.contains('enter')"), 'the cards come in again on the second letter'
+    pg.clean(); pg.close()
 
 
 @test
