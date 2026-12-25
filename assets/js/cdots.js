@@ -69,10 +69,12 @@
     assemble: {
       label: 'Gather',
       init: function () {
-        var P = [];
+        var P = [], a, r;
         while (P.length < 760) {
           var x = rnd(-R_OUT, R_OUT), y = rnd(-R_OUT, R_OUT);
-          if (inC(x, y)) P.push({ x: x, y: y, sx: rnd(-1.9, 1.9), sy: rnd(-1.9, 1.9), d: Math.random(), tw: rnd(0, TAU) });
+          if (!inC(x, y)) continue;
+          a = rnd(0, TAU); r = 1.27 * Math.sqrt(Math.random());      // scattered in a disc inside the canvas, or its edge would cut the cloud
+          P.push({ x: x, y: y, sx: r * Math.cos(a), sy: r * Math.sin(a), d: Math.random(), tw: rnd(0, TAU) });
         }
         return { P: P };
       },
